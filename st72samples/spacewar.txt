@@ -69,7 +69,16 @@ to crash object other v i
       eq #object #other ⇒ ( )
       CLOSE < abs object locx - other locx ⇒ ( )
       CLOSE < abs object locy - other locy ⇒ ( )
+      crashlog object other.
       explore other. explore object))
+
+to crashlog a b t h
+  (☞a ← :. ☞b ← :. ☞h ← false.
+   ((a is torpedo) ⇒ (☞t ← a. ☞a ← b. ☞b ← t)).
+   cr.
+   ((a is spaceship) ⇒ ((b is torpedo) ⇒ (disp ← a label + ' was hit by ' + b label. ☞h ← true))).
+   h ⇒ ( )
+   disp ← a label + ' and ' + b label + ' collided')
 
 to explore ex ☺
   (☞ex ← :. ☞☺ ← ex pen.
@@ -104,6 +113,7 @@ to spaceship fld r : pilot thrust steer trigger numtorps ☺ mo dead : flier
    ∢bumptorps ⇒ (☞numtorps ← numtorps + 1)
    ∢debumptorps ⇒ (☞numtorps ← numtorps - 1)
    ∢pilot ⇒ (⇑pilot)
+   ∢label ⇒ (⇑pilot)
    ∢sticks ⇒ (⇑{thrust steer trigger})
    ∢reset ⇒ (☞fld ← game field.
              ☞☺ ← turtle frame fld at (rand between 50 462) (rand between 50 462).
@@ -119,7 +129,7 @@ to torpedo p fld r : launcher ☺ mo endlife dead : flier
             ☞☺ ← turtle frame fld at p⒮x p⒮y.
             ☺ penup. ☺⒮dir ← p⒮dir. ☺ go 60.
             ☞mo ← vector 4. mo[1] ← launcher speed. mo[2] ← 0.0. mo[3] ← 0.0. mo[4] ← 0.
-            ☞endlife ← 200.0. ☞dead ← false.
+            ☞endlife ← 500.0. ☞dead ← false.
             launcher bumptorps.
             SELF show)
    ∢step ⇒ (dead ⇒ ( )
@@ -135,6 +145,7 @@ to torpedo p fld r : launcher ☺ mo endlife dead : flier
    ∢thrust ⇒ (⇑0)
    ∢steer ⇒ (⇑0)
    ∢dead ⇒ (⇑dead)
+   ∢label ⇒ (⇑launcher pilot + '⒮torpedo')
    ∢finish ⇒ (☞dead ← true. launcher debumptorps. game remove SELF)
    ∢is ⇒ (ISIT eval)
    ☞r ← flier SELF GLOB MESS. eq #SELF #r ⇒ ( ) ⇑r)
