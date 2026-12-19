@@ -1,0 +1,17 @@
+to poly sides size
+   (☞sides ← :. ☞size ← :.
+    do sides (☺ go size turn 360/sides))
+
+to polygon var : x y size tilt sides
+  (∢draw ⇒ (☺ place x y turn tilt. poly sides size)
+   ∢grow ⇒ (∢sides ⇒ (SELF redraw ☞sides ← sides + :.)
+              ∢size ⇒ (SELF redraw ☞size ← size + :.))
+   ∢undraw ⇒ (☺ white. SELF draw. ☺ black)
+   ∢redraw ⇒ (SELF undraw. :. SELF draw.)
+   ∢turn ⇒ (SELF redraw ☞tilt ← tilt + :. )
+   ∢move ⇒ (SELF redraw (☞x ← :. ☞y ← :.))
+   ∢⒮ ⇒ (☞var ← ⦂. ∢← ⇒ (⇑var ← :.) ⇑var eval)
+   ∢is ⇒ (ISIT eval)
+   isnew ⇒ (☞sides ← :. ☞size ← 50.
+          ☞tilt ← 0. ☞x ← ☞y ← 256.
+          SELF draw.))

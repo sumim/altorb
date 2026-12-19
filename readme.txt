@@ -458,6 +458,19 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76)
     window        windows with sched and window (p.102-). After added
     loopless      windows with Loopless Scheduling (p.107-), instead of window. After added
     paragraph     A Sample Text Editor (p.110-). After added and loopless
+    polygons      Class of Polygons (p.26): poly and polygon. The parts the manual leaves out as "the
+                  same as box" are taken from box. After boxes
+    polygonmenu   Boxes as Menus (p.32-35): polygonmenu, and polygon taking a position. After boxes
+    link          A Smalltalk Class Example (p.55): link and hp
+    payment       Figuring the Amortization of Loans (p.84-86): report, demand, $ for floats,
+                  payment, stringof (p.87). $ is Ctrl+4
+    commander     Commander Turtle (p.96-97): colorframe and commander
+    control       Control Classes (p.98-100): if, makelist, Boolean, while, event, until
+    simpula       "Simpula" (p.117-120): EventNotice, SQS, blob, and Simpula itself. After
+                  Simpula schedule blob, repeat (Simpula activate) runs it (stop with ESC)
+    hospital      A Simple Hospital Simulation (p.121-): department, patient, dept, routine135 and
+                  the rest, from the LivelyWeb version at the end of the manual. After simpula. It
+                  replaces rand, so run blob before reading it
     spacewar      not from the manual: the Smalltalk-71 Spacewar (Alan Kay) moved to Smalltalk-72. Both
                   the drawings (ship, flame, torpedo, explosion) and the structure (the procedures
                   moveship, display, crash, explore and the rest, and the classes for the ships and

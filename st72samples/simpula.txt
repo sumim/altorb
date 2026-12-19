@@ -1,0 +1,58 @@
+to EventNotice prop : ob msg etime prev next
+  (isnew ⇒ (☞ob ← :. ☞msg ← :. ☞etime ← :. ☞prev ← :. ☞next ← :.)
+   ∢⒮ ⇒ (☞prop ← ⦂. ∢← ⇒ (⇑prop ← :) ⇑prop eval)
+   ∢is ⇒ (ISIT eval)
+   ∢print ⇒ (ob print. sp))
+
+to SQS finger newOb time msg current : now set
+  (isnew ⇒ (☞set ← EventNotice 0 0 0.0 0 0.
+             set⒮ next ← EventNotice 0 0 1.0e1000 set 0.
+             ☞now ← 0.0)
+   ∢schedule ⇒ (☞newOb ← :.
+                 ☞msg ← (∢for ⇒ (:) ☞(run)).
+                 ☞time ← (∢at ⇒ (now + :) now).
+                 ☞finger ← set⒮ next.
+                 repeat (time ≥ finger⒮ etime ⇒ (☞finger ← finger⒮ next. again)
+                         ☞newOb ← EventNotice newOb msg time finger⒮ prev finger.
+                         newOb⒮ prev⒮ next ← newOb.
+                         finger⒮ prev ← newOb.
+                         done))
+   ∢activate ⇒ (☞newOb ← SELF remove.
+                 ☞now ← newOb⒮ etime.
+                 ☞current ← newOb⒮ ob.
+                 apply current to newOb⒮ msg)
+   ∢remove ⇒ (☞finger ← set⒮ next.
+               (SELF full ⇒ 
+                 (finger⒮ next⒮ prev ← finger⒮ prev.
+                  finger⒮ prev⒮ next ← finger⒮ next))
+               ⇑ finger)
+   ∢full ⇒ (⇑ 0 ≠ set⒮ next⒮ ob)
+   ∢print ⇒ (☞finger ← set⒮ next.
+              repeat (0 = finger⒮ ob ⇒ (done)
+              finger⒮ ob print.
+              ☞finger ← finger⒮ next.))
+   ∢⒮ ⇒ (⇑ ⦂ eval)
+   ∢is ⇒ (ISIT eval))
+
+to blob x y : sides ☺
+  (isnew ⇒ (☞sides ← 0. ☞☺ ← turtle. ☺⒮ width ← 2. SELF draw)
+   ∢run ⇒ (SELF undraw. SELF draw.
+            Simpula schedule SELF at avgwaitime+rand mod 100)
+   ∢draw ⇒ (☺ penup goto ☞x ← rand mod 500 ☞y ← rand mod 500 pendn up.
+             poly ☞sides ← (sides + 1) mod 7.
+             ☺ penup goto x y pendn up. )
+   ∢undraw ⇒ (☺ white. poly sides. ☺ black)
+   ∢print ⇒ ( )
+   ∢⒮ ⇒ (⇑ ⦂ eval)
+   ∢is ⇒ (ISIT eval))
+
+to poly s
+  (do (☞s ← :) (☺ go 10 turn 360/s))
+
+☞i ← 13
+
+☞avgwaitime ← 100
+
+to rand (⇑ ☞i ← i * 5)
+
+☞Simpula ← SQS

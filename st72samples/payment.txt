@@ -1,0 +1,28 @@
+to report
+  (cr.
+   disp ← :.
+   (:) print)
+
+to demand nm
+  (☞nm ← ⦂.
+   (∢as ⇒ (disp ← :) nm print)
+   ⇑nm ← read eval)
+
+addto float ☞(∢$ ⇒ (⇑0.0 + (0 + (0.5 + SELF) * 100) / 100))
+
+to payment principal interest period
+      payments rate increase total
+  (demand principal as 'Amount of the Loan in decimal d--d.dd '.
+   demand interest as 'Interest Rate as a percentage'.
+   demand period as 'Number of Years to Pay Off the Loan '.
+   demand payments as 'Number of Payments per Year'.
+   ☞rate ← (0.0 + interest) / 100 * payments.
+   ☞increase ← (1.0 + rate) ipow (period * payments).
+   ☞amount ← ((principal * rate * increase) / (increase - 1)) $.
+   report 'Each Payment is $ ' amount.
+   report 'Total Amount Paid is $' ☞total ← amount * (period * payments).
+   report 'Total Interest Paid $ ' total - principal.)
+
+to stringof n
+  (☞n ← :.
+   ⇑indisp stream (n print. ⇑disp contents))

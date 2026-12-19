@@ -1,0 +1,20 @@
+to polygon : sides size ☺
+  (∢draw ⇒ (do sides (☺ go size turn 360/sides))
+   isnew ⇒ (☞sides ← :. ☞size ← 50.
+            ☞☺ ← turtle. ☺ place (:) (:).
+            SELF draw))
+
+to polygonmenu i : dp codevector
+  (∢index ⇒ (dp hasmouse ⇒ (☞i ← dp mfindt mx my. i[1] = -1 ⇒ (⇑false) ⇑i)
+              ⇑false)
+   ∢select ⇒ (repeat (button 4 ⇒
+                       ((☞i ← SELF index) ⇒ (dcomp i[2] i[3] i[4] 14.
+                                              SELF draw 2 + i[1].
+                                              dcomp i[2] i[3] i[4] 14. done)
+                       done)))
+∢draw ⇒ (repeat (button 0 ⇒ (done))
+          repeat (button 4 ⇒ (polygon (:) mx my. done)))
+isnew ⇒ (☞codevector ← ⦂.
+          repeat (button 4 ⇒ (☞dp ← dispframe mx 75 my 120 string 100.
+                               for i to codevector length -1
+                                 (dp ← codevector[i] chars. dp ← 13). done))))

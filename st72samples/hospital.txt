@@ -1,0 +1,62 @@
+to rand low high : : n (
+  (∢seed ⇒ (:n))
+   (null n ⇒ (☞n ← 12345))
+   ☞n ← n ○- n ○/ 7.
+   ☞n ← n ○- n ○/ ¯9.
+   ☞n ← n ○- n ○/ 8.
+   ∢between ⇒ (:low. :high. ⇑low + n mod high + 1 - low)
+   ⇑(32768.0 + n) / 65535.0)
+
+to stringof n
+  (☞n ← :.
+   n is string ⇒ (⇑n)
+   ⇑indisp stream (n print. ⇑disp contents))
+
+addto number ☞(∢min ⇒ (⇑((:) < SELF ⇒ () SELF)))
+
+to department prop : resources line available nme treatime
+  (isnew ⇒ (☞available ← ☞resources ← :. ☞line ← SQS.
+             ☞nme ← stringof ⦂.
+             ☞treatime ← (∢time ⇒ (:) avgwaitime))
+   ∢take ⇒ (☞available ← available - 1)
+   ∢giveup ⇒ (☞available ← resources min available + 1)
+   ∢⒮ ⇒ (☞prop ← ⦂. ∢← ⇒ (⇑ prop ← :) ⇑ prop eval)
+   ∢is ⇒ (ISIT eval)
+   ∢print ⇒ (disp ← nme. sp))
+
+☞dept ← vector 5
+
+for j to dept length (dept[j] ← 
+    apply department to {(3 = j ⇒ (1) 2) ('dept[' + (stringof j) + ']') (☞time) j})
+
+to patient prop : nme age schedule newplace revisit 
+  (isnew ⇒ (☞nme ← :. ☞age ← :. ☞schedule ← :.
+             ☞newplace ← schedule next. ☞revisit ← false)
+   ∢visit ⇒ ((revisit ⇒ () SELF log 'arrives at'. ☞revisit ← true)
+              newplace⒮ available > 0 ⇒
+                (SELF log 'starts treatment in'.
+                 newplace take.
+                 Simpula schedule SELF for ☞(treatment) at newplace⒮ treatime)
+              SELF log 'queues at'.
+              newplace⒮ line schedule SELF for ☞(waiting).)
+   ∢treatment ⇒ (newplace giveup.
+                  SELF log 'finishes in'.
+                  (newplace⒮ line full ⇒ 
+                    (☞prop ← newplace⒮ line remove.
+                     prop⒮ ob log 'leaves queue at' 
+                     prop⒮ ob wakeup))
+                  schedule end ⇒ () 
+                  ☞newplace ← schedule next. ☞revisit ← false. SELF wakeup.)
+   ∢wakeup ⇒ (Simpula schedule SELF for ☞(visit))
+   ∢print ⇒ (disp ← nme. sp)
+   ∢log ⇒ (SELF print. disp ← :. sp. 
+            newplace print. disp ← ''. 
+            Simpula⒮ now print. cr)
+   ∢⒮ ⇒ (☞prop ← ⦂. ∢← ⇒ (⇑ prop ← :) ⇑ prop eval)
+   ∢is ⇒ (ISIT eval))
+
+☞routine135 ← stream of {dept[1] dept[3] dept[5]}
+
+☞routine234 ← stream of {dept[2] dept[3] dept[4]}
+
+☞routine123 ← stream of {dept[1] dept[2] dept[3]}

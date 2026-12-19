@@ -1,0 +1,14 @@
+to link a : h t : helpprint mailbox
+  (∢+ ⇒ (⇑link SELF :)
+   ∢head ⇒ (⇑(∢← ⇒ (☞h ← :.) h))
+   ∢tail ⇒ (⇑(∢← ⇒ (☞t ← :.) t))
+   ∢lprt ⇒ (helpprint SELF)
+   ∢print ⇒ (disp ← '('. h print. disp ← '.'. t print. disp ← ')')
+   ∢is ⇒ (∢link ⇒ (⇑☞link) ∢? ⇒ (⇑☞link) ⦂. ⇑false.)
+   ∢⒮ ⇒ (☞a ← ⦂. ⇑(∢← ⇒ (a ← :) a eval))
+   ∢init ⇒ (☞helpprint ← #hp. ☞mailbox ← 'no mail'.)
+   isnew ⇒ (☞h ← :. ☞t ← :.))
+
+to hp ob
+  (☞ob ← :. cr. disp ← 'I am a '. (ob is ?) print.
+   cr. disp ← 'I consist of '. ob print.)

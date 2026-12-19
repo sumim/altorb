@@ -1,0 +1,20 @@
+☞colorframe ← dispframe 0 256 0 128 ''
+
+to commander a b : turts
+  (∢go ⇒ (☞a ← :. turts map ☞(go a). ⇑SELF)
+   ∢turn ⇒ (☞a ← :. turts map ☞(turn a). ⇑SELF)
+   ∢penup ⇒ (turts map ☞(penup). ⇑SELF)
+   ∢pendn ⇒ (turts map ☞(pendn). ⇑SELF)
+   ∢home ⇒ (turts map ☞(home). SELF pendn. ⇑SELF)
+   ∢fan ⇒ (for a to turts length do
+             (turts[a] turn(a - 1) * 360 / turts length.
+              turts[a]⒮ink ← a + 1).
+             ⇑SELF)
+   ∢⒮ ⇒ (∢ink ⇒ (∢←. ☞a ← :.
+                    turts map ☞(vec[i]⒮ink ← a))
+                    ∢width. ∢←. ☞a ← :.
+                    turts map ☞(⒮width ← a).)
+   isnew ⇒ (☞a ← :.
+             ☞turts ← vector a.
+             for b to a (turts[b] ← turtle frame colorframe)
+             SELF home fan))

@@ -1,0 +1,41 @@
+to if exp
+  ((☞exp ← :) ⇒ (∢then ⇒ (☞exp ← :. ∢else ⇒ (⦂. exp) exp)
+                   error ☞(no then))
+   ∢then ⇒ (⦂. ∢else ⇒ (☞exp ← :) false)
+   error ☞(no then))
+
+to makelist list
+  (☞list ← obset.
+   repeat (list ← ⦂.
+           ∢or ⇒ (again) done)
+   ⇑list)
+
+to Boolean result
+  (☞result ← :.
+   repeat (∢or ⇒ (result ⇒ (⦂) ☞result ← :)
+           ∢and ⇒ (result ⇒ (☞result ← :) ⦂)
+           ⇑result))
+
+to while Cond Exp
+  (☞Cond ← ⦂.
+   ∢do.
+   ☞Exp ← ⦂.
+   repeat ((apply Boolean to Cond) ⇒ (Exp eval) done))
+
+to event : mycode
+    (isnew ⇒ (☞mycode ← vector 3.
+        mycode[2] ← ☞done.)
+     ∢newcode ⇒ (mycode[1] ← :.)
+     ∢is ⇒ (ISIT eval)
+     mycode eval)
+
+to until tempatom statement
+  (repeat (☞tempatom ← ⦂.
+           tempatom ← event.
+           ∢or ⇒ (again) done)
+    (∢do ⇒ (☞statement ← ⦂))
+    (∢case ⇒ (repeat (☞tempatom ← ⦂.
+               tempatom eval is event ⇒
+                 (∢:. tempatom eval newcode ⦂.)
+               done)))
+    repeat (statement eval))

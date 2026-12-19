@@ -435,6 +435,19 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
     window        sched と window による窓（p.102〜）。先に added
     loopless      Loopless Scheduling の窓（p.107〜）。window の代わりに。先に added
     paragraph     A Sample Text Editor（p.110〜）。先に added・loopless
+    polygons      Class of Polygons（p.26）: poly と polygon。マニュアルで「box と同じ」と省かれた
+                  部分は box から補った。先に boxes
+    polygonmenu   Boxes as Menus（p.32〜35）: polygonmenu と、位置を受け取る polygon。先に boxes
+    link          A Smalltalk Class Example（p.55）: link と hp
+    payment       Figuring the Amortization of Loans（p.84〜86）: report、demand、float の $、
+                  payment、stringof（p.87）。$ は Ctrl+4
+    commander     Commander Turtle（p.96〜97）: colorframe と commander
+    control       Control Classes（p.98〜100）: if、makelist、Boolean、while、event、until
+    simpula       "Simpula"（p.117〜120）: EventNotice、SQS、blob。Simpula を作ってある。
+                  Simpula schedule blob のあと repeat (Simpula activate) で動く（止めるのは ESC）
+    hospital      A Simple Hospital Simulation（p.121〜）: マニュアル末尾の LivelyWeb 向けの版から、
+                  department、patient、dept、routine135 など。先に simpula。rand を差し替えるので、
+                  blob を動かすのはこれより前に
     spacewar      マニュアルにはないもの: Smalltalk-71 版の Spacewar（アラン・ケイ）を Smalltalk-72 に
                   移したもの。絵（船・炎・魚雷・爆発）も、作り（moveship・display・crash・explore など
                   の手続きと、宇宙船・魚雷のクラス）も元の版にならう。ほかは要らない
