@@ -1,0 +1,94 @@
+☞startif ← ☞firsttime ← ☞eachtime ← ☞lasttime ← nil.
+to quitif (⇑false)
+
+to startup task
+  (☞task ← :.
+   (∢in ⇒ (☞GLOB ← :))
+    task startif ⇒ (task firsttime.
+                     repeat(task quitif ⇒ (done)
+                     task eachtime)
+                     ⇑task lasttime)
+    ⇑false)
+
+to prompt : t
+  (∢firsttime ⇒ (disp ← 20)
+   ∢quitif ⇒ (⇑t < mem 280)
+   ∢lasttime ⇒ (disp ← 8)
+   isnew ⇒ (☞t ← 10 + mem 280))
+
+to waitnext : notoffyet expr
+  (∢quitif ⇒ (notoffyet ⇒ (⇑expr eval is false) ⇑ expr eval)
+   isnew ⇒ (☞expr ← ⦂. ☞notoffyet ← true. startup SELF.
+   ☞notoffyet ← false. startup SELF))
+
+to frmedit disp expr
+  (☞disp ← :. ☞expr ← nil. ☞expr ← ⦂.
+   ☞((⇑false)
+      (disp fclear. waitnext (button).
+      disp frame white. disp moveto mx my. disp display)
+      (1 = sched vec length ⇒ ( ) disp hide. sched delete task. done.)
+      (expr eval)
+      (disp fclear. waitnext (button).
+      disp frame white. disp growto mx my. disp display))
+               [ 1 + disp corner mx my] eval )
+
+to stwindow : disp
+  (∢startif ⇒ (⇑disp hasmouse)
+   ∢firsttime ⇒ (disp display)
+   ∢quitif ⇒ (⇑disp hasmouse is false)
+   ∢eachtime ⇒ (kbck ⇒ (cr read eval print sp)
+                 0 < mouse 7 ⇒ 
+                   (frmedit disp (sched ← stwindow newframe))
+            startup prompt)
+    ∢is ⇒ (ISIT eval)
+    ∢⒮ ⇒ (⇑ ⦂ eval)
+    isnew ⇒ (☞disp ← :. disp clear. disp ← 'SMALLTALK at your service' ))
+
+to newframe f
+  (☞f ← dispframe 16 256 16 112 string 1000 font disp⒮ (font).
+  f⒮ (☞winht ← frmht).
+  ⇑ f)
+
+to edwindow a i : setname disp
+    (∢startif ⇒ (⇑disp hasmouse)
+    ∢firsttime ⇒ (disp display)
+    ∢quitif ⇒ (⇑disp hasmouse is false)
+    ∢eachtime ⇒ (kbck ⇒ (disp sub ☞(ev))
+        0 < mouse 7 ⇒
+        (frmedit disp ( ) ⇒ ( )
+            ☞i ← disp mfindt mx my [1].
+            i < 2 ⇒ ( ).
+            ☞a ← (setname eval)[i-1].
+            ☞i ← a eval.
+            edit i.
+            a = setname ⇒ (SELF show))
+        startup prompt)
+    ∢show ⇒ (disp clear. disp ← 'edit: '
+        ☞a ← setname eval.
+        for i to a length -1 (sp. a[i] print))
+    ∢is ⇒ (ISIT eval)
+    ∢⒮ ⇒ (⇑ ⦂ eval)
+    isnew ⇒ (☞setname ← ⦂.
+        ☞disp ← dispframe 16 256 16 112 string 1000.
+        disp clear. SELF show))
+
+to picturewindow : df ☺ pics
+  (∢startif ⇒ (⇑df hasmouse)
+    ∢firsttime ⇒ (df display. SELF sketch)
+    ∢quitif ⇒ (⇑df hasmouse is false)
+    ∢eachtime ⇒ (kbck ⇒ (cr read)
+        0 < mouse 7 ⇒
+          (frmedit df (df clear. ☞pics ← obset) ⇒ (SELF sketch)
+              (pics vec length = 0 ⇒ (pics ← ☞penup. ☺ penup)
+               1 = mouse 7 ⇒ (pics add ☞penup. ☺ penup) ☺ pendn)
+               pics ← ☞var ← (mp -(point df⒮ frmx df⒮ frmy)).
+               ☺ goto var))
+    ∢sketch ⇒ (pics vec length = 0 ⇒ ( ).
+        pics map ☞(☞penup = vec[i] ⇒ (☺ penup)
+        ☺ goto vec[i] pendn))
+    ∢is ⇒ (ISIT eval)
+    ∢⒮ ⇒ (⇑ ⦂ eval)
+    isnew ⇒ (☞df ← apply dispframe.
+        ☞☺ ← turtle frame df.
+        ☞pics ← obset.
+        ☺ erase. df display))

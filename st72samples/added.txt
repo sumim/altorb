@@ -1,0 +1,77 @@
+addto obset ☞(∢length ⇒ (⇑end))
+
+to button n (☞n ← :. null n ⇒ (⇑0 < mouse 7) ⇑n = mouse 7)
+
+☞TGO ← false
+
+PUT turtle ☞DO vecmod GET turtle ☞DO 1 0
+  ☞((TGO ⇒ ( )
+     ∢goto ⇒ (☞var ← :. ☞TGO ← true.
+              (var is number ⇒ (SELF goto var :) SELF goto var x var y).
+              ☞TGO ← false. ⇑SELF)))
+
+to dfcorner f x y h v
+  (☞f ← :. ☞x ← :. ☞y ← :.
+   ☞h ← (x < f⒮ frmx + 12 ⇒ (1) x > f⒮ frmx + f⒮ frmwd - 12 ⇒ (2) 0).
+   ☞v ← (y < f⒮ frmy + 12 ⇒ (1) y > f⒮ frmy + f⒮ frmht - 12 ⇒ (2) 0).
+   h = 0 ⇒ (⇑0)
+   v = 0 ⇒ (⇑0)
+   ⇑h + 2 * v - 1)
+
+addto dispframe ☞(∢hide ⇒ (SELF fclear. SELF frame white)
+  ∢corner ⇒ (⇑dfcorner SELF (:) :)
+  ∢moveto ⇒ (☞winx ← ☞frmx ← :. ☞winy ← ☞frmy ← :.)
+  ∢growto ⇒ (☞winwd ← ☞frmwd ← (:) - frmx. ☞winht ← ☞frmht ← (:) - frmy))
+
+☞sched ← obset
+
+addto number ☞(∢max ⇒ (☞x ← :. SELF > x ⇒ (⇑SELF) ⇑x)
+                ∢min ⇒ (☞x ← :. SELF < x ⇒ (⇑SELF) ⇑x))
+
+to point a : x y
+  (isnew ⇒ (☞x ← :. ☞y ← :.)
+   ∢x ⇒ (∢← ⇒ (☞x ← :.) ⇑x)
+   ∢y ⇒ (∢← ⇒ (☞y ← :.) ⇑y)
+   ∢+ ⇒ (☞a ← :. ⇑point x+a x y+a y)
+   ∢- ⇒ (☞a ← :. ⇑point x -a x y - a y)
+   ∢= ⇒ (☞a ← :. x = a x ⇒ (⇑y = a y) ⇑false)
+   ∢≤ ⇒ (☞a ← :. x ≤ a x ⇒ (⇑y ≤ a y) ⇑false)
+   ∢< ⇒ (☞a ← :. a ⇒ (x < a x ⇒ (y < a y ⇒ (⇑SELF) ⇑false) ⇑false) ⇑false)
+   ∢max ⇒ (☞a ← :. ⇑point (x max a x) (y max a y))
+   ∢min ⇒ (☞a ← :. ⇑point (x min a x) (y min a y))
+   ∢print ⇒ (☞point print. sp. x print. sp. y print))
+
+to mp (⇑point mx my)
+
+to fprint n i p q s : : fuzz
+  ((:n < 1 ⇒
+     (☞p ← -(10.0 / n)
+      epart 10.0)
+    ☞p ← n epart 10.0)
+   ☞n ← fuzz + n / 10.0 ipow p.
+   (n < 10.0 ⇒ ( ) ☞n ← n / 10.0. ☞p ← p + 1).
+   (n < 1.0 ⇒ (☞n ← n * 10.0. ☞p ← p - 1)).
+   (☞q ← p.
+    ☞s ← fuzz*2.
+    p > 6 ⇒
+      (☞p ← 0)
+    p < ¯3 ⇒
+      (☞p ← 0)
+    ☞q ← 0.
+    p < 0 ⇒
+      (disp ← 48. disp ← 46.
+       for i ← p to ¯2 (disp ← 48))
+    ☞s ← s * 10.0 ipow p)
+   for i to 9
+     (disp ← 48 + n ipart.
+      ☞p ← p - 1.
+      ☞n ← 10.0 * n fpart.
+      p < 0 ⇒
+        ((p = ¯1 ⇒ (disp ← 46))
+         n < ☞s ← 10.0 * s ⇒ (done)))
+   (p = ¯1 ⇒ (disp ← 48))
+   q = 0 ⇒ ( )
+   disp ← 0145.
+   q print)
+PUT fprint ☞fuzz 5.0 * 10.0 ipow ¯9.
+PUT float ☞fprint #fprint.

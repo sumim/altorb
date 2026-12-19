@@ -1,0 +1,27 @@
+to xydic exp i input p val : all areas brect ncols xsize ysize
+  (∢index ⇒ (☞p ← :.
+              ⇑1 + ((p x - brect⒮ origin x) / xsize) 
+                 + ncols * (p y - brect⒮ origin y) / ysize)
+   ∢find ⇒ (☞p ← :.
+             brect has p ⇒ (☞val ← nil.
+                             areas[SELF index p] map ☞
+                               (vec[i] has p ⇒ (done with ☞val ← vec[i])).
+                             ⇑val)
+             ⇑false)
+   ∢edit ⇒ (☞exp ← vecmod ⦂ 2 0 ☞input ← :.
+             (☞val ← (SELF index input⒮(origin + point extent x 0))
+                        - ☞i ← SELF index input⒮ origin.
+              for i ← i to SELF index input⒮ (origin + point 0 extent y) by ncols
+                        (for p ← i to i + val (evapply areas[p] to exp))).
+              apply all to exp)
+   ∢← ⇒ (SELF edit (←) :)
+   ∢delete ⇒ (SELF edit (delete) :)
+   ∢map ⇒ (all vec map :)
+   isnew ⇒ (☞xsize ← :. ☞ysize ← :.
+             ☞brect ← (∢in⇒ (:) rectangle point 0 0 point 512 512).
+             ☞ncols ← brect⒮ extent x / xsize.
+             ☞areas ← vector ncols * brect⒮ extent y / ysize.
+             for p to areas length (areas[p] ← obset).
+             ☞all ← obset)
+   ∢print ⇒ ((for p to areas length (areas[p] length print. sp.
+                                           disp ← 'in area'. p print. cr))))

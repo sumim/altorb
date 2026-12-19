@@ -1,0 +1,20 @@
+# Fetched or made by setup (Xerox's ROMs, disks and software; not part of altorb)
+ROM/
+*.dsk
+*.dsk44
+*.bak
+st72rb/VMEM
+st72rb/ALLDEFS
+st72rb/st8.al
+st72rb/utf8/
+
+# Made by altorb while running
+alto.state
+alto.state.dsk
+alto.snap
+alto.dsk
+
+# Spinel binaries (built by spinel/build.sh)
+spinel/altospin
+spinel/autotype
+spinel/bench

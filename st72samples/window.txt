@@ -1,0 +1,94 @@
+to waitnext x
+  (☞x ← ⦂.
+   repeat (x eval ⇒ ( ) done)
+   repeat (x eval ⇒ (done)))
+
+to frmedit disp
+  (☞disp ← :.
+   ☞((⇑false)
+      (disp fclear. waitnext (button).
+      disp frame white. disp moveto mx my.
+      disp display)
+      (1=sched vec length ⇒(  ) disp hide.
+      sched delete task.
+      done.)
+      (contents copy)
+      (disp fclear. waitnext (button).
+      disp frame white. disp growto mx my.
+      disp display))
+      [1 + disp corner mx my] eval)
+
+to window : disp contents
+  (∢run ⇒ (disp hasmouse ⇒
+            (contents enter.
+             repeat (disp hasmouse ⇒ (kbck ⇒ (contents kbd)
+                                       0 < mouse 7 ⇒ (contents bug)
+                                       contents running )
+                     done)
+             contents exit))
+    ∢contents ⇒ (⇑ apply contents)
+    ∢is ⇒ (ISIT eval)
+    ∢⒮ ⇒ (⇑ ⦂ eval)
+    isnew ⇒ (☞disp ← :. ☞contents ← :. contents new))
+
+to stwindow
+  (∢enter ⇒ (disp display)
+   ∢running ⇒ (disp ← 20. do 10 ( ). disp ← 8)
+   ∢kbd ⇒ (cr. read eval print sp)
+   ∢bug ⇒ (frmedit disp)
+   ∢exit ⇒ ( )
+   ∢copy ⇒ (sched ← stwindow newframe)
+   ∢new ⇒ (disp ← 'A SMALLTALK window ')
+   ∢is ⇒ (ISIT eval)
+   ∢⒮ ⇒ (⇑ ⦂ eval)
+   isnew ⇒ (⇑ window (:) SELF))
+
+to newframe f
+  (☞f ← dispframe 16 256 16 112 string 1000 font disp⒮ (font).
+  f⒮ (☞winht ← frmht).
+  ⇑ f)
+
+to edwindow a i : setname
+  (∢enter ⇒ (disp display)
+   ∢running ⇒ (disp ← 4. do 10 ( ). disp ← 8)
+   ∢kbd ⇒ (disp sub ☞(ev))
+   ∢bug ⇒ (frmedit disp ⇒ ( )
+            ☞i ← disp mfindt mx my [1].
+            i < 2 ⇒ ( ).
+            ☞a ← (setname eval)[i-1].
+            ☞i ← a eval.
+            edit i.
+            a = setname ⇒ (SELF show))
+   ∢show ⇒ (disp clear. disp ← '
+   edit:' .
+             ☞a ← setname eval.
+             for i to a length -1 (sp. a[i] print))
+   ∢exit ⇒ ( )
+   ∢new ⇒ (disp frame black. SELF show.)
+   ∢is ⇒ (ISIT eval)
+   ∢⒮ ⇒ (⇑ ⦂ eval)
+   isnew ⇒ (☞setname ← ⦂.
+             ⇑ window newframe SELF))
+
+to picturewindow var : df ☺ pics
+  (∢enter ⇒ (df display. SELF sketch)
+   ∢running ⇒ ( )
+   ∢kbd ⇒ (cr read)
+   ∢bug ⇒ (frmedit df ⇒ (SELF sketch)
+            (pics vec length = 0 ⇒ (pics ← ☞penup. ☺ penup)
+             button 1 ⇒ (pics add ☞penup. ☺ penup)
+             ☺ pendn)
+             pics ← ☞var ← (mp - (point df⒮ frmx df⒮ frmy)).
+             ☺ goto var)
+   ∢exit ⇒ ( )
+   ∢new ⇒ (☺ erase)
+   ∢sketch ⇒ (pics vec length = 0 ⇒ ( ).
+               pics map ☞(☞penup = vec[i] ⇒ (☺ penup)
+               ☺ goto vec[i] pendn))
+   ∢copy ⇒ (df clear. ☞pics ← obset)
+   ∢⒮ ⇒ (⇑ ⦂ eval)
+   ∢is ⇒ (ISIT eval)
+   isnew ⇒ (☞df ← (apply dispframe).
+             ☞☺ ← turtle frame df.
+             ☞pics ← obset.
+             ⇑ window df SELF ))

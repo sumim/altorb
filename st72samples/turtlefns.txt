@@ -1,0 +1,104 @@
+to dragon length
+  (☞length ← :.
+   length = 0 ⇒ (☺ go 10)
+   length > 0 ⇒ (dragon length - 1. ☺ turn 90. dragon -(length - 1))
+   dragon - length + 1. ☺ turn -90. dragon length + 1.)
+
+to hil i a b
+   ((☞i ← :) = 0 ⇒ (☺ turn 180)
+    (i > 0 ⇒
+      (☞a ← 90. ☞b ← i-1)
+      ☞a ← -90. ☞b ← i+1)
+    hil1 hil2 hil1)
+
+to hil1
+  (☺ turn a. hil 0 - b. ☺ turn a)
+
+to hil2
+  (☺ go 10. hil b. ☺ turn 0 - a. ☺ go 10 turn 0 - a. hil b. ☺ go 10)
+
+to squig90
+(repeat
+  (☺ home do 200
+    (☺ go rand / 1000 turn 90 * rand mod 4)))
+
+to rand (⇑☞i ← i * 5)
+
+to squiggle i
+  (☞i ← 13.
+   repeat
+     (☺ home.
+      do 1000
+        (☺ go 10 turn rand)))
+
+☞pokey ← turtle
+
+to draw
+  (repeat
+   (button 4 ⇒ (pokey pendn goto mp)
+   button 2 ⇒ (pokey erase)
+   button 7 ⇒ (done)
+   pokey penup goto mp))
+
+to rubberband fp sp
+  (repeat
+    (button 4 ⇒ (☺ penup goto ☞fp ← mp pendn.
+                 repeat
+                   (☺ goto ☞sp ← mp.
+                    button 2 ⇒ (done)
+                    ☺ white penup goto fp pendn goto sp goto fp black))))
+
+to newrubberband fp sp points
+  (☞points ← stream of vector 10.
+   repeat
+     (button 7 ⇒ (done with stream of points contents)
+      button 4 ⇒ (☺ penup goto ☞fp ← mp pendn.
+                   repeat
+                     (☺ goto ☞sp ← mp.
+                      button 2 ⇒ (points ← fp. points ← sp. done)
+                      ☺ white penup goto fp pendn goto sp goto fp black))))
+
+to reconstruct pts
+  (☞pts ← :. pts reset.
+   repeat (pts end ⇒ (done)
+           ☺ penup goto pts next pendn goto pts next))
+
+to brush i ☺
+  (☞☺ ← turtle.
+   repeat (button 2 ⇒ (☺ erase)
+           button 4 ⇒ (☺ pendn.
+                        repeat (☺⒮ width ← (☞i ← 1 + i mod 8). ☺ goto mp.
+                                button 0 ⇒ (done)))
+           ☺ penup goto mp. ☞i ← 0.))
+
+to feder ox oy nx ny
+  (☺ penup.
+   repeat
+     (button 4 ⇒ (☺ goto ☞ox ← mx ☞oy ← my pendn.
+                   repeat
+                     (button 0 ⇒ (☺ penup. done)
+                      ☺⒮ width ← 1 + abs (3 * (☞ny ← my) - oy) / (☞nx ← mx) - ox.
+                      ☺ goto ☞ox ← nx ☞oy ← ny))
+     button 2 ⇒ (☺ erase)))
+
+to abs x
+  ((☞x ← :) < 0 ⇒ (⇑0 - x) ⇑x)
+
+to cobweb n i xs ys turt
+  (☞n ← 10. ☺⒮ width ← 3. ☺⒮ ink ← :.
+   ☞turt ← turtle frame ☺⒮ frame.
+   turt⒮ width ← 1. turt⒮ ink ← :.
+   ☞xs ← vector n. ☞ys ← vector n.
+   repeat
+     (button 4 ⇒
+       (xs[1 to n] ← all mx. ys[1 to n] ← all my.
+                                                      'store mx in all of vector xs'
+                                                      'store my in all of vector ys'
+        ☞i ← 1.
+        ☺ penup goto xs[1] ys[1] pendn.
+        repeat
+          (0 = mouse 4 ⇒ (done)
+           ☞i ← 1 + i mod n.
+           turt penup goto xs[i] ys[i].
+           ☺ goto xs[i] ← mx ys[i] ← my.
+           turt pendn goto xs[i] ys[i]))))

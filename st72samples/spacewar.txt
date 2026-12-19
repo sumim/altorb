@@ -1,0 +1,198 @@
+to abs n (☞n ← :. n < 0 ⇒ (⇑0 - n) ⇑n)
+
+to rand low high : : n
+  ((∢seed ⇒ (☞n ← :))
+   (null n ⇒ (☞n ← 12345)).
+   ☞n ← n ⊖ n ⊘ 7.
+   ☞n ← n ⊖ n ⊘ ¯9.
+   ☞n ← n ⊖ n ⊘ 8.
+   ∢between ⇒ (☞low ← :. ☞high ← :. ⇑low + (n ⊛ 32767) mod high + 1 - low)
+   ⇑(32768.0 + n) / 65535.0)
+
+☞SQRT3 ← 1.732.
+☞FIELDSIZE ← 512.
+☞SSIZE ← 6.
+☞CLOSE ← SSIZE * 3.
+☞SPSCALE ← 0.005.
+☞DIRSCALE ← 1.0.
+☞LSCALE ← 1.0.
+☞DT ← 1.0.
+
+to mark (⇑☺⒮ ({x xf y yf dir}))
+
+to back m (☞m ← :. ☺⒮ (☞x ← m[1]. ☞xf ← m[2]. ☞y ← m[3]. ☞yf ← m[4]. ☞dir ← m[5]))
+
+to ship s1
+  (☞s1 ← :.
+   ☺ penup turn 180 go 2 * s1 turn 90 go s1 turn 90
+     pendn go 4 * s1 turn 30 go 2 * s1 turn 120 go 2 * s1
+     turn 30 go 4 * s1 turn 30 go 2 * s1 turn 120 go 2 * s1
+     turn ¯150 go SQRT3 * 2 * s1 turn ¯150 go 2 * s1 turn 120 go 2 * s1
+     turn ¯150 go SQRT3 * 2 * s1
+     penup turn ¯90 go s1 turn 90 go 2 * s1)
+
+to triangle tz
+  (☞tz ← :.
+   ☺ pendn turn 90 go 0.5 * tz turn ¯120 go tz turn ¯120 go tz
+     turn ¯120 go 0.5 * tz turn ¯90 penup)
+
+to flame fz
+  (☞fz ← :.
+   ☺ penup turn 180 go (SQRT3 + 2) * fz pendn.
+   triangle fz. ☺ go 0.5 * fz.
+   triangle 1.5 * fz. ☺ go 0.5 * fz.
+   triangle 2 * fz. ☺ go 0.5 * fz.
+   triangle fz. ☺ go fz.
+   ☺ penup turn 180 go (SQRT3 + 4.5) * fz)
+
+to retro (☺ turn 180)
+
+to torp tp
+  (☞tp ← :.
+   ☺ penup turn 180 go tp turn 90 go 0.5 * tp turn 90
+     pendn go 2 * tp turn 30 go tp turn 120 go tp
+     turn 30 go 2 * tp turn 30 go tp turn 120 go tp
+     penup turn 120 go 0.5 * tp turn ¯90 go tp)
+
+to flash
+  (☺ black.
+   do 10 (☺ penup turn 36 go SSIZE * 2.
+          triangle SSIZE * rand between 2 5.
+          ☺ penup turn 180 go SSIZE * 2 turn 180))
+
+to crash object other v i
+  (☞object ← :. ☞v ← game ships.
+   for i to v length
+     (☞other ← v[i].
+      object dead ⇒ ( )
+      other dead ⇒ ( )
+      eq #object #other ⇒ ( )
+      CLOSE < abs object locx - other locx ⇒ ( )
+      CLOSE < abs object locy - other locy ⇒ ( )
+      explore other. explore object))
+
+to explore ex ☺
+  (☞ex ← :. ☞☺ ← ex pen.
+   flash.
+   ex finish)
+
+to stick c : keys val
+  (isnew ⇒ (☞keys ← :. SELF reset)
+   ∢value ⇒ (keys length = 1 ⇒ (val ⇒ (☞val ← false. ⇑true) ⇑false) ⇑val)
+   ∢key ⇒ (☞c ← :.
+           keys length = 1 ⇒ (c = keys[1] ⇒ (☞val ← true))
+           keys length = 3 ⇒ (c = keys[1] ⇒ (☞val ← val + 1) c = keys[2] ⇒ (☞val ← 0)
+                               c = keys[3] ⇒ (☞val ← val - 1))
+           c = keys[1] ⇒ (☞val ← val - 1)
+           c = keys[2] ⇒ (☞val ← val + 1))
+   ∢reset ⇒ (keys length = 1 ⇒ (☞val ← false) ☞val ← 0)
+   ∢is ⇒ (ISIT eval))
+
+to spaceship fld r : pilot thrust steer trigger numtorps ☺ mo dead : flier
+  (isnew ⇒ (☞pilot ← :. ☞thrust ← :. ☞steer ← :. ☞trigger ← :. SELF reset)
+   ∢step ⇒ (dead ⇒ ( )
+            (trigger value ⇒ (numtorps < 3 ⇒ (game launch torpedo SELF))).
+            SELF advance.
+            crash SELF)
+   ∢pen ⇒ (⇑☺)
+   ∢motion ⇒ (⇑mo)
+   ∢outline ⇒ (ship SSIZE)
+   ∢thrust ⇒ (⇑thrust value)
+   ∢steer ⇒ (⇑steer value)
+   ∢dead ⇒ (⇑dead)
+   ∢finish ⇒ (☞dead ← true. game remove SELF)
+   ∢bumptorps ⇒ (☞numtorps ← numtorps + 1)
+   ∢debumptorps ⇒ (☞numtorps ← numtorps - 1)
+   ∢pilot ⇒ (⇑pilot)
+   ∢reset ⇒ (☞fld ← game field.
+             ☞☺ ← turtle frame fld at (rand between 50 462) (rand between 50 462).
+             ☺ penup. ☺⒮dir ← rand between 0 359.
+             ☞mo ← vector 4. mo[1] ← 0.0. mo[2] ← 0.0. mo[3] ← 0.0. mo[4] ← 0.
+             ☞numtorps ← 0. ☞dead ← false.
+             thrust reset. steer reset. trigger reset)
+   ∢is ⇒ (ISIT eval)
+   ☞r ← flier SELF GLOB MESS. eq #SELF #r ⇒ ( ) ⇑r)
+
+to torpedo p fld r : launcher ☺ mo endlife dead : flier
+  (isnew ⇒ (☞launcher ← :. ☞p ← launcher pen. ☞fld ← game field.
+            ☞☺ ← turtle frame fld at p⒮x p⒮y.
+            ☺ penup. ☺⒮dir ← p⒮dir. ☺ go 60.
+            ☞mo ← vector 4. mo[1] ← launcher speed. mo[2] ← 0.0. mo[3] ← 0.0. mo[4] ← 0.
+            ☞endlife ← 200.0. ☞dead ← false.
+            launcher bumptorps.
+            SELF show)
+   ∢step ⇒ (dead ⇒ ( )
+            SELF hide.
+            ☞endlife ← endlife - DT.
+            endlife < 0 ⇒ (SELF finish)
+            SELF move.
+            SELF show.
+            crash SELF)
+   ∢pen ⇒ (⇑☺)
+   ∢motion ⇒ (⇑mo)
+   ∢outline ⇒ (torp SSIZE)
+   ∢thrust ⇒ (⇑0)
+   ∢steer ⇒ (⇑0)
+   ∢dead ⇒ (⇑dead)
+   ∢finish ⇒ (☞dead ← true. launcher debumptorps. game remove SELF)
+   ∢is ⇒ (ISIT eval)
+   ☞r ← flier SELF GLOB MESS. eq #SELF #r ⇒ ( ) ⇑r)
+
+to flier g m mk f k ☺
+  (:#SELF. :g. :MESS. ☞GLOB ← g.
+   ∢advance ⇒ (SELF hide. SELF move. ⇑SELF show)
+   ∢move ⇒ (☞m ← SELF motion. ☞☺ ← SELF pen.
+            m[1] ← m[1] + DT * SPSCALE * SELF thrust.
+            m[3] ← m[3] + DT * DIRSCALE * SELF steer.
+            ☞k ← m[3] ipart. m[3] ← m[3] - k. ☺ turn k.
+            m[2] ← m[2] + DT * LSCALE * m[1].
+            ☞k ← m[2] ipart. m[2] ← m[2] - k. ☺ penup go k.
+            ☺⒮ (☞x ← (x + FIELDSIZE) mod FIELDSIZE. ☞y ← (y + FIELDSIZE) mod FIELDSIZE).
+            ⇑SELF)
+   ∢hide ⇒ (☞m ← SELF motion. SELF pen white. ⇑SELF draw m[4])
+   ∢show ⇒ (☞m ← SELF motion. m[4] ← SELF thrust. SELF pen black. ⇑SELF draw m[4])
+   ∢draw ⇒ (☞f ← :. ☞☺ ← SELF pen.
+            ☞mk ← mark. SELF outline. back mk.
+            f = 0 ⇒ (⇑SELF)
+            (f < 0 ⇒ (retro)).
+            flame SSIZE. back mk.
+            ⇑SELF)
+   ∢locx ⇒ (☞☺ ← SELF pen. ⇑☺⒮x)
+   ∢locy ⇒ (☞☺ ← SELF pen. ⇑☺⒮y)
+   ∢speed ⇒ (☞m ← SELF motion. ⇑m[1]))
+
+PUT spaceship ☞flier #flier.
+PUT torpedo ☞flier #flier.
+
+to spacewar c o v i nm k1 k2 k3 now last : field objects ships sticks crew ov sv kv
+  (isnew ⇒ (☞field ← dispframe 0 FIELDSIZE 0 FIELDSIZE string 0 noframe.
+            ☞objects ← obset. ☞ships ← obset. ☞sticks ← obset. ☞crew ← obset.
+            ☞ov ← objects vec. ☞sv ← ships vec. ☞kv ← sticks vec)
+   ∢run ⇒ (field fclear.
+           for i to sv length (sv[i] show).
+           ☞DT ← 1.0. ☞last ← mem 280.
+           repeat
+             ((☞now ← mem 280.
+               now < last ⇒ ( )
+               ☞DT ← 0.02 * (now - last).
+               DT > 4.0 ⇒ (☞DT ← 4.0)).
+              ☞last ← now.
+              (kbck ⇒ (☞c ← kbd. for i to kv length (kv[i] key c))).
+              ☞v ← ov.
+              for i to v length (v[i] step).
+              ov length = 0 ⇒ (done)))
+   ∢field ⇒ (⇑field)
+   ∢ships ⇒ (⇑sv)
+   ∢launch ⇒ (objects ← :. ☞ov ← objects vec)
+   ∢remove ⇒ (☞o ← :. objects delete o. ships delete o.
+              ☞ov ← objects vec. ☞sv ← ships vec)
+   ∢add ⇒ (☞nm ← :. ☞k1 ← :. ☞k2 ← :. ☞k3 ← :.
+           ☞k1 ← stick k1. ☞k2 ← stick k2. ☞k3 ← stick k3.
+           sticks ← k1. sticks ← k2. sticks ← k3.
+           ☞o ← spaceship nm k1 k2 k3.
+           crew ← o. ships ← o. objects ← o.
+           ☞ov ← objects vec. ☞sv ← ships vec. ☞kv ← sticks vec)
+   ∢reset ⇒ (☞objects ← obset. ☞ships ← obset. ☞v ← crew vec.
+             for i to v length (☞o ← v[i]. o reset. ships ← o. objects ← o).
+             ☞ov ← objects vec. ☞sv ← ships vec)
+   ∢is ⇒ (ISIT eval))

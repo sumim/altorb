@@ -1,0 +1,54 @@
+to rectangle a b c : origin extent
+  (∢has ⇒
+   (☞c ← :. ⇑origin < c < origin + extent)
+
+   ∢center ⇒
+   (⇑origin + point extent x/2 extent y/2)
+   ∢⒮ ⇒ (⇑ ⦂ eval)
+   ∢comp ⇒
+    (dcomp origin x extent x origin y extent y)
+   ∢clear ⇒
+    (dclear origin x extent x origin y extent y :)
+   
+   ∢intersect ⇒
+    (☞c ← :.
+     ☞a ← origin max c⒮ origin.
+     ☞b ← (origin + extent) min c⒮(origin + extent).
+     a < b ⇒ (⇑rectangle a b - a) ⇑false)
+   
+   ∢include ⇒
+     (☞c ← :.
+      ☞a ← origin min c⒮ origin.
+      ☞b ← (origin + extent) max c⒮(origin + extent).
+      ⇑rectangle a b - a)
+   
+   ∢moveto ⇒ (☞origin ← :)
+   
+   ∢frame ⇒
+    (☞a ← turtle.
+     a penup goto origin turn 90 pendn⒮ width ← 2.
+     do 2 (a go extent x turn 90 go extent y turn 90))
+   ∢is ⇒ (ISIT eval)
+   ∢print ⇒
+    (☞rectangle print sp origin print sp extent print)
+   
+   ∢paint ⇒ (CODE 41)
+
+    isnew ⇒ (☞origin ← :. ☞extent ← :))
+
+to waitnext x
+  (☞x ← ⦂.
+   repeat (x eval ⇒ ( ) done)
+   repeat (x eval ⇒ (done)))
+
+to bug
+  (waitnext (button 1). ⇑mp)
+
+to xydemo ← class a b c
+  (☞a ← rectangle ☞b ← bug bug - b.
+   a comp.
+   ☞c ← rectangle ☞b ← bug bug - b.
+   c comp.
+   ☞b ← a intersect c.
+   (b ⇒ (b clear 13107))
+   (a include c) frame.)

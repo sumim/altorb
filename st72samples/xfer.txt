@@ -1,0 +1,23 @@
+to xfer f g h i
+  (dsoff.
+   ☞f ← :.
+   (∢to ⇒ (☞g ← :.
+            repeat (g ← f⒮ (numch = 512 ⇒ (sadr) sadr[1 to numch]).
+            f⒮ nextp = 0 ⇒ (done) f set to f⒮ pagen + 1 0).
+            g shorten to here)
+   ☞g ← :.
+   disp ← 'proper format is:
+'.
+   disp ← 'xfer <file> to <file>！
+'.
+   disp ← 'where <file> may be preceded by dp0 or dp1')
+   f close. g close. dson.)
+
+to copym sourcedir destdir filenames ext i
+  (☞sourcedir ← :.
+   ∢to.
+   ☞destdir ← :.
+   ☞filenames ← :.
+   (null (☞ext ← :.) ⇒ (☞ext ← ''))
+   for i to filenames length - 1
+       (xfer sourcedir file filenames[i] old to destdir file filenames[i] + ext new))

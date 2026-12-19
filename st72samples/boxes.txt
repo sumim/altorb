@@ -1,0 +1,15 @@
+to square length
+  (☞length ← :.
+   do 4 (☺ go length turn 90))
+
+addto turtle ☞(∢place ⇒ (SELF penup goto (:)(:) pendn up. ⇑SELF))
+
+to box var : x y size tilt
+  (∢draw ⇒ (☺ place x y turn tilt. square size.)
+   ∢undraw ⇒ (☺ white. SELF draw. ☺ black)
+   ∢turn ⇒ (SELF undraw. ☞tilt ← tilt + :. SELF draw.)
+   ∢grow ⇒ (SELF undraw. ☞size ← size + :. SELF draw.)
+   ∢is ⇒ (∢box ⇒ (⇑☞box) ∢? ⇒ (⇑☞box) ⦂. ⇑false)
+   ∢⒮ ⇒ (☞var ← ⦂. ∢← ⇒ (⇑var ← :.) ⇑var eval)
+   isnew ⇒ (☞x ← ☞y ← 256. ☞size ← 50.
+         ☞tilt ← 0. SELF draw))
