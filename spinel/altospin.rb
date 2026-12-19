@@ -132,7 +132,9 @@ class Input
   end
 
   def paste
-    @typist.type_codes(Kbd.paste_codes(NV.nv_clipboard))
+    codes = Kbd.paste_codes(NV.nv_clipboard)
+    codes = Kbd.st72_codes(codes) if @alto.st72_queue_used >= 0
+    @typist.type_codes(codes)
   end
 end
 

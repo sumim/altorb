@@ -108,6 +108,7 @@ class AltoView < SDLView
     #   その直後の改行は打たない（doit で行が改まる）
     codes = []
     bytes.each { |c| next if c.zero? || c == 0o24 || (c == 13 && codes.last == 10); codes << (c == 0o36 ? 10 : c) }
+    codes = Kbd.st72_codes(codes) if @alto.st72_queue_used >= 0
     @typist.type_codes(codes)
   end
 end

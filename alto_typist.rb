@@ -103,6 +103,10 @@ module Kbd
       st = h[c]
       h[c + 0o200] = Stroke.new(st.name, st.shift, true) if c < 0o200 && !h.key?(c + 0o200)
     end
+    # 制御文字 1〜26 は、手で打つときと同じ Ctrl＋英字で打つ（BS・TAB・LF・Return は除く）。
+    #   GCHAR の表だけで引くと、⦂（3）と ⚿（11）は打つキーが無くて落ち、⒮（19）は Shift+ESC になって
+    #   SMALLTALK-72 では下位の対話ウインドウを開いてしまう（ALTINIT.SR の RKB は 023 を割り込みに使う）
+    (1..26).each { |c| h[c] = Stroke.new((c + 96).chr, false, true) unless [8, 9, 10, 13].include?(c) }
     h
   end
   BY_CODE = build_by_code
@@ -113,7 +117,7 @@ module Kbd
   TO_ALTO = {
     0x21D1 => [33], 0x2222 => [37], 0x15C9 => [37], 0x261E => [34], 0x2190 => [95], 0x21D2 => [63],
     0x003F => [126], 0x25CB => [38], 0x263A => [64], 0x2982 => [3], 0x26BF => [11], 0x24AE => [19],
-    0x00AF => [21], 0xFF01 => [10], 0x2295 => [38, 43], 0x229B => [38, 42], 0x2296 => [38, 45], 0x2298 => [38, 47]
+    0x00AF => [21], 0xFF01 => [10], 0x2264 => [1], 0x2265 => [26], 0x2260 => [14], 0x2295 => [38, 43], 0x229B => [38, 42], 0x2296 => [38, 45], 0x2298 => [38, 47]
   }
 
   #: (String) -> Array[Integer]
@@ -142,6 +146,12 @@ module Kbd
     end
     $stderr.puts "Paste: #{bad} characters not in the Alto character set were typed as ~" if bad > 0
     out.select { |c| c != 0 && c != 0o24 }
+  end
+
+  # SMALLTALK-72 では $ を Ctrl+4 で打つ（kmap で 033 になり、画面に $ が出る。Shift+4 の 044 は別の字）
+  #: (Array[Integer]) -> Array[Integer]
+  def self.st72_codes(codes)
+    codes.map { |c| c == 0o44 ? 0o264 : c }
   end
 end
 
