@@ -141,7 +141,7 @@ Executive の > では、BS で消した文字が画面から消えず、`\` に
 | ![](img/shazam/icon_crossvis.png) | crossvis | 十字線の入／切（cross on. ／ cross off.）。入にすると、draw を始めたとき窓の中心に十字が一瞬出る（コマ間の位置合わせの目印と思われる） |
 | ![](img/shazam/icon_sleep.png) | SLEEP | movie 窓と同じ |
 | ![](img/shazam/icon_brushselect.png) | brushselect | 筆のメニュー（2×2）を出し、左で 1 つ選ぶ |
-| ![](img/shazam/icon_draw.png) | draw | 描く。左で描き、中で帯から選び、右で終わる |
+| ![](img/shazam/icon_draw.png) | draw | 描く。左で描き、右で帯から選び、中で終わる |
 | ![](img/shazam/icon_toneselect.png) | toneselect | 濃淡のメニュー（3×3）を出し、左で 1 つ選ぶ |
 | ![](img/shazam/icon_movewindow.png) | movewindow | movie 窓と同じ |
 | ![](img/shazam/icon_erasecel.png) | erasecel | この絵を全部消す。**確認は出ません** |

@@ -33,7 +33,7 @@ ruby altorb.rb xmsmall.dsk44 --cmd "resume xmsmall.boot"
 
 ![resume 直後の画面](img/st76/st76_resume.png)
 
-resume 直後の画面（altorb）。左上が対話ウインドウ、中央がブラウザ（Classes）、右が workspace です。
+*resume 直後の画面（altorb）。左上が対話ウインドウ、中央がブラウザ（Classes）、右が workspace です。*
 
 ### 終わる
 
@@ -61,7 +61,7 @@ Alto のマウスの三つのボタンは色で呼ばれます。altorb では P
 
 ![Alto のマウス](img/st76/alto_mouse.png)
 
-Alto のマウス。3 つのボタンは左から赤・黄・青と呼ばれますが、実物に色は付いていません。写真：Adam Schuster「[Xerox Alto (411108962).jpg](<https://commons.wikimedia.org/wiki/File:Xerox_Alto_(411108962).jpg>)」（Wikimedia Commons、CC BY 2.0）から切り抜き。
+*Alto のマウス。3 つのボタンは左から赤・黄・青と呼ばれますが、実物に色は付いていません。写真：Adam Schuster「[Xerox Alto (411108962).jpg](<https://commons.wikimedia.org/wiki/File:Xerox_Alto_(411108962).jpg>)」（Wikimedia Commons、CC BY 2.0）から切り抜き。*
 
 | Alto | PC | 主な働き |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ altorb は PC のキーを Alto の同じ位置のキーに写します（US 配
 
 ![Alto のキーボード](img/st76/alto_keyboard.png)
 
-Alto のキーボード。右端に縦に並ぶ 3 つが無刻印キーです。写真：Adam Schuster「[Xerox Alto (411108962).jpg](<https://commons.wikimedia.org/wiki/File:Xerox_Alto_(411108962).jpg>)」（Wikimedia Commons、CC BY 2.0）から切り抜き。
+*Alto のキーボード。右端に縦に並ぶ 3 つが無刻印キーです。写真：Adam Schuster「[Xerox Alto (411108962).jpg](<https://commons.wikimedia.org/wiki/File:Xerox_Alto_(411108962).jpg>)」（Wikimedia Commons、CC BY 2.0）から切り抜き。*
 
 | Alto のキー | PC のキー | 働き |
 | --- | --- | --- |
@@ -164,7 +164,7 @@ Smalltalk-76 の画面には、性格の違う 2 種類のウインドウがあ�
 
 ![青ボタンのメニュー](img/st76/st76_bluemenu.png)
 
-workspace の上で青ボタンを押したところ。
+*workspace の上で青ボタンを押したところ。*
 
 | 項目 | 働き |
 | --- | --- |
@@ -262,7 +262,7 @@ workspace には、便利な式（画面の大きさの設定、Changes の操�
 
 ![黄ボタンのメニュー](img/st76/st76_yellowmenu.png)
 
-workspace で式を選んで黄ボタンを押し、doit に合わせたところ。
+*workspace で式を選んで黄ボタンを押し、doit に合わせたところ。*
 
 copy / cut / paste はウインドウをまたいで使えます。
 
@@ -398,7 +398,7 @@ setName: name
 
 ![未定義変数で止まったブラウザ](img/st76/st76_browser_undeclared.png)
 
-ブラウザで Number クラスに zork \[⇑qqq + 1\] を compile したところ。未宣言の qqq の直前に宣言を促すメッセージとそのための式が挿入されています。
+*ブラウザで Number クラスに zork \[⇑qqq + 1\] を compile したところ。未宣言の qqq の直前に宣言を促すメッセージとそのための式が挿入されています。*
 
 ## クラスブラウザ
 
@@ -467,7 +467,7 @@ Message name and Arguments | temporary variables "short comment"
 
 ![notify window](img/st76/st76_notify.png)
 
-対話ウインドウで zz + 1（zz は nil）を評価したときの notify window。
+*対話ウインドウで zz + 1（zz は nil）を評価したときの notify window。*
 
 - 題名 … 何が起きたか
 - 中身 … どこで起きたか。`メソッドのあるクラス(受け手のクラス)セレクタ` の形（二つのクラスが同じなら括弧は省かれる）

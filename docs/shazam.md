@@ -141,7 +141,7 @@ Each frame of a newly made movie holds a "no picture" mark (freshcel). copy make
 | ![](img/shazam/icon_crossvis.png) | crossvis | turns the cross hair on/off (cross on. / cross off.). When on, a cross flashes at the window's center when draw starts (apparently a mark for lining up frames) |
 | ![](img/shazam/icon_sleep.png) | SLEEP | as in the movie window |
 | ![](img/shazam/icon_brushselect.png) | brushselect | shows the brush menu (2×2); choose one with the left button |
-| ![](img/shazam/icon_draw.png) | draw | draws: draw with the left button, choose from the strip with the middle, end with the right |
+| ![](img/shazam/icon_draw.png) | draw | draws: draw with the left button, choose from the strip with the right, end with the middle |
 | ![](img/shazam/icon_toneselect.png) | toneselect | shows the tone menu (3×3); choose one with the left button |
 | ![](img/shazam/icon_movewindow.png) | movewindow | as in the movie window |
 | ![](img/shazam/icon_erasecel.png) | erasecel | erases this whole picture. **No confirmation** |
