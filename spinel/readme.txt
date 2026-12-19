@@ -27,7 +27,9 @@ Spinel versions it was checked with (Spinel is still changing; if something fail
   9fb53c5d (the version altospin was made with)   altospin, bench, autotype
   0ffbd837f4 (2026-12-13)                         altospin, bench, autotype; results byte-for-byte the same
                                                   as with 9fb53c5d and with CRuby
-  To get a given version: git clone https://github.com/matz/spinel.git && cd spinel && git checkout 0ffbd837f4
+  3739525c9f (2026-12-19)                         altospin, bench, autotype; setup makes byte-for-byte the
+                                                  same disks
+  To get a given version: git clone https://github.com/matz/spinel.git && cd spinel && git checkout 3739525c9f
   Checked on Linux (x86-64).
 The compiled programs are not included (they depend on the OS, the CPU and the library versions).
 

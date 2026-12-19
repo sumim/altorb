@@ -160,6 +160,7 @@ class Typist
   #: (Array[Integer]) -> void
   def type_codes(codes)
     codes.each { |c| (k = Kbd::BY_CODE[c]) && stroke(k) }
+    nil   # codes を返さない（返すと新しい Spinel が、呼び出し側の配列の型の違いを理由にコンパイルを断る）
   end
 
   #: (Stroke) -> void

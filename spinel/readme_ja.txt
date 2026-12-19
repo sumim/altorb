@@ -23,7 +23,8 @@ CRuby にとってはただのコメントなので、altorb.rb の動作は変�
 確かめた Spinel の版（Spinel はまだ変わり続けているので、うまくいかないときはこの版で）:
   9fb53c5d（altospin を作ったときの版） altospin・bench・autotype
   0ffbd837f4（2026-12-13）     altospin・bench・autotype。結果は 9fb53c5d 版・CRuby と 1 バイトも違わない
-  版を指定して取るには: git clone https://github.com/matz/spinel.git && cd spinel && git checkout 0ffbd837f4
+  3739525c9f（2026-12-19）     altospin・bench・autotype。setup が作るディスクは 1 バイトも違わない
+  版を指定して取るには: git clone https://github.com/matz/spinel.git && cd spinel && git checkout 3739525c9f
   確かめた環境は Linux（x86-64）です。
 コンパイルしたプログラムは同梱していません（OS・CPU・ライブラリの版に左右されるため）。
 
