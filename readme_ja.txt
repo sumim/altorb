@@ -78,7 +78,10 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
      Spinel（Matz の Ruby の AOT コンパイラ）をビルドして、altorb と同じ階層（altorb の隣の spinel/）か
      PATH の通った所に置きます（手元で 10 分ほど。spinel/readme.txt）。setup は Spinel を見つけると、
      まず altospin と autotype を自動でコンパイルし（1 分ほど）、そのあとの準備は 30 秒ほどで終わります。
-     そのまま速い altospin で遊べます。
+     そのまま速い altospin で遊べます。altospin のコンパイルと実行には SDL2 のライブラリが要るので、
+     先に入れておいてください（「必要なもの」。setup は SDL2 を自動では入れません）。SDL2 がなくて
+     altospin だけがコンパイルできなかったときも、setup はコンパイルできた autotype で続け、SDL2 の
+     入れ方を表示します。入れたあとで sh spinel/build.sh を実行すれば altospin ができます。
      Windows（WSL を使わない場合）や、Spinel のビルドがうまくいかないときは、飛ばしてかまいません。
      CRuby だけで同じことができます（setup に 20 分ほどかかるだけで、できるディスクは 1 バイトも
      違いません）。コンパイルに失敗したときも、setup は CRuby に切り替えて続けます。

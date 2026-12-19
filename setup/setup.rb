@@ -24,7 +24,8 @@
 #   The steps on the Alto are typed by autotype: spinel/autotype (about 30 seconds in all), otherwise
 #   ruby autotype.rb (about 20 minutes). When spinel/autotype is not there but Spinel is found (SPINEL,
 #   ../spinel/spinel next to altorb as spinel/build.sh expects, or spinel on the PATH), setup first runs
-#   spinel/build.sh, which compiles altospin as well (about a minute). If that fails, it uses CRuby.
+#   spinel/build.sh, which compiles altospin as well (about a minute). If autotype does not compile,
+#   it uses CRuby; if only altospin does not (it needs the SDL2 library), it says how to install SDL2.
 #   Both give the same disk. Files that are already here are never overwritten.
 #   SOURCE_DATE_EPOCH, when set, is used for the date typed on the Alto and for file times, so that the
 #   same inputs give the same st72.dsk.
@@ -136,10 +137,17 @@ say
 # ---- compile spinel/autotype (and altospin) when Spinel is here ----
 if type_any && compile_with
   say "Compiling with Spinel (spinel/build.sh):"
-  ok = system({ "SPINEL" => compile_with }, sh, File.join(ROOT, "spinel", "build.sh"))
-  if ok && File.executable?(spin)
-    use_spin = true
+  system({ "SPINEL" => compile_with }, sh, File.join(ROOT, "spinel", "build.sh"))
+  # autotype needs no SDL2, so use it even if altospin did not compile
+  use_spin = File.executable?(spin)
+  altospin_ok = File.executable?(File.join(ROOT, "spinel", "altospin"))
+  if use_spin && altospin_ok
     say "  spinel/autotype and spinel/altospin compiled"
+  elsif use_spin
+    say "  spinel/autotype compiled; spinel/altospin did not compile."
+    say "  altospin opens a window with the SDL2 library, which it needs to compile and run. Install it"
+    say "  (Debian, Ubuntu, WSL: sudo apt install libsdl2-2.0-0; Fedora: sudo dnf install SDL2;"
+    say "  macOS: brew install sdl2), then run sh spinel/build.sh. The setup goes on with spinel/autotype."
   else
     say "  compiling failed; typing with ruby autotype.rb (CRuby) instead, about #{ruby_min} minutes"
   end
