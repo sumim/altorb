@@ -104,6 +104,7 @@ to spaceship fld r : pilot thrust steer trigger numtorps ☺ mo dead : flier
    ∢bumptorps ⇒ (☞numtorps ← numtorps + 1)
    ∢debumptorps ⇒ (☞numtorps ← numtorps - 1)
    ∢pilot ⇒ (⇑pilot)
+   ∢sticks ⇒ (⇑{thrust steer trigger})
    ∢reset ⇒ (☞fld ← game field.
              ☞☺ ← turtle frame fld at (rand between 50 462) (rand between 50 462).
              ☺ penup. ☺⒮dir ← rand between 0 359.
@@ -184,8 +185,14 @@ to spacewar c o v i nm k1 k2 k3 now last : field objects ships sticks crew ov sv
    ∢field ⇒ (⇑field)
    ∢ships ⇒ (⇑sv)
    ∢launch ⇒ (objects ← :. ☞ov ← objects vec)
-   ∢remove ⇒ (☞o ← :. objects delete o. ships delete o.
-              ☞ov ← objects vec. ☞sv ← ships vec)
+   ∢remove ⇒ (☞o ← :.
+              (o is string ⇒ (☞nm ← o. ☞o ← false. ☞v ← crew vec.
+                               for i to v length ((nm = (v[i] pilot)) ⇒ (☞o ← v[i])).
+                               o ⇒ (crew delete o. ☞v ← o sticks.
+                                    for i to 3 (sticks delete v[i]). ☞kv ← sticks vec)))
+              o ⇒ (objects delete o. ships delete o.
+                   ☞ov ← objects vec. ☞sv ← ships vec))
+   ∢pilots ⇒ (☞v ← crew vec. for i to v length (disp ← v[i] pilot. sp))
    ∢add ⇒ (☞nm ← :. ☞k1 ← :. ☞k2 ← :. ☞k3 ← :.
            ☞k1 ← stick k1. ☞k2 ← stick k2. ☞k3 ← stick k3.
            sticks ← k1. sticks ← k2. sticks ← k3.
