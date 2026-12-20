@@ -18,6 +18,7 @@ require_relative "st72_disp"
 
 module ST72
   class VM
+    RTC_TICK = 1024 * 38.08e-6                     # mem 0430（RTC）が 1 進む秒数（約 39ms）
     SCREEN_W = 512; SCREEN_H = 684
     DF = { winx: 0, winwd: 1, winy: 2, winht: 3, frmx: 4, frmwd: 5, frmy: 6, frmht: 7, last: 8, mark: 9,
            lstln: 10, charx: 11, chary: 12, reply: 13, justify: 14, buf: 15, font: 16, editor: 17 }
@@ -391,7 +392,7 @@ module ST72
       v = case adr
           when 0o424 then @view ? @view.mouse_x : 0
           when 0o425 then @view ? @view.mouse_y : 0
-          when 0o430 then (Process.clock_gettime(Process::CLOCK_MONOTONIC) * 60).to_i & 0xFFFF
+          when 0o430 then (Process.clock_gettime(Process::CLOCK_MONOTONIC) / RTC_TICK).to_i & 0xFFFF   # 実機の RTC は 1024 × 38.08µs ごと
           when 0o177030                                   # マウスのボタン（下 3 ビット）とキーセット（0o370）。押すと 0
             0xFFFF & ~(@view ? (@view.buttons & 7) | (@view.keyset.to_i & 0o370) : 0)
           when 0o420 then @junta_done ? 0o72 : 0

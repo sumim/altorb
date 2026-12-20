@@ -14,7 +14,7 @@ to rand low high : : n
 ☞SSIZE ← 6.
 ☞CLOSE ← SSIZE * 3.
 ☞SPSCALE ← 0.005.
-☞DIRSCALE ← 1.0.
+☞DIRSCALE ← 0.5.
 ☞LSCALE ← 1.0.
 ☞DT ← 1.0.
 
