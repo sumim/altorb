@@ -19,6 +19,8 @@
 #     --xm            run as an Alto II XM (extended memory, Alto II ROMs). Automatic when the disk's OS is newer than
 #                     OS 12 (e.g. OS 18/16 or 20/16; Smalltalk-76) or the disk is a Diablo 44 (.dsk44)
 #     --alto1         run as an Alto I even then
+#     --3k            give the Alto II XM the 3K control RAM (three banks of RAM microcode). Automatic when the
+#                     disk has fillRam.run (Smalltalk-80)
 #                     e.g. ruby altorb.rb xmsmall.dsk44 --cmd "resume xmsmall.boot"   <- Smalltalk-76
 #
 #   Keys:  PC keys map to the same positions on the Alto keyboard (Smalltalk reads the keys itself)
@@ -58,6 +60,7 @@ until args.empty?
   when "--full-speed" then opts[:realtime] = false
   when "--xm" then opts[:xm] = true
   when "--alto1" then opts[:alto1] = true
+  when "--3k" then opts[:three_k] = true
   when "--gpu" then opts[:gpu] = true
   when "-h", "--help" then puts File.read(__FILE__).lines.take_while { |l| l.start_with?("#") }; exit
   else opts[:disk] = x
@@ -92,6 +95,10 @@ else
     a.enable_xm
     why = a.disk.os_major >= 13 ? "OS #{a.disk.os_major}/#{a.disk.os_minor} on the disk" : "Diablo 44 disk"
     $stderr.puts "Running as an Alto II XM (#{opts[:xm] ? "--xm" : why}; --alto1 to run as an Alto I)"
+  end
+  if opts[:three_k] || (a.xm? && a.disk.wants_three_k?)  # Smalltalk-80 の fillRam は制御 RAM 3 バンクを使う
+    a.enable_three_k
+    $stderr.puts "With the 3K control RAM (#{opts[:three_k] ? "--3k" : "fillRam.run on the disk"})"
   end
   a.boot
   # 日付を聞くのは 1975 年の OS（版の語がない、os_major が 0）だけ。新しい OS には打たない（--date を指定すれば打つ）

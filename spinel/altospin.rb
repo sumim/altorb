@@ -18,6 +18,7 @@
 #     --xm              run as an Alto II XM; needed for Smalltalk-76. Automatic when the disk's OS is newer
 #                       than OS 12 (e.g. 18/16, 20/16) or the disk is a Diablo 44
 #     --alto1           run as an Alto I even then
+#     --3k              give the Alto II XM the 3K control RAM. Automatic when the disk has fillRam.run (Smalltalk-80)
 #     --stats           print fields per second (and the renderer used) on exit
 #     --gpu             draw with the GPU renderer (default: CPU only, SDL's software renderer)
 #     --frames N        stop after N frames (for testing); --ppm FILE writes the last screen as a PPM
@@ -146,7 +147,7 @@ end
 disk_arg = nil; state = nil; cmds = []; date = nil; scale = 1
 alto_order = false
 save = true; realtime = true; stats = false; limit = 0; ppm = nil
-testkeys = []; testpaste = nil; xm = false; alto1 = false; gpu = 0
+testkeys = []; testpaste = nil; xm = false; alto1 = false; three_k = false; gpu = 0
 args = ARGV.dup
 until args.empty?
   x = args.shift
@@ -167,6 +168,7 @@ until args.empty?
   when "--full-speed" then realtime = false
   when "--xm" then xm = true
   when "--alto1" then alto1 = true
+  when "--3k" then three_k = true
   when "--gpu" then gpu = 1
   when "--stats" then stats = true
   when "--frames" then limit = args.shift.to_s.to_i
@@ -217,6 +219,10 @@ else
     else
       $stderr.puts "Running as an Alto II XM (Diablo 44 disk; --alto1 to run as an Alto I)"
     end
+  end
+  if three_k || (a.xm? && a.disk.wants_three_k?)
+    a.enable_three_k
+    $stderr.puts(three_k ? "With the 3K control RAM (--3k)" : "With the 3K control RAM (fillRam.run on the disk)")
   end
   a.boot
   # 日付を聞くのは 1975 年の OS（os_major が 0）だけ。新しい OS には打たない（--date を指定すれば打つ）

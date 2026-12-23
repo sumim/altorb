@@ -210,6 +210,13 @@ class Alto
   #   ディスクはセクタ・タスク（4）のバンクで DCB を、語タスク（14）のバンクでデータを、
   #   表示は語タスク（9）のバンクでビットマップを読む。DCB の連鎖・カーソル・決まった番地はバンク 0
   def xm? = @xm == true
+  # 3K RAM の機械（制御 RAM 3 バンク。Smalltalk-80 の fillRam が要る）。XM の上でだけ使う
+  def three_k? = @three_k == true
+  def enable_three_k
+    enable_xm unless xm?
+    @three_k = true
+    @cram = cram + Array.new(4096 - cram.size, 0) if cram.size < 4096
+  end
   def enable_xm
     @xm = true
     @banks = [@mem, Array.new(65536, 0), Array.new(65536, 0), Array.new(65536, 0)]
@@ -346,6 +353,13 @@ class Alto
     account(cycles)
   end
 
+  # 3K RAM の機械: 区切りで戻ってきたマイクロコードの続きを走らせる
+  def resume_ucode
+    cycles = @uc.resume
+    soft_boot if @uc.reset?
+    account(cycles)
+  end
+
   # マイクロ命令の拍数を、装置の時間（Nova 命令の数）に直して進める
   #: (Integer) -> void
   def account(cycles)
@@ -357,15 +371,24 @@ class Alto
 
   # ---------- 実行 ----------
   def run(n)
-    n.times { step }
+    if @three_k                                # マイクロコードの区切りは 1 回で多くの命令分を進めるので、@steps で数える
+      t = @steps + n
+      step while @steps < t
+    else
+      n.times { step }
+    end
   end
 
-  def cram = (@cram ||= Array.new(1024, 0))   # 制御 RAM（Alto I は 1K 語 × 32 ビット）
+  def cram = (@cram ||= Array.new(1024, 0))   # 制御 RAM（Alto I は 1K 語 × 32 ビット。3K RAM の機械は 4K 分を持つ）
+  # RDRAM・WRTRAM の AC1 → 制御 RAM の番地（3K では 010000・020000 の桁がバンク）
+  #: (Integer) -> Integer
+  def cram_index(a) = @three_k ? ((a & 0o1777) | ((a & 0o30000) >> 2)) : (a & 0o1777)
   def keyset = (@keyset ||= 0)             # 古い .snap には @keyset がない
 
   def sx(d) = d >= 0x80 ? d - 0x100 : d
 
   def step
+    return resume_ucode if @uc&.suspended?
     @steps += 1
     tick if (@steps & 0x3F).zero?
     interrupt if @nww != 0 && @nww < 0x8000
@@ -521,13 +544,17 @@ class Alto
       end
     when 0o11                                              # RDRAM: AC1 の 02000 が 0 なら下半分、1 なら上半分（04000 は ROM）
       a = @ac[1]
-      w = (a & 0o4000).zero? ? cram[a & 0o1777] : 0
+      w = (a & 0o4000).zero? ? cram[cram_index(a)] : 0
       @ac[0] = (a & 0o2000).zero? ? (w & M) : (w >> 16)
     when 0o12                                              # WRTRAM: 上半分 AC0、下半分 AC3
-      cram[@ac[1] & 0o1777] = (@ac[0] << 16) | @ac[3]
-      @uc&.invalidate_ram(@ac[1] & 0o1777)
+      cram[cram_index(@ac[1])] = (@ac[0] << 16) | @ac[3]
+      @uc&.invalidate_ram(cram_index(@ac[1]))
       @cram_loaded = nil; @ram_starts_dirty = true
     when 0o10                                              # JMPRAM: RAM の AC1 番地からマイクロコードを走らせ、START に戻るまで
+      if @three_k                                          # 3K: どのバンクへ跳ぶかは ROM のマイクロコードの SWMODE に任せる
+        @pc = ia
+        return xm_instruction
+      end
       stops = @ram_mode ? @ram_starts : UCode::ROM_START
       cycles = ucode.run_instruction(:ram, @ac[1] & 0o1777, stops: stops, stop_bank: @ram_mode ? :ram : :rom)
       soft_boot if @uc.reset?
@@ -862,6 +889,29 @@ class DiabloImage
   #   拡張メモリを使う）か、Diablo 44（Alto II の機種）。1975 年の OS と OS 12 以前は Alto I（SMALLTALK-72 の
   #   RAMLOAD するマイクロコードは Alto I 用）
   def wants_xm? = os_major >= 13 || nsectors > 4872
+  # 3K RAM の機械で動かすべきディスクか: Smalltalk-80 のマイクロコードを載せる fillRam.run がある
+  def wants_three_k? = has_file?("fillram.run")
+  # この名前（大文字小文字を区別しない）のファイルがあるか。リーダーページの 6 語目からの BCPL 文字列で探す
+  #: (String) -> bool
+  def has_file?(name)
+    want = name.downcase + "."
+    @secs.each do |sec|
+      d = sec[2]
+      len = d[6] >> 8
+      next if len != want.size
+      ok = true
+      k = 1
+      while k <= len && ok
+        w = d[6 + k / 2]
+        c = k.even? ? w >> 8 : w & 0xFF
+        c += 32 if c >= 65 && c <= 90
+        ok = false if c != want.getbyte(k - 1)
+        k += 1
+      end
+      return true if ok
+    end
+    false
+  end
   def sector(v) = @secs[v]
   def read_sector(v) = @secs[v].map(&:dup)
   def dirty!(v) = @dirty[v] = true

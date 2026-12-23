@@ -15,6 +15,8 @@
 #   Alto II XM のモード（alto.xm? が真）では、Alto II の 2K の ROM と定数 ROM、Alto II のメモリの拍
 #   （3 拍目に読み、MD<- は 3・4 拍目）、XMAR（MAR<- と MD<- を同じ命令に書くと別のバンクを指す）、
 #   2K ROM の機械の SWMODE（ROM0・ROM1・RAM0 の切り替え）を使う。
+#   3K RAM の機械（alto.three_k? が真。Smalltalk-80 の fillRam が要る）では、制御 RAM が 3 バンク（RAM0-2）、
+#   SWMODE は Contralto の ThreeKRam の切り替え、S レジスタは 8 バンク（ESRB<- で選ぶ）になる。
 require_relative "urom"
 
 class UCode
@@ -52,6 +54,9 @@ class UCode
   # @rbs @low_half: bool
   # @rbs @load_s: bool
   # @rbs @alto2: bool
+  # @rbs @three_k: bool
+  # @rbs @suspended: bool
+  # @rbs @rb: Integer
   # @rbs @xmar: bool
   # @rbs @reset: bool
   # @rbs @const: Array[Integer]
@@ -69,11 +74,13 @@ class UCode
   def initialize(alto)
     @alto = alto
     @alto2 = alto.xm?
+    @three_k = alto.three_k?
+    @rb = 0
     @const = @alto2 ? UCode.const_rom2 : UCode.const_rom
     @rom_raw = @alto2 ? URom.load_ucode2 : URom.load_ucode
     @rom = @rom_raw.map { |w| decode(w) }
-    @ram_dec = Array.new(1024, -1)
-    @r = Array.new(32, 0); @s = Array.new(32, 0)
+    @ram_dec = Array.new(4096, -1)
+    @r = Array.new(32, 0); @s = Array.new(256, 0)        # S: 8 バンク × 32（3K RAM の機械だけが 1-7 を使う）
     @t = @l = @m = @ir = 0
     @carry = 0; @skip = 0; @aluc0 = 0
     @rmr = 0xFFFF
@@ -152,7 +159,7 @@ class UCode
 
   # .snap に入れるのはレジスタだけ（デコード済みの表は読み戻すときに作り直す）
   KEEP = %i[@r @s @t @l @m @ir @carry @skip @aluc0 @rmr @mem_active @mcycle @mar @mdlow @mdhigh @first
-            @ram_select @low_half @ram_addr].freeze
+            @ram_select @low_half @ram_addr @rb].freeze
   def marshal_dump = KEEP.to_h { |k| [k, instance_variable_get(k)] }
   attr_writer :alto
   def marshal_load(h)
@@ -161,7 +168,10 @@ class UCode
     @const = UCode.const_rom
     @rom_raw = URom.load_ucode
     @rom = @rom_raw.map { |w| decode(w) }
-    @ram_dec = Array.new(1024, -1)
+    @ram_dec = Array.new(4096, -1)
+    @three_k = false
+    @rb ||= 0
+    @s = @s + Array.new(256 - @s.size, 0) if @s.size < 256
   end
 
   #: (Integer) -> Integer
@@ -263,17 +273,37 @@ class UCode
   def run_instruction(bank, start, limit: 5_000_000, stops: [start], stop_bank: bank, ir: -1, ram_stops: NO_STOPS)
     @reset = false
     from_nova
-    @alto.uc_live = true
     @ir = ir if ir >= 0
     @bank = bank; @mpc = start
+    @stops = stops; @stop_bank = stop_bank; @ram_stops = ram_stops; @limit = limit
+    @total = 0
+    run_loop(true)
+  end
+
+  # 3K RAM の機械（Smalltalk-80）では、マイクロコードが START に戻らないまま長く走る。SLICE 拍ごとに
+  #   いったん呼び出し側（窓の更新など）へ戻り、suspended? が真のあいだ resume で続きを走らせる
+  SLICE = 200_000
+  def suspended? = @suspended == true
+  def resume = run_loop(false)
+
+  def run_loop(first)
+    @suspended = false
+    @alto.uc_live = true
     cycles = 0
     timed = 0                                  # 途中で進めた時間（拍）
     due = @alto.cycles_to_tick                 # 次に装置の時間が進む拍（Alto#ucode_time）
-    first = true
+    stops = @stops; stop_bank = @stop_bank; ram_stops = @ram_stops; limit = @limit
     loop do
+      if @three_k && cycles >= SLICE && !first
+        @suspended = true
+        @alto.uc_live = false
+        return cycles - timed
+      end
       break if !first && ((@bank == stop_bank && stops.include?(@mpc)) || (@bank == :ram && ram_stops.include?(@mpc)))
       inst = case @bank
              when :ram then ram_inst(@mpc)
+             when :ram1 then ram_inst(1024 + @mpc)
+             when :ram2 then ram_inst(2048 + @mpc)
              when :rom1 then @rom[1024 + @mpc]
              else @rom[@mpc]
              end
@@ -284,13 +314,13 @@ class UCode
         timed = due
         due += 832
       end
-      raise "Microcode did not return to START within #{limit} cycles" if cycles > limit
+      raise "Microcode did not return to START within #{limit} cycles" if !@three_k && cycles > limit
       mop = (inst >> 34) & 3
       if mop != 0 && !mem_ready(mop)
         next                                   # メモリ待ち（この拍は何もしない）
       end
       if @trace
-        $stderr.puts format("%s %04o c%d t=%06o l=%06o r3=%06o r6=%06o ir=%06o  %s", @bank, @mpc, @mcycle, @t, @l, @r[3], @r[6], @ir, UDis.dis(@bank == :ram ? @alto.cram[@mpc] : @rom_raw[(@bank == :rom1 ? 1024 : 0) + @mpc]))
+        $stderr.puts format("%s %04o c%d t=%06o l=%06o r3=%06o r6=%06o ir=%06o  %s", @bank, @mpc, @mcycle, @t, @l, @r[3], @r[6], @ir, UDis.dis(ram_bank?(@bank) ? @alto.cram[ram_base(@bank) + @mpc] : @rom_raw[(@bank == :rom1 ? 1024 : 0) + @mpc]))
       end
       r = exec(inst)
       first = false
@@ -333,7 +363,7 @@ class UCode
             when 0 then @r[rsel]
             when 1 then load_r = true; 0
             when 2 then M
-            when 3 then rsel_s = irsel; rsel_s != 0 ? @s[rsel_s] : @m      # ReadS（Alto I に S はない: M）
+            when 3 then rsel_s = irsel; rsel_s != 0 ? @s[(@rb << 5) | rsel_s] : @m   # ReadS（Alto I に S はない: M）
             when 4 then @load_s = true; M
             when 5 then read_md
             when 6 then 0xFFF0                                                # マウスの差分（装置側で 424/425 を書くので 0）
@@ -394,7 +424,7 @@ class UCode
     when 9 then @wrtram_pend = true
     when 10 then @rdram_pend = true
     when 11 then @rmr = bus                                                   # RMR<-
-    when 13 then nil                                                          # ESRB<-（Alto I では 0 のまま）
+    when 13 then @rb = @three_k ? (bus & 0xE) >> 1 : 0                         # ESRB<-（3K RAM の機械だけ。ほかは 0 のまま）
     when 14 then nil                                                          # RSNF（上でバスに当てた）
     when 15                                                                   # STARTF
       if (bus & 0x8000) != 0 then soft_reset = true
@@ -460,10 +490,11 @@ class UCode
     end
 
     @r[rsel] = shout if load_r
-    @s[irsel] = @m if @load_s
+    @s[(@rb << 5) | irsel] = @m if @load_s
     if (i >> 20) & 1 == 1
       @t = (i >> 36) & 1 == 1 ? alu : bus
-      @ram_select = (alu & 0x0800).zero?; @low_half = (alu & 0x0400).zero?; @ram_addr = alu & 0x3FF
+      @ram_select = (alu & 0x0800).zero?; @low_half = (alu & 0x0400).zero?
+      @ram_addr = (alu & 0x3FF) | (@three_k ? (alu & 0x3000) >> 2 : 0)      # 3K: 010000・020000 の桁が RAM のバンク
     end
     if (i >> 21) & 1 == 1
       @l = alu; @m = alu; @aluc0 = c
@@ -485,7 +516,23 @@ class UCode
     end
 
     if swmode
-      if @alto2                                                               # 2K ROM の機械（Contralto2 の TwoKRom）
+      if @three_k                                                             # 3K RAM の機械（Contralto の ThreeKRam）
+        nx = ((i >> 22) & 0o1777) | nm
+        b7 = (nx & 0x80) != 0
+        @bank = if (nx & 0x100).zero?
+                  case @bank
+                  when :rom then b7 ? :ram2 : :ram
+                  when :ram2 then b7 ? :ram1 : :rom
+                  else b7 ? :ram2 : :rom
+                  end
+                else
+                  case @bank
+                  when :rom then b7 ? :ram : :ram1
+                  when :ram then :ram1
+                  else :ram
+                  end
+                end
+      elsif @alto2                                                               # 2K ROM の機械（Contralto2 の TwoKRom）
         hi = ((((i >> 22) & 0o1777) | nm) & 0x100) != 0
         @bank = case @bank
                 when :rom then hi ? :rom1 : :ram
@@ -503,6 +550,9 @@ class UCode
     @mpc = ((i >> 22) & 0o1777) | nm
     0
   end
+
+  def ram_bank?(b) = b == :ram || b == :ram1 || b == :ram2
+  def ram_base(b) = b == :ram1 ? 1024 : (b == :ram2 ? 2048 : 0)
 
   def ram_read_half
     return 0 unless @ram_select

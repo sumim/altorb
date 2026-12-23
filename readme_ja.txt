@@ -1,5 +1,5 @@
-altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Smalltalk-76）
-=================================================================================
+altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Smalltalk-76 / Smalltalk-80）
+================================================================================================
 
 （英語版: readme.txt）
 
@@ -7,13 +7,16 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
 
   Xerox Alto を「Nova 命令の段」で動かす Ruby のエミュレーターです。マイクロコードは書き写さず、
   命令の働きを Ruby で再現しています。当時のディスクイメージをそのまま起動し、1975年の Alto OS、
-  Executive、そして本物の SMALLTALK の実行ファイルを動かします。
+  Executive、そして本物の SMALLTALK の実行ファイルを動かします。プログラムが制御 RAM に載せる
+  マイクロコード（SHAZAM、Smalltalk-80）と、Alto II の ROM の一部の処理だけは、マイクロ命令を一つずつ
+  実行します。
 
   できること:
     ・Smalltalk-72 を動かす。SMALLTALK を当時のソースから @BUILD.CM でビルドし（できたものは元の
       実行ファイルと 1 バイトも違わない）、ALLDEFS から組み立てて small.sv に保存し、RESUME で戻る
     ・アニメーション版 SMALLTALK と SHAZAM を動かす（RAMLOAD したマイクロコード）
     ・Alto II XM として Smalltalk-76 を動かす
+    ・3K の制御 RAM を持つ Alto II XM として、専用のマイクロコードで Smalltalk-80（1981 年 2 月版）を動かす
     ・COPY、DELETE などの OS の道具を使う（COPY は patch_copy.rb で直してから）
   ここまでの準備は setup/setup.rb が一度に行います（「始め方」）。
 
@@ -91,7 +94,8 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
        ruby setup/setup.rb
 
      次を一度に行います。すでにあるファイルは上書きしません。
-       ・Contralto2 から ROM と animation.dsk・xmsmall.dsk を取ってくる（fetch.rb）
+       ・Contralto2 から ROM と animation.dsk・xmsmall.dsk を、Humberto Naves 氏の alto_files から
+         asprstlk.dsk（Smalltalk-80）を取ってくる（fetch.rb）
        ・st72.dsk と shazam.dsk を作る（どちらも animation.dsk の写し。animation.dsk は書き換えない）:
            st72.dsk       Smalltalk-72。非アニメーション版の SMALLTALK を当時のソースから @BUILD.CM で
                           ビルドし、ALLDEFS から組み立てて small.sv に保存。Smalltalk-72 のマニュアルの例
@@ -105,6 +109,8 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
      照合します（非アニメーション版は元の実行ファイルと 1 バイトも違わない）。
        ・xmsmall.dsk44 を作る（Smalltalk-76。xmsmall.dsk を容量が倍の Diablo 44 にした写しで、最初の画面を
          整えて xmsmall.boot に保存する。下の「setup の作り方と、その理由」）
+       ・st80.dsk44 を作る（Smalltalk-80。asprstlk.dsk を Diablo 44 にした写しで、ほかは変えない。
+         asprstlk.dsk のままではイメージを保存する空きがない）
        ・st72rb/ に VMEM・ALLDEFS・st8.al を書き出す（animation.dsk から）
      Alto の上の手順は autotype が打ちます。spinel/autotype がコンパイルしてあればそれを、なければ
      ruby autotype.rb を使います（--ruby で CRuby を使わせることもできる）。
@@ -122,7 +128,7 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
          ALLDEFS のままより約 2000 語空く。filout も showev を使うので、SHAZAM では使えない）
      拡張を使いたくないときは --no-tweak で外せます。
 
-     一部だけ作る: 名前を並べる（st72・shazam・st76・st72rb）。取ってくるものもそれに合わせて減ります
+     一部だけ作る: 名前を並べる（st72・shazam・st76・st80・st72rb）。取ってくるものもそれに合わせて減ります
        ruby setup/setup.rb shazam          SHAZAM だけ
        ruby setup/setup.rb st72 st76       Smalltalk-72 と Smalltalk-76
      ネットワークに出られないときは、Contralto2 か ContrAlto の ROM フォルダをここにコピーし（構成は
@@ -143,6 +149,12 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
      Smalltalk-76:
        ruby altorb.rb xmsmall.dsk44 --cmd "resume xmsmall.boot"
      （CRuby では実機の半分ほどの速さです。spinel/altospin がおすすめ。「Alto II XM と Smalltalk-76」）
+
+     Smalltalk-80:
+       spinel/altospin st80.dsk44 --cmd @load.cm@
+     （@load.cm@ で、Smalltalk-80 のマイクロコードを載せる fillram と、d80load alto.im を続けて実行します。
+     Smalltalk-80 はほとんどマイクロコードの中で動くので、CRuby では実機の 12 分の 1 ほどの速さにしか
+     なりません。spinel/altospin を使ってください。「3K の制御 RAM と Smalltalk-80」）
 
      st72rb（おまけ。エミュレーターなしの Smalltalk-72）:
        cd st72rb
@@ -223,10 +235,12 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
   docs/             マニュアル（日本語版と英語版。図は docs/img/。GitHub やエディターのプレビューで図ごと読める）
                       st72_ja.md / st72.md      Smalltalk-72
                       st76_ja.md / st76.md      Smalltalk-76
+                      st80_ja.md / st80.md      Smalltalk-80
                       shazam_ja.md / shazam.md  SHAZAM
   st72samples/      Smalltalk-72 のマニュアルの例（「Smalltalk-72 のマニュアルの例」）
   st72text.rb       PC で書いた Smalltalk-72 のプログラムを Alto の文字に変える（とその逆）
-  fetch.rb          ROM とディスク（animation.dsk・xmsmall.dsk）を Contralto2 から取ってくる
+  fetch.rb          ROM とディスクを取ってくる（animation.dsk・xmsmall.dsk は Contralto2 から、
+                    asprstlk.dsk は Humberto Naves 氏の alto_files から）
   autotype.rb       手順を窓なしで打ち込み、ディスクに書く。CRuby でも Spinel でも動く
   run_headless.rb   窓なしで動かす試験用
   altofs.rb         ディスクイメージの中のファイルを出し入れする
@@ -313,6 +327,8 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
                           打っているあいだは、いつも全速
     --xm                  Alto II XM として動かす（新しい OS なら自動。「Alto II XM と Smalltalk-76」）
     --alto1               ディスクからは Alto II XM と判断されるときでも、Alto I として動かす
+    --3k                  Alto II XM に 3K の制御 RAM を持たせる（ディスクに fillRam.run があれば自動。
+                          「3K の制御 RAM と Smalltalk-80」）
     --gpu                 GPU のレンダラーで描く（既定は CPU だけ。下の「描画」）
     -h                    使い方を表示する
 
@@ -695,6 +711,32 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
 
 
 
+■ 3K の制御 RAM と Smalltalk-80
+
+  Alto 用の Smalltalk-80 は、3K 語ほどある専用のマイクロコードで動きます。これには、制御 RAM を 3 バンク
+  持つ 3K RAM のオプションを付けた Alto II が要ります。altorb は、そのマイクロコードを載せるプログラム
+  fillRam.run がディスクにあれば、Alto II XM にこのオプションを持たせます（--3k を付ければどのディスクでも）:
+    ・制御 RAM は 1K 語のバンクが 3 つ。RDRAM と WRTRAM は、番地の 010000 と 020000 の桁でバンクを選ぶ
+    ・SWMODE はその機械と同じように ROM0 と RAM0〜2 を切り替える（ContrAlto の 3K RAM の機械と同じ選び方）。
+      S レジスタは 8 バンクで、ESRB<- で選ぶ
+    ・JMPRAM は ROM のマイクロコードを通して実行するので、どのバンクに跳ぶかは実機と同じに決まる
+    ・Smalltalk-80 はマイクロコードから Nova 命令にめったに戻らないので、マイクロコードは 20 万拍ずつに
+      区切って走らせ、その合間に窓の更新と入力を扱う。区切りの途中の状態も .state に保存される
+  ディスクは、GitHub にある Humberto Naves 氏の alto_files の asprstlk.dsk（1981 年 2 月版。disks/other/fixed
+  にあり、保存されていたディスクの傷を同氏が直したもの）です。動くディスクは Diego Gomez Deck 氏に
+  教えてもらいました。setup は、その写しを Diablo 44 にして st80.dsk44 を作ります（イメージを保存する
+  空きのため）。
+
+    spinel/altospin st80.dsk44 --cmd @load.cm@
+
+  ディスクの load.cm の中身は fillram;d80Load alto.im です。fillRam は 3 バンクが書けると「Good Ram Load」と
+  答え、d80Load がイメージ alto.im を読み込んで動かします。「'Hi Folks!'」とブラウザーが出ます。
+  altospin は全速で毎秒 270〜360 フィールドほど（実機は 60）で動きます。CRuby は実機の 12 分の 1 ほどで、
+  起動するだけで 10 分ほどかかります。使い方は docs/st80_ja.md にあります。
+  ここまで確かめたこと: ブラウザー、メニュー、コードの欄への入力。イメージの保存と終わり方はまだ
+  試していません。
+
+
 ■ altospin（Spinel でコンパイルした版。ネイティブで速い）
 
   spinel/ に、Matz の AOT コンパイラ Spinel でコンパイルする版（altospin）があります。
@@ -726,7 +768,10 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
 
   ROM イメージ、ディスクイメージとその中のソフトウェアは Xerox のもので、このパッケージには入って
   いません。fetch.rb（setup/setup.rb）は、ROM とディスクのイメージを配布している Contralto2 から
-  取ってきます。setup/BUILD.CM と setup/ABUILD.CM は、animation.dsk にあるソースから非アニメーション版と
+  取ってきます。asprstlk.dsk（Smalltalk-80）は、Humberto Naves 氏の alto_files
+  （https://github.com/hsnaves/alto_files。コンピューター歴史博物館と Bitsavers が公開しているファイルを
+  集め、一部は同氏が直したもの）から取ってきます。動く Smalltalk-80 のディスクは Diego Gomez Deck 氏に
+  教えてもらいました。setup/BUILD.CM と setup/ABUILD.CM は、animation.dsk にあるソースから非アニメーション版と
   アニメーション版の SMALLTALK をビルドするための命令の一覧（ASM・CONCAT・BLDR）です。
   setup/adisp-fix.diff は adisp.sr への修正の差分だけを持ち、setup が animation.dsk の adisp.sr に当てます。
   AALLDEFS も同梱せず、setup が animation.dsk の ALLDEFS から節を除いて作ります（setup/patches.rb）。

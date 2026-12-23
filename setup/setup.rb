@@ -1,8 +1,8 @@
 # setup.rb - prepares, in one run, what altorb can run from Contralto2's disks
 #
-#   ruby setup/setup.rb [st72] [shazam] [st76] [st72rb] [--no-tweak] [--ruby]
+#   ruby setup/setup.rb [st72] [shazam] [st76] [st80] [st72rb] [--no-tweak] [--ruby]
 #
-#   With no names it makes all three. Name the ones you want to make only those:
+#   With no names it makes all four. Name the ones you want to make only those:
 #     st72     st72.dsk, Smalltalk-72: the plain SMALLTALK built from its sources with BUILD.CM, its image
 #              small.sv, and the examples of the Smalltalk-72 manual (st72samples/)
 #     shazam   shazam.dsk, SHAZAM, the Smalltalk-72 Animation System: the animation SMALLTALK built from its
@@ -13,10 +13,14 @@
 #   .BR files of the first. Each SMALLTALK made is checked against its sha256.
 #     st76     xmsmall.dsk44, Smalltalk-76: xmsmall.dsk made into a Diablo 44 (twice the space), with its
 #              first screen arranged and saved in xmsmall.boot (see "Smalltalk-76" below)
+#     st80     st80.dsk44, Smalltalk-80 (February 1981, for the Alto II XM with the 3K control RAM):
+#              asprstlk.dsk made into a Diablo 44, nothing else changed. asprstlk.dsk comes from Humberto
+#              Naves's alto_files on GitHub (fetch.rb), not from Contralto2
 #     st72rb   only the data for st72rb/ (VMEM, ALLDEFS, st8.al from animation.dsk); this is also done
 #              whenever animation.dsk is used and st72rb/ lacks them
 #   Both disks are made from copies of animation.dsk, and xmsmall.dsk44 from a copy of xmsmall.dsk;
-#   animation.dsk and xmsmall.dsk are not changed.
+#   animation.dsk and xmsmall.dsk are not changed. st80.dsk44 is made from a copy of asprstlk.dsk, which is not
+#   changed either.
 #
 #   --no-tweak        leave out shazamtweak.sm (usability extensions to SHAZAM, loaded by default)
 #   --ruby            type with CRuby even when spinel/autotype has been compiled
@@ -45,6 +49,7 @@ PLAIN_SMALLTALK_SHA = "e28d27883c0a06891effe89efe8af0146e0ff94578bc337877bff3a2a
 # animation SMALLTALK. on animation.dsk, byte for byte.)
 ANIM_SMALLTALK_SHA = "2d8db3a1f40ff360eefd336983bb4d498ea256c28c1bb53c5a6fc63796d4e81e"
 XMSMALL_SHA = "1b7d31b72022427052401c55f76e01d0e1fe80e67292ac0c92cab16e7a0c5bbe"           # xmsmall.dsk (fetch.rb)
+ASPRSTLK_SHA = "b6d4317c8e28b72451b609f97d0c67b151f3578cc2e20ac6cc45fb2a446f6320"          # asprstlk.dsk (fetch.rb)
 RAMLOAD = "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V"
 # examples from the Smalltalk-72 Instruction Manual (st72samples/*.txt), put on st72.dsk under the names
 # the manual's filin lines use (boxes.txt -> boxes)
@@ -56,10 +61,10 @@ def fail!(s) = abort("setup: #{s}")
 # ---- options ----
 names = ARGV.reject { |a| a.start_with?("--") }
 flags = ARGV.select { |a| a.start_with?("--") }
-bad = names - %w[st72 shazam st76 st72rb] + (flags - %w[--no-tweak --ruby])
-fail!("unknown: #{bad.join(' ')}\nusage: ruby setup/setup.rb [st72] [shazam] [st76] [st72rb] [--no-tweak] [--ruby]") unless bad.empty?
-want = names.empty? ? %w[st72 shazam st76] : names.uniq
-st72 = want.include?("st72"); shazam = want.include?("shazam"); st76 = want.include?("st76")
+bad = names - %w[st72 shazam st76 st80 st72rb] + (flags - %w[--no-tweak --ruby])
+fail!("unknown: #{bad.join(' ')}\nusage: ruby setup/setup.rb [st72] [shazam] [st76] [st80] [st72rb] [--no-tweak] [--ruby]") unless bad.empty?
+want = names.empty? ? %w[st72 shazam st76 st80] : names.uniq
+st72 = want.include?("st72"); shazam = want.include?("shazam"); st76 = want.include?("st76"); st80 = want.include?("st80")
 tweak = shazam && !flags.include?("--no-tweak")
 fail!("--no-tweak is for shazam") if flags.include?("--no-tweak") && !shazam
 
@@ -70,6 +75,8 @@ make72 = st72 && !File.exist?(st72_out)
 make_sz = shazam && !File.exist?(shazam_out)
 st76_out = File.join(ROOT, "xmsmall.dsk44")
 make_st76 = st76 && !File.exist?(st76_out)
+st80_out = File.join(ROOT, "st80.dsk44")
+make_st80 = st80 && !File.exist?(st80_out)
 make_disk = make72 || make_sz
 type_any = make_disk || make_st76                  # autotype is needed
 st72rb_files = { "OVMEM" => "VMEM", "ALLDEFS" => "ALLDEFS", "ST8.AL" => "st8.al" }
@@ -93,8 +100,9 @@ rom_here = ENV["ALTORB_ROM"] ? File.exist?(File.join(ENV["ALTORB_ROM"], "ACSOURC
                                 File.exist?(File.join(ROOT, "ROM", "ACSOURCE.NEW"))
 fetch = []
 fetch << "animation" if (make_disk || make_st72rb) && !File.exist?(File.join(ROOT, "animation.dsk"))
-fetch << "rom" if (make_sz || st76) && !rom_here
+fetch << "rom" if (make_sz || st76 || st80) && !rom_here
 fetch << "xmsmall" if make_st76 && !File.exist?(File.join(ROOT, "xmsmall.dsk"))
+fetch << "asprstlk" if make_st80 && !File.exist?(File.join(ROOT, "asprstlk.dsk"))
 
 # minutes autotype takes under CRuby (measured; Spinel: about 30 seconds in all)
 ruby_min = (make72 ? 8 : 0) + (make_sz ? (make72 ? 7 : 11) : 0) + (make_st76 ? ST76_MIN : 0)
@@ -115,7 +123,14 @@ if st76
   say make_st76 ? "    xmsmall.dsk44  Smalltalk-76 (Diablo 44, the first screen arranged)" :
                   "    xmsmall.dsk44 is already here; kept as it is (delete or rename it to make it again)"
 end
-say "  fetches:      " + (fetch.empty? ? "nothing (already here)" : fetch.join(", ") + " (from Contralto2 on GitHub)")
+if st80
+  say make_st80 ? "    st80.dsk44     Smalltalk-80 (February 1981; asprstlk.dsk as a Diablo 44)" :
+                  "    st80.dsk44 is already here; kept as it is (delete or rename it to make it again)"
+end
+from = []
+from << "Contralto2" if (fetch - ["asprstlk"]).any?
+from << "Humberto Naves's alto_files" if fetch.include?("asprstlk")
+say "  fetches:      " + (fetch.empty? ? "nothing (already here)" : fetch.join(", ") + " (from #{from.join(' and ')} on GitHub)")
 if type_any
   if use_spin
     say "  types with:   spinel/autotype (Spinel), about 30 seconds"
@@ -130,7 +145,7 @@ if type_any
     end
   end
 end
-skip = %w[st72 shazam st76] - want
+skip = %w[st72 shazam st76 st80] - want
 say "  skipped:      #{skip.join(', ')} (name what you want, e.g. ruby setup/setup.rb shazam)" unless skip.empty?
 say
 
@@ -344,6 +359,23 @@ if type_any
   say
 end
 
+# ---- st80.dsk44 ----
+if make_st80
+  # Smalltalk-80: asprstlk.dsk as a Diablo 44 (it has 248 pages free, too few to save an image; the Diablo 44
+  # gives about 5000). Nothing else is changed; altorb sees fillRam.run on it and gives the 3K control RAM.
+  src = File.join(ROOT, "asprstlk.dsk")
+  unless Digest::SHA256.file(src).hexdigest == ASPRSTLK_SHA
+    fail!("asprstlk.dsk is not the one fetch.rb downloads (running a disk changes it). Rename it and run " \
+          "setup again: it downloads asprstlk.dsk again")
+  end
+  d = AltoFS::Disk.new(src)
+  d.to44
+  d.save(st80_out)
+  d = AltoFS::Disk.new(st80_out)
+  say "Wrote st80.dsk44 (#{(0...d.nsectors).count { |v| d.labelfree(v) }} pages free)"
+  say
+end
+
 # ---- how to start ----
 # altospin (Spinel) がコンパイルされていれば、そちらを先に出す（CRuby の約 30 倍速い）
 altospin = File.join(ROOT, "spinel", "altospin")
@@ -363,6 +395,10 @@ if File.exist?(shazam_out)
 end
 if File.exist?(st76_out)
   say "  Smalltalk-76   #{run} xmsmall.dsk44 --cmd \"resume xmsmall.boot\""
+end
+if File.exist?(st80_out)
+  say "  Smalltalk-80   #{run} st80.dsk44 --cmd @load.cm@"
+  say "                 (runs almost all the time in microcode: use spinel/altospin; under CRuby it is very slow)"
 end
 if File.directory?(st72rb_dir) && File.exist?(File.join(st72rb_dir, "VMEM"))
   say "  st72rb         cd st72rb; ruby run_st72.rb VMEM ALLDEFS st8.al"

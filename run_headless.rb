@@ -5,6 +5,8 @@
 require_relative "alto"; require_relative "alto_kbd"; require_relative "alto_display"
 disk = DiabloImage.new(ARGV[0])
 a = Alto.new(disk); ty = AltoKbd::Typist.new(a)
+a.enable_xm if ENV["XM"] || disk.wants_xm?                         # as altorb.rb decides (XM=1 forces it)
+a.enable_three_k if ENV["THREEK"] || (a.xm? && disk.wants_three_k?)  # the 3K control RAM (Smalltalk-80)
 a.on_field { ty.field }
 a.boot
 bm = AltoBitmap.new(Alto::DISP_W, Alto::DISP_H)

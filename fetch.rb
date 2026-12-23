@@ -3,20 +3,25 @@
 #   ruby fetch.rb                    the ROMs and the disks
 #   ruby fetch.rb rom                only the ROMs        (into ROM/ next to this file)
 #   ruby fetch.rb disks              only the disks       (into this folder)
-#   ruby fetch.rb animation xmsmall  only these (any of rom, animation, xmsmall)
+#   ruby fetch.rb animation xmsmall  only these (any of rom, animation, xmsmall, asprstlk)
 #
 #   ROM/            the Alto microcode ROMs. Needed only for microcode loaded with RAMLOAD (e.g. SHAZAM)
 #                   and for the Alto II XM (Smalltalk-76); ordinary SMALLTALK-72 runs without them.
 #   animation.dsk   the Smalltalk-72 Animation System (Diablo 31)
 #   xmsmall.dsk     Smalltalk-76 for the Alto II XM (Diablo 31, OS 18/16)
+#   asprstlk.dsk    Smalltalk-80, the February 1981 release, for the Alto II XM with the 3K control RAM
+#                   (Diablo 31, OS 19/16). This one comes from Humberto Naves's alto_files
+#                   (https://github.com/hsnaves/alto_files, disks/other/fixed: a copy of an archived disk
+#                   whose damage he repaired); Diego Gomez Deck pointed us to it.
 #
-#   Everything comes from one fixed commit of Contralto2 and is checked against the SHA-256 sums
-#   below. The ROM and disk contents themselves are Xerox's; Contralto2 distributes them.
+#   Everything comes from one fixed commit of Contralto2 (asprstlk.dsk from one of alto_files) and is
+#   checked against the SHA-256 sums below. The ROM and disk contents themselves are Xerox's; Contralto2 distributes them.
 #   Existing files are never overwritten: a disk you have used keeps your changes. A ROM file that
 #   is already present with the right contents is not downloaded again.
 #
 #   The disks are used as they come only by setup/setup.rb, which makes from copies of them the disks
-#   altorb runs (st72.dsk, shazam.dsk, xmsmall.dsk44); it runs this script itself when they are missing.
+#   altorb runs (st72.dsk, shazam.dsk, xmsmall.dsk44, st80.dsk44); it runs this script itself when they
+#   are missing.
 #
 #   Without network access: copy the ROM folder of Contralto2 or ContrAlto here (same layout:
 #   AltoI/, AltoII/, ACSOURCE.NEW) or set ALTORB_ROM to it, and copy the disks from Contralto2's
@@ -91,12 +96,14 @@ ROM_FILES = [
     ["AltoII/U75", "7aae579e2c30657369a97e308281b2a3720141ffdab8851ba54fb38a1a5378d7"],
 ].freeze
 DISKS = [
-  ["animation.dsk", "fbc4742e1e2c61e16337c258bd13082e64d38c8e739e824967a87f688c0437dd"],
-  ["xmsmall.dsk",   "1b7d31b72022427052401c55f76e01d0e1fe80e67292ac0c92cab16e7a0c5bbe"],
+  ["animation.dsk", "fbc4742e1e2c61e16337c258bd13082e64d38c8e739e824967a87f688c0437dd", RAW + DISK_DIR],
+  ["xmsmall.dsk",   "1b7d31b72022427052401c55f76e01d0e1fe80e67292ac0c92cab16e7a0c5bbe", RAW + DISK_DIR],
+  ["asprstlk.dsk",  "b6d4317c8e28b72451b609f97d0c67b151f3578cc2e20ac6cc45fb2a446f6320",
+   "https://raw.githubusercontent.com/hsnaves/alto_files/04de73a891b9ff0d2f9b8d4824d3349e50c86ca5/disks/other/fixed/"],
 ].freeze
 
-def get(path, sha)
-  uri = URI(RAW + path)
+def get(path, sha, base = RAW)
+  uri = URI(base + path)
   res = Net::HTTP.get_response(uri)
   abort "Failed: #{uri} (HTTP #{res.code})" unless res.is_a?(Net::HTTPSuccess)
   data = res.body.b
@@ -105,13 +112,13 @@ def get(path, sha)
 end
 
 args = ARGV.empty? ? ["all"] : ARGV
-valid = %w[all rom disks animation xmsmall]
-abort "usage: ruby fetch.rb [rom|disks|animation|xmsmall ...]" unless args.all? { |a| valid.include?(a) }
+valid = %w[all rom disks animation xmsmall asprstlk]
+abort "usage: ruby fetch.rb [rom|disks|animation|xmsmall|asprstlk ...]" unless args.all? { |a| valid.include?(a) }
 want = []
 args.each do |a|
   want |= case a
-          when "all" then %w[rom animation xmsmall]
-          when "disks" then %w[animation xmsmall]
+          when "all" then %w[rom animation xmsmall asprstlk]
+          when "disks" then %w[animation xmsmall asprstlk]
           else [a]
           end
 end
@@ -131,13 +138,14 @@ if want.include?("rom")
   puts "  ROM/: #{got} downloaded, #{kept} already present (#{ROM_FILES.size} files)"
 end
 
-DISKS.each do |name, sha|
+DISKS.each do |name, sha, base|
   next unless want.include?(File.basename(name, ".dsk"))
   path = File.join(here, name)
   if File.exist?(path)
     puts "  #{name}: already here, kept as it is"
   else
-    File.binwrite(path, get(DISK_DIR + name, sha)); puts "  #{name}: downloaded"
+    File.binwrite(path, get(name, sha, base))
+    puts "  #{name}: downloaded" + (base.include?(REPO) ? "" : " (from hsnaves/alto_files)")
   end
 end
 puts "Done."

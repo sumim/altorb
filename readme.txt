@@ -1,5 +1,5 @@
-altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76)
-=====================================================================
+altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-80)
+=====================================================================================
 
 (Japanese: readme_ja.txt)
 
@@ -7,7 +7,9 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76)
 
   A Ruby emulator that runs the Xerox Alto at the level of Nova instructions. It does not translate
   the microcode; it reproduces what the instructions do in Ruby. It boots the disk images of the time
-  as they are and runs the 1975 Alto OS, the Executive, and the real SMALLTALK executable.
+  as they are and runs the 1975 Alto OS, the Executive, and the real SMALLTALK executable. Only
+  microcode that a program loads into the control RAM (SHAZAM, Smalltalk-80), and some Alto II ROM
+  routines, are run microinstruction by microinstruction.
 
   What it can do:
     - run Smalltalk-72: build SMALLTALK from the sources of the time with @BUILD.CM (the result is
@@ -15,6 +17,7 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76)
       RESUME it
     - run the animation SMALLTALK and SHAZAM (on RAMLOADed microcode)
     - run Smalltalk-76 as an Alto II XM
+    - run Smalltalk-80 (February 1981) as an Alto II XM with the 3K control RAM, on its own microcode
     - use OS tools such as COPY and DELETE (fix COPY with patch_copy.rb first)
   setup/setup.rb prepares all of this in one run (see "Getting started").
 
@@ -97,7 +100,8 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76)
        ruby setup/setup.rb
 
      It does all of the following. Files that are already here are never overwritten.
-       - fetches the ROMs, animation.dsk and xmsmall.dsk from Contralto2 (fetch.rb)
+       - fetches the ROMs, animation.dsk and xmsmall.dsk from Contralto2, and asprstlk.dsk (Smalltalk-80)
+         from Humberto Naves's alto_files (fetch.rb)
        - makes st72.dsk and shazam.dsk (both copies of animation.dsk; animation.dsk is not changed):
            st72.dsk       Smalltalk-72: builds the plain (non-animation) SMALLTALK from the sources of
                           the time with @BUILD.CM, builds it up from ALLDEFS and saves small.sv; also puts
@@ -112,6 +116,8 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76)
      checked by its SHA-256 (the plain one is the original executable, byte for byte).
        - makes xmsmall.dsk44 (Smalltalk-76: xmsmall.dsk as a Diablo 44, with twice the space, and its
          first screen arranged and saved in xmsmall.boot; see "How setup makes the disks, and why")
+       - makes st80.dsk44 (Smalltalk-80: asprstlk.dsk as a Diablo 44, nothing else changed; asprstlk.dsk
+         has too little room to save an image)
        - writes VMEM, ALLDEFS and st8.al into st72rb/ (from animation.dsk)
      The steps on the Alto are typed by autotype: spinel/autotype when it has been compiled, otherwise
      ruby autotype.rb (--ruby makes it use CRuby anyway).
@@ -131,7 +137,7 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76)
          does not work in SHAZAM either
      To leave out the extensions, use --no-tweak.
 
-     To make only some: name them (st72, shazam, st76, st72rb). What is fetched shrinks accordingly
+     To make only some: name them (st72, shazam, st76, st80, st72rb). What is fetched shrinks accordingly
        ruby setup/setup.rb shazam          only SHAZAM
        ruby setup/setup.rb st72 st76       Smalltalk-72 and Smalltalk-76
      Without network access: copy the ROM folder of Contralto2 or ContrAlto here (same layout: AltoI/,
@@ -154,6 +160,12 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76)
        ruby altorb.rb xmsmall.dsk44 --cmd "resume xmsmall.boot"
      (About half the real machine's speed with CRuby; spinel/altospin is recommended. See "Alto II XM and
      Smalltalk-76".)
+
+     Smalltalk-80:
+       spinel/altospin st80.dsk44 --cmd @load.cm@
+     (@load.cm@ runs fillram, which loads Smalltalk-80's microcode, then d80load alto.im. Smalltalk-80
+     runs almost entirely in microcode, so CRuby reaches only about a twelfth of the real machine's speed;
+     use spinel/altospin. See "The 3K control RAM and Smalltalk-80".)
 
      st72rb (bonus; Smalltalk-72 without an emulator):
        cd st72rb
@@ -239,10 +251,12 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76)
                     on GitHub or in an editor's preview):
                       st72.md / st72_ja.md      Smalltalk-72
                       st76.md / st76_ja.md      Smalltalk-76
+                      st80.md / st80_ja.md      Smalltalk-80
                       shazam.md / shazam_ja.md  SHAZAM
   st72samples/      examples from the Smalltalk-72 manual ("Examples from the Smalltalk-72 manual")
   st72text.rb       converts Smalltalk-72 programs written on your machine to Alto characters (and back)
-  fetch.rb          fetches the ROMs and the disks (animation.dsk, xmsmall.dsk) from Contralto2
+  fetch.rb          fetches the ROMs and the disks (animation.dsk, xmsmall.dsk from Contralto2;
+                    asprstlk.dsk from Humberto Naves's alto_files)
   autotype.rb       types steps without a window and writes the disk; runs on CRuby and on Spinel
   run_headless.rb   runs without a window, for testing
   altofs.rb         puts files into and gets files from a disk image
@@ -330,6 +344,8 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76)
                           While the date and --cmd are being typed, it always runs at full speed
     --xm                  run as an Alto II XM (automatic for newer OSes; see "Alto II XM and Smalltalk-76")
     --alto1               run as an Alto I even when the disk says Alto II XM
+    --3k                  give the Alto II XM the 3K control RAM (automatic when the disk has fillRam.run;
+                          see "The 3K control RAM and Smalltalk-80")
     --gpu                 draw with the GPU renderer (default: CPU only; see "Drawing")
     -h                    show the usage
 
@@ -736,6 +752,33 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76)
 
 
 
+* The 3K control RAM and Smalltalk-80
+
+  The Smalltalk-80 for the Alto runs on its own microcode, about 3K words of it, which needs an Alto II
+  with the 3K control RAM option (three banks of RAM microcode). When the disk has fillRam.run, the
+  program that loads that microcode, altorb gives the Alto II XM this option (--3k does it for any disk):
+    - the control RAM has three banks of 1K words; RDRAM and WRTRAM take the bank from the 010000 and
+      020000 bits of the address
+    - SWMODE switches between ROM0 and RAM0-2 as on that machine (the same choices as ContrAlto's 3K RAM
+      system); the S registers have 8 banks, chosen with ESRB<-
+    - JMPRAM goes through the ROM microcode, so the bank it lands in is decided as on the real machine
+    - Smalltalk-80 hardly ever returns from the microcode to Nova instructions, so the microcode is run in
+      slices of 200000 cycles, with the window and the input handled between them. A slice in progress is
+      saved in .state too
+  The disk is asprstlk.dsk, the February 1981 release, from Humberto Naves's alto_files on GitHub
+  (disks/other/fixed: an archived disk whose damage he repaired). Diego Gomez Deck told us which disks
+  run. setup makes st80.dsk44 from a copy of it (a Diablo 44, for room to save images).
+
+    spinel/altospin st80.dsk44 --cmd @load.cm@
+
+  load.cm on the disk holds fillram;d80Load alto.im. fillRam answers "Good Ram Load" when the three banks
+  are written; d80Load loads the image alto.im and starts it. "'Hi Folks!'" and a browser appear.
+  altospin runs it at about 270-360 fields/s at full speed (the real machine: 60); CRuby, at about a
+  twelfth of the real machine, takes about ten minutes just to start. See docs/st80.md for using it.
+  Checked so far: the browser, the menus, typing into a code pane. Saving an image and quitting have not
+  been tried yet.
+
+
 * altospin, the Spinel build (native, fast)
 
   spinel/ holds a version compiled with Matz's ahead-of-time compiler Spinel (altospin). The same alto.rb
@@ -766,7 +809,10 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76)
   translated parts is the same in both. For a full, accurate Alto emulator, please use Contralto2.
 
   The ROM images, the disk images and the software on them are Xerox's and are not included.
-  fetch.rb (setup/setup.rb) downloads the ROM and disk images from Contralto2, which distributes them.
+  fetch.rb (setup/setup.rb) downloads the ROM and disk images from Contralto2, which distributes them,
+  and asprstlk.dsk (Smalltalk-80) from Humberto Naves's alto_files (https://github.com/hsnaves/alto_files),
+  which holds files the Computer History Museum and Bitsavers make available, some of them repaired by him.
+  Diego Gomez Deck pointed us to the Smalltalk-80 disks that run.
   setup/BUILD.CM and setup/ABUILD.CM are the lists of commands (ASM, CONCAT, BLDR) that build the plain
   and the animation SMALLTALK from the sources on animation.dsk. setup/adisp-fix.diff holds only the
   differences of the fix to adisp.sr; setup applies it to the adisp.sr of animation.dsk. AALLDEFS is
