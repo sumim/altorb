@@ -82,7 +82,7 @@ class Input
       case kind
       when 1 then @quit = true
       when 2, 3 then key_event(a, kind == 2, b != 0)
-      when 4 then @alto.mouse_to(a, b) unless @busy
+      when 4 then @alto.host_mouse_to(a, b) unless @busy
       when 5 then button_down(a)
       when 6
         if a >= 1 && a <= 3

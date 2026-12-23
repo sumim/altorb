@@ -29,6 +29,11 @@ class Alto
   # @rbs @r37: Integer
   # @rbs @steps: Integer
   # @rbs @mouse_buttons: Integer
+  # @rbs @off_x: Integer
+  # @rbs @off_y: Integer
+  # @rbs @off_cx: Integer
+  # @rbs @off_cy: Integer
+  # @rbs @off_n: Integer
   # @rbs @keyset: Integer
   # @rbs @tick_disk: Integer
   # @rbs @tick_field: Integer
@@ -68,6 +73,7 @@ class Alto
     @disk = disk
     @keys = [0, 0, 0, 0]                   # 押されているキーのビット（読むときに反転）
     @mouse_buttons = 0                     # 4 左（赤）、2 右（青）、1 中（黄）
+    @off_x = 0; @off_y = 0; @off_cx = 0; @off_cy = 0; @off_n = 0   # host_mouse_to のマウスとカーソルの差
     @keyset = 0                            # 5 鍵のキーセット: 0o200（左端）… 0o10（右端）
     @steps = 0
     @tick_disk = 0; @tick_field = 0; @tick_clock = 0
@@ -851,6 +857,27 @@ class Alto
   # マウスの位置（マイクロコードが 424/425 に書く）
   def mouse_to(x, y)
     @mem[MOUSELOC] = x & M; @mem[MOUSELOC + 1] = y & M
+  end
+
+  # 窓の上のマウスの位置（Alto の画面の座標）へ動かす。マウスの位置とカーソルの位置の差を見て、
+  #   差が同じまま続いたらそれを引いてから入れる。Smalltalk-80 は画面の上の 80 本を空けて表示し、
+  #   カーソルをマウスの位置 + 80 に置く（実機のマウスは相対的に動くので困らない）。差を引かないと、
+  #   窓のポインターと Alto のカーソルが 80 本ずれる。ほかのプログラムでは差は 0 のまま
+  #: (Integer, Integer) -> void
+  def host_mouse_to(x, y)
+    @off_n = 0 if @off_n.nil?                  # .snap（Marshal）から戻したときはまだない
+    @off_x = 0 if @off_x.nil?; @off_y = 0 if @off_y.nil?
+    dx = ((@mem[MOUSELOC + 2] - @mem[MOUSELOC] + 0x8000) & M) - 0x8000
+    dy = ((@mem[MOUSELOC + 3] - @mem[MOUSELOC + 1] + 0x8000) & M) - 0x8000
+    if dx == @off_cx && dy == @off_cy
+      @off_n += 1
+    else
+      @off_cx = dx; @off_cy = dy; @off_n = 1
+    end
+    if @off_n >= 3 && dx.abs < DISP_W && dy.abs < DISP_H   # 3 回続けて同じ差なら採る（動いている最中の遅れは揃わない）
+      @off_x = dx; @off_y = dy
+    end
+    mouse_to([x - @off_x, 0].max, [y - @off_y, 0].max)
   end
 end
 

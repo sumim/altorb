@@ -775,8 +775,13 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
   are written; d80Load loads the image alto.im and starts it. "'Hi Folks!'" and a browser appear.
   altospin runs it at about 270-360 fields/s at full speed (the real machine: 60); CRuby, at about a
   twelfth of the real machine, takes about ten minutes just to start. See docs/st80.md for using it.
-  Checked so far: the browser, the menus, typing into a code pane. Saving an image and quitting have not
-  been tried yet.
+  Save with snapshot (the background menu, or user snapshot with doit), and start from it again with
+  --cmd @snap.cm@. End by closing the window: quit calls Swat, because d80Load lacks the primitive
+  (InLd:) that quit ends with.
+  Smalltalk-80 leaves the top 80 lines of the screen blank and puts the cursor 80 lines below the mouse
+  position (the real mouse moves relatively, so this does not matter there). altorb places the mouse so
+  that the Alto's cursor lands under the window's pointer: when the difference between the cursor and
+  the mouse stays the same for three moves, it subtracts it.
 
 
 * altospin, the Spinel build (native, fast)

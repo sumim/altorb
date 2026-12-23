@@ -75,7 +75,7 @@ class AltoView < SDLView
     when SDLF::MOUSEMOTION
       return if @busy
       x, y = ev[20, 8].unpack("l2")      # SDL が Alto の画面の座標に直している（SDL_RenderSetLogicalSize）
-      @alto.mouse_to(x.clamp(0, Alto::DISP_W - 1), y.clamp(0, Alto::DISP_H - 1))
+      @alto.host_mouse_to(x.clamp(0, Alto::DISP_W - 1), y.clamp(0, Alto::DISP_H - 1))
     when SDLF::MOUSEBUTTONDOWN, SDLF::MOUSEBUTTONUP
       sb = ev[16, 1].unpack1("C")
       if type == SDLF::MOUSEBUTTONDOWN
