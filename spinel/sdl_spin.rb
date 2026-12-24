@@ -6,6 +6,7 @@
 #     7 帯のボタン（a=1 貼り付け、a=2 写し取りの始め・終わり、a=3 保存（F12）、a=4 速さの切り替え（F11））
 #     8 画面のキーボード（a = キーの番号、b = 1 押す / 0 離す。キーの名前は nv_kb_name）
 #     9 戻るボタン（終えるか尋ねる）、10 アプリが裏に回る（ディスクの変更を書き戻しておく）
+#     11 右上のメニューの Quit・起動し直し（尋ねずに終える）
 #     1 閉じる  2 キーを押した（a=スキャンコード, b=繰り返しか）  3 キーを離した
 #     4 マウスが動いた（a,b=Alto の画面の座標）  5 ボタンを押した（a=Alto のボタンのビット）  6 離した
 module NV
@@ -148,6 +149,23 @@ module NV
 
     static int nv_cap_on;                    /* 写し取り中（nv_capturing） */
     #ifdef __ANDROID__
+    #include <jni.h>
+    extern void *SDL_AndroidGetJNIEnv(void);
+    extern void *SDL_AndroidGetActivity(void);
+    extern int SDL_SetRenderDrawBlendMode(void *, int);
+    /* AltoActivity（Java）の引数なしのメソッドを呼ぶ。sig は "()V" か "()I" */
+    static int nv_java(const char *name, const char *sig) {
+      JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+      jobject act = (jobject)SDL_AndroidGetActivity();
+      if (!env || !act) return 0;
+      jclass c = (*env)->GetObjectClass(env, act);
+      jmethodID m = (*env)->GetMethodID(env, c, name, sig);
+      int r = 0;
+      if (m) { if (sig[2] == 'I') r = (*env)->CallIntMethod(env, act, m); else (*env)->CallVoidMethod(env, act, m); }
+      if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); r = 0; }
+      (*env)->DeleteLocalRef(env, c); (*env)->DeleteLocalRef(env, act);
+      return r;
+    }
     /* ---- Android: タッチ操作 ----------------------------------------------------------
        一本指はタッチパッド（相対移動）、二本指は表示の拡大・移動。
        ボタン: タップの回数で選ぶ（1 赤、2 黄、3 青）。最後のタッチで指を離さずにいると、そのボタンを押したまま。
@@ -523,6 +541,29 @@ module NV
       SDL_SetRenderDrawColor(nv_ren, 0, 0, 0, 255);
     }
 
+
+    /* ---- 右上のメニューのボタン（三本線）。触れて離すと AltoActivity.showMenu（Android 標準のダイアログ） ---- */
+    static int64_t mn_fid; static int mn_on;
+    static void mn_rect(int *r) { int s = bar_h * 3 / 10; if (s < 48) s = 48; r[2] = r[3] = s; r[0] = vw - s - s / 4; r[1] = s / 4; }
+    static int mn_finger(uint32_t type, int64_t id, float x, float y) {
+      int r[4]; mn_rect(r);
+      int in = x >= r[0] - 8 && x < r[0] + r[2] + 8 && y >= r[1] - 8 && y < r[1] + r[3] + 8;
+      if (type == 0x700) { if (!in) return 0; mn_on = 1; mn_fid = id; view_changed = 1; return 1; }
+      if (!mn_on || id != mn_fid) return 0;
+      if (type == 0x701) { mn_on = 0; view_changed = 1; if (in) nv_java("showMenu", "()V"); }
+      return 1;
+    }
+    static void mn_draw(void) {
+      int r[4]; mn_rect(r);
+      SDL_SetRenderDrawBlendMode(nv_ren, 1);
+      SDL_SetRenderDrawColor(nv_ren, 40, 40, 40, mn_on ? 230 : 150); SDL_RenderFillRect(nv_ren, r);
+      SDL_SetRenderDrawColor(nv_ren, 255, 255, 255, 255);
+      int t = r[3] / 10 + 1;
+      for (int i = 0; i < 3; i++) { int q[4] = { r[0] + r[2] / 5, r[1] + r[3] * (i + 1) / 4 - t / 2, r[2] * 3 / 5, t }; SDL_RenderFillRect(nv_ren, q); }
+      SDL_SetRenderDrawBlendMode(nv_ren, 0);
+      SDL_SetRenderDrawColor(nv_ren, 0, 0, 0, 255);
+    }
+
     static int tp_mode;                /* 0 なし 1 一本指 2 二本指 3 二本指の後、指が全部離れるのを待つ */
     static int tp_n;                   /* いま触れている指の数 */
     static int64_t f_id, g_id;         /* 一本目・二本目の指 */
@@ -629,6 +670,7 @@ module NV
       SDL_RenderCopy(nv_ren, nv_tex, 0, dst);
       kb_draw();
       bar_draw();
+      mn_draw();
     #else
       SDL_RenderCopy(nv_ren, nv_tex, 0, 0);
     #endif
@@ -639,6 +681,7 @@ module NV
       unsigned char ev[64];
     #ifdef __ANDROID__
       if (vw == 0) { view_clamp(); tp_push(4, (int64_t)px, (int64_t)py); }   /* 始めにカーソルを画面の真ん中へ */
+      { static int n; if (++n % 10 == 0 && nv_java("takeRequest", "()I") == 1) return 11; }   /* メニューの Quit・起動し直し */
       tp_tick(SDL_GetTicks());
       for (;;) {
         if (tp_qh != tp_qt) {
@@ -650,7 +693,8 @@ module NV
         if (type >= 0x700 && type <= 0x702) {
           int64_t fid; float fx, fy; memcpy(&fid, ev + 16, 8); memcpy(&fx, ev + 24, 4); memcpy(&fy, ev + 28, 4);
           uint32_t now = SDL_GetTicks();
-          if (!kb_finger(type, fid, fx * vw, fy * vh) && !bar_finger(type, fid, fx * vw, fy * vh, now)) tp_finger(type, fid, fx, fy, now);
+          if (!mn_finger(type, fid, fx * vw, fy * vh) && !kb_finger(type, fid, fx * vw, fy * vh) &&
+              !bar_finger(type, fid, fx * vw, fy * vh, now)) tp_finger(type, fid, fx, fy, now);
           continue;
         }
         if (type == 0x300) {                                  /* 戻るボタン（SDL_SCANCODE_AC_BACK）: 終えるか尋ねる */
@@ -740,6 +784,12 @@ module NV
       strftime(nv_date_buf, sizeof nv_date_buf, "%m/%d %H%M", m);
       return nv_date_buf;
     }
+    static char nv_stamp_buf[32];
+    const char *nv_stamp(void) {               /* 保存の名前に付ける日時 */
+      time_t t = time(0); struct tm *m = localtime(&t);
+      strftime(nv_stamp_buf, sizeof nv_stamp_buf, "%Y%m%d-%H%M%S", m);
+      return nv_stamp_buf;
+    }
     void nv_ppm(const char *path) {          /* 試験用: いまの画面を PPM で書く */
       FILE *f = fopen(path, "wb"); if (!f) return;
       fprintf(f, "P6\\n%d %d\\n255\\n", NV_W, NV_H);
@@ -785,6 +835,7 @@ module NV
   ffi_func :nv_capturing, [:long], :void
   ffi_func :nv_note, [:str], :void
   ffi_func :nv_kb_name, [:long], :str
+  ffi_func :nv_stamp, [], :str
   ffi_func :nv_fullspeed, [:long], :void
   ffi_func :nv_title, [:str], :void
   ffi_func :nv_delay, [:long], :void
