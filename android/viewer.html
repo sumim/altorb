@@ -22,7 +22,7 @@
 </head><body><div id="doc"></div>
 <script>
   var md = MARKDOWN;
-  document.getElementById("doc").innerHTML = TEXT ? "<pre>" + md.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</pre>"
+  document.getElementById("doc").innerHTML = TEXT ? "<pre style='white-space: pre-wrap'>" + md.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</pre>"
                                                    : marked.parse(md);
 </script>
 </body></html>

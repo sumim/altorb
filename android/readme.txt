@@ -67,6 +67,12 @@ altospin for Android
 
     sh android/build_apk.sh          -> android/build/altospin-debug.apk
 
+  A release is signed with the release key, which the maintainer keeps (never in the repository;
+  Android updates an app only from an APK signed with the same key):
+    KEYSTORE=altospin-release.jks KEY_ALIAS=altospin KEYSTORE_PASS=... sh android/build_apk.sh
+                                     -> android/build/altospin-VERSION.apk
+  Raise android:versionCode and android:versionName in AndroidManifest.xml for each release.
+
   It needs the Android NDK and SDK, the SDL 2 sources, Spinel, a JDK and ruby: see the top of
   build_apk.sh for the versions used and how to give their paths.
 
@@ -89,4 +95,6 @@ altospin for Android
 * Licences
 
   SDL 2 (zlib licence). The labels of the bar and the keyboard use the 6x13B font of X11 misc-fixed
-  (public domain). The manuals are shown with marked 4.3.0 (MIT licence; third_party/marked). altorb itself: see LICENSE in the folder above.
+  (public domain). The manuals are shown with marked 4.3.0 (MIT licence; third_party/marked).
+  Spinel's runtime (MIT licence, with parts from mruby, MIT licence) is linked into the programs.
+  NOTICES.txt has all their licences in full; the app shows it (Manuals > Licences, and About). altorb itself: see LICENSE in the folder above.

@@ -65,6 +65,12 @@ altospin の Android 版
 
     sh android/build_apk.sh          → android/build/altospin-debug.apk
 
+  リリースは、保守する人が持つリリース用の鍵で署名します（リポジトリには入れない。Android は、同じ鍵で
+  署名した APK からしかアプリを更新しないため）:
+    KEYSTORE=altospin-release.jks KEY_ALIAS=altospin KEYSTORE_PASS=... sh android/build_apk.sh
+                                     → android/build/altospin-版.apk
+  リリースのたびに AndroidManifest.xml の android:versionCode と android:versionName を上げます。
+
   Android の NDK と SDK、SDL 2 のソース、Spinel、JDK、ruby が要ります。使った版と、それぞれの場所の
   指定の仕方は build_apk.sh の頭にあります。
 
@@ -87,4 +93,7 @@ altospin の Android 版
 ■ 許諾
 
   SDL 2（zlib ライセンス）。帯とキーボードの文字には X11 misc-fixed の 6x13B（パブリックドメイン）を
-  使っています。マニュアルの表示には marked 4.3.0（MIT ライセンス。third_party/marked）を使っています。altorb そのものは、上のフォルダの LICENSE を見てください。
+  使っています。マニュアルの表示には marked 4.3.0（MIT ライセンス。third_party/marked）を使っています。
+  プログラムには Spinel の実行時ライブラリー（MIT ライセンス。mruby 由来の部分を含む。MIT ライセンス）を
+  リンクしています。それぞれの許諾文の全文は NOTICES.txt にあり、アプリでも読めます（マニュアル > ライセンス、
+  このアプリについて）。altorb そのものは、上のフォルダの LICENSE を見てください。

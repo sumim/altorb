@@ -43,7 +43,6 @@ import java.util.Locale;
    起動し直すときは、altospin にふつうに終えてもらい（ディスクを書き戻す）、別のプロセスの RestartActivity に
    開き直してもらう。Spinel の実行時ライブラリーは 1 つのプロセスで 2 回は始められないため */
 public class AltoActivity extends SDLActivity {
-    static final String VERSION = "altospin for Android (test build)";
     static final String[][] PRESETS = {
         { "Smalltalk-72", "st72.dsk", "--cmd", "RESUME SMALL.SV" },
         { "SHAZAM", "shazam.dsk", "--cmd", "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V", "--cmd", "RESUME ASMALL.SV" },
@@ -276,7 +275,7 @@ public class AltoActivity extends SDLActivity {
 
     static final String[][] MANUALS = {
         { "Smalltalk-72", "st72" }, { "SHAZAM", "shazam" }, { "Smalltalk-76", "st76" }, { "Smalltalk-80", "st80" },
-        { "altospin for Android", "android_readme" },
+        { "altospin for Android", "android_readme" }, { "Licences / ライセンス", "notices" },
     };
     android.app.Dialog docDialog;
     android.webkit.WebView docView;
@@ -290,7 +289,8 @@ public class AltoActivity extends SDLActivity {
             .setTitle(ja ? "マニュアル" : "Manuals")
             .setItems(labels, (d, which) -> {
                 String n = MANUALS[which][1];
-                openDoc(n.equals("android_readme") ? n + (ja ? "_ja.txt" : ".txt") : n + (ja ? "_ja.md" : ".md"));
+                openDoc(n.equals("notices") ? "notices.txt"
+                        : n.equals("android_readme") ? n + (ja ? "_ja.txt" : ".txt") : n + (ja ? "_ja.md" : ".md"));
             })
             .show();
     }
@@ -348,16 +348,21 @@ public class AltoActivity extends SDLActivity {
     void about() {
         new AlertDialog.Builder(this)
             .setTitle("altospin")
-            .setMessage(VERSION + "\n\n"
+            .setMessage("altospin for Android " + version() + "\n\n"
                 + t("A Xerox Alto emulator (altorb, compiled with Spinel).\n",
                     "Xerox Alto のエミュレーター（altorb を Spinel でコンパイルしたもの）。\n")
                 + "https://github.com/sumim/altorb\n\n"
                 + t("Files: ", "ファイル: ") + dataDir() + "\n\n"
-                + t("Uses SDL 2 (zlib license), the 6x13B font of X11 misc-fixed (public domain) and marked (MIT license).\n"
+                + t("Uses Spinel's runtime and mruby (MIT license), SDL 2 (zlib license), marked (MIT license) and the 6x13B font of X11 misc-fixed (public domain): see Licences.\n"
                     + "No Xerox software is included; the setup downloads the ROMs and disks into the folder above.",
-                    "SDL 2（zlib ライセンス）、X11 misc-fixed の 6x13B 字体（パブリックドメイン）、marked（MIT ライセンス）を使っています。\n"
+                    "Spinel の実行時ライブラリーと mruby（MIT ライセンス）、SDL 2（zlib ライセンス）、marked（MIT ライセンス）、X11 misc-fixed の 6x13B 字体（パブリックドメイン）を使っています（「ライセンス」を参照）。\n"
                     + "Xerox のソフトウェアは含みません。ROM とディスクは setup が上のフォルダにダウンロードします。"))
             .setPositiveButton("OK", null)
+            .setNeutralButton(t("Licences", "ライセンス"), (d, w) -> openDoc("notices.txt"))
             .show();
+    }
+
+    String version() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
     }
 }
