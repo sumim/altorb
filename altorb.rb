@@ -121,7 +121,28 @@ base_t = now.(); base_f = a.fields
 # 自動入力（日付と --cmd）が残っているあいだは、キーとマウスを受け付けず、題にそう出す
 set_title = lambda do
   t = realtime ? "#{TITLE}  - real speed (F11: full speed)" : TITLE
+  t += "  - capturing text (Alt+X: stop)" if a.capturing?
   view.title = view.busy ? "#{t}  - typing the startup commands, please wait" : t
+end
+# 写し取り: dispframe に出た文字を、間を置いて（0.3 秒ごとに）クリップボードへ書く
+capture_t = 0.0
+capture_flush = lambda do |force|
+  next unless a.capturing?
+  next if !force && Process.clock_gettime(Process::CLOCK_MONOTONIC) - capture_t < 0.3
+  if (b = a.capture_take)
+    view.set_clipboard(Kbd.capture_text(b)); capture_t = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  end
+end
+view.on_capture = lambda do |on|
+  if on && !a.capturing?
+    if a.st72_capture_start then warn "Text capture: started. Text shown on the screen is copied to the clipboard (Alt+X: stop)"
+    else warn "Text capture works only in Smalltalk-72"
+    end
+  elsif !on && a.capturing?
+    capture_flush.(true); a.st72_capture_stop
+    warn "Text capture: stopped"
+  end
+  set_title.()
 end
 view.busy = !script.empty?
 set_title.()
@@ -166,6 +187,7 @@ begin
         break if now.() - t0 > 0.033
       end
     end
+    capture_flush.(false)
     view.present
     frames += 1
     break if limit > 0 && frames >= limit

@@ -58,6 +58,8 @@ class AltoView < SDLView
       elsif (AltoKeys::ALT_SCAN + AltoKeys::GUI_SCAN).include?(scan)
       elsif down && ((scan == AltoKeys::V_SCAN && alt_or_gui?) || (scan == AltoKeys::INSERT_SCAN && shift_held?))
         paste unless repeat
+      elsif down && !repeat && alt_or_gui? && (scan == AltoKeys::C_SCAN || scan == AltoKeys::X_SCAN)
+        @on_capture&.call(scan == AltoKeys::C_SCAN)   # SMALLTALK-72 の写し取り（Alt+C で始め、Alt+X でやめる）
       elsif alt_or_gui?
       elsif scan == F12
         @on_snapshot&.call if down && !repeat

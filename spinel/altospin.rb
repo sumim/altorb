@@ -45,6 +45,7 @@ require_relative "sdl_spin"
 #   押してすぐ離しても、少なくとも Alto::KEY_HOLD フィールドは押されて見える）
 class Input
   attr_reader :quit, :want_snapshot, :want_throttle #: bool
+  attr_reader :want_capture #: Integer
   # busy: 自動入力（日付と --cmd）が残っているあいだは真。押す側のキーとボタン、マウスの移動を受け付けない
   attr_accessor :busy #: bool
 
@@ -52,13 +53,14 @@ class Input
   def initialize(alto, typist, alto_order)
     @alto = alto; @typist = typist
     @lock = false; @quit = false; @want_snapshot = false; @want_throttle = false; @busy = false
+    @want_capture = 0
     # SDL のボタン番号（1 左、2 中、3 右）→ Alto のボタン（4 赤、1 黄、2 青）
     @bmap = alto_order ? [0, 4, 1, 2] : [0, 4, 2, 1]
     @held = [0, 0, 0, 0]                 # 押したときに立てたビット（離すときにそれを下ろす）
   end
 
   def clear_requests
-    @want_snapshot = false; @want_throttle = false
+    @want_snapshot = false; @want_throttle = false; @want_capture = 0
   end
 
   #: (String, bool) -> void
@@ -88,6 +90,9 @@ class Input
         if a >= 1 && a <= 3
           @alto.mouse_buttons = @alto.mouse_buttons & ~@held[a]; @held[a] = 0
         end
+      when 7                                      # Android の画面の帯: 1 PASTE、2 COPY（写し取りの始め・終わり）
+        paste if a == 1 && !@busy
+        @want_capture = @alto.capturing? ? 2 : 1 if a == 2
       end
     end
   end
@@ -110,6 +115,8 @@ class Input
       return
     elsif down && ((scan == Kbd::V_SCAN && alt) || (scan == Kbd::INSERT_SCAN && shift_held?))
       paste unless repeat
+    elsif down && !repeat && alt && (scan == Kbd::C_SCAN || scan == Kbd::X_SCAN)
+      @want_capture = scan == Kbd::C_SCAN ? 1 : 2     # SMALLTALK-72 の写し取り（Alt+C で始め、Alt+X でやめる）
     elsif alt
       return
     elsif scan == Kbd::F12
@@ -239,9 +246,21 @@ TITLE = a.xm? ? "altospin - Alto II XM" : "altospin - Smalltalk-72"
 exit 1 if NV.nv_open(scale, TITLE, gpu) == 0
 set_title = lambda do
   t = realtime ? TITLE + "  - real speed (F11: full speed)" : TITLE
+  t += "  - capturing text (Alt+X: stop)" if a.capturing?
   NV.nv_title(inp.busy ? t + "  - typing the startup commands, please wait" : t)
+  NV.nv_capturing(a.capturing? ? 1 : 0)
 end
 set_title.call
+# 写し取り: dispframe に出た文字を、間を置いて（0.3 秒ごとに）クリップボードへ書く
+capture_t = 0.0
+capture_flush = lambda do |force|
+  if a.capturing? && (force || Process.clock_gettime(Process::CLOCK_MONOTONIC) - capture_t >= 0.3)
+    b = a.capture_take
+    if b
+      NV.nv_set_clipboard(Kbd.capture_text(b)); capture_t = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    end
+  end
+end
 
 now = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }
 base_t = now.call; base_f = a.fields
@@ -289,6 +308,20 @@ begin
       base_t = now.call; base_f = a.fields
       set_title.call
     end
+    if inp.want_capture == 1 && !a.capturing?
+      if a.st72_capture_start
+        $stderr.puts "Text capture: started. Text shown on the screen is copied to the clipboard (Alt+X: stop)"
+      else
+        $stderr.puts "Text capture works only in Smalltalk-72"
+        NV.nv_note("Text capture works only in Smalltalk-72.")
+      end
+      set_title.call
+    elsif inp.want_capture == 2 && a.capturing?
+      capture_flush.call(true); a.st72_capture_stop
+      $stderr.puts "Text capture: stopped"
+      set_title.call
+    end
+    capture_flush.call(false)
     inp.clear_requests
     if was_busy && !inp.busy                    # 自動入力が終わった: 実機の速さの時計をここから数える
       base_t = now.call; base_f = a.fields

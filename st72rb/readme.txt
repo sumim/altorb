@@ -15,7 +15,6 @@ Smalltalk-72, Ruby version (st72rb)
   instruction level).
 
   What st72rb has and altorb does not:
-    - text capture (Alt+C / Alt+X): copies the text appearing on the screen to the clipboard
     - reads and writes a folder on your computer directly (.sm files open in your own editor;
       a readable UTF-8 copy is written too)
     - starts immediately; testing without a window is easy

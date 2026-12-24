@@ -82,6 +82,7 @@ class Alto
     @banks = [@mem]
     @bankreg = Array.new(16, 0)
     @emem = @mem                           # エミュレータータスクのふだんのバンク（Alto I では常に @mem）
+    @cap_at = -1; @cap_base = 0; @cap_bytes = []; @cap_dirty = false   # SMALLTALK-72 の写し取り（st72_capture_start）
     key_queue_init
   end
 
@@ -160,6 +161,70 @@ class Alto
       i += 1
     end
     -1
+  end
+
+  # ---------- SMALLTALK-72 の写し取り ----------
+  # dispframe に足された文字と文字列を溜める（st72rb の Alt+C と同じ）。DSPCH.SR の DODSP は、受け取った値を
+  #   まず静的変数 INPT に書く（STA 0,@.INPT）。その番地への書き込みを wr で見張る。
+  #   INPT は DSPCH の静的変数の並び（STRMD = 400, BFCON = 10 …… SSTBL = 1, 5, 0）の中、並びの頭から 29 語目。
+  #   値は小さな整数（SINTB〜MXNUM。文字コード）か、VMEM の番号。VMEM[x] は core[MEMBITS + x]（MEM.SR の LOAD）で、
+  #   MEMBITS の番地は LOAD の 2 語目（LDA 3,MEMBITS）にある。LOAD の入口はページ 0 の 65 番地（SMALL.OPS）
+  #   文字列は VMEM[x+1] が長さ、x+2 から 1 語に 2 字（READ.SR の SVALOC）。BS（010）は最後の 1 字を消す
+  ST72_SINTB = 0o4012; ST72_MXNUM = 0o5013
+
+  # 見つかれば写し取りを始めて true。SMALLTALK-72 でなければ false
+  #: () -> bool
+  def st72_capture_start
+    at = -1
+    i = 0
+    while i < 65500
+      if @mem[i + 3] == 0o400 && @mem[i + 4] == 0o10 && @mem[i + 23] == 1 && @mem[i + 24] == 5 && @mem[i + 25] == 0
+        at = i + 29
+        break
+      end
+      i += 1
+    end
+    load = @mem[0o65]
+    w = @mem[(load + 1) & M]
+    return false if at < 0 || (w & 0xFF00) != 0x3800        # LDA 3,（ページ 0 の番地）
+    @cap_base = @mem[w & 0xFF]
+    @cap_at = at; @cap_bytes = []; @cap_dirty = true
+    true
+  end
+
+  def st72_capture_stop = (@cap_at = -1)
+  def capturing? = @cap_at >= 0
+
+  # 写し取った字（Alto の文字コード）。前に聞いてから変わっていなければ nil
+  #: () -> Array[Integer]?
+  def capture_take
+    return nil unless @cap_dirty
+    @cap_dirty = false
+    @cap_bytes
+  end
+
+  #: (Integer) -> void
+  def cap_put(v)
+    if v >= ST72_SINTB && v <= ST72_MXNUM
+      c = (v - ST72_SINTB - 128) & 0xFF
+      if c == 0o10
+        @cap_bytes.pop unless @cap_bytes.empty?
+      else
+        @cap_bytes << c
+      end
+    else
+      p = (@cap_base + v) & M
+      n = @mem[(p + 1) & M]
+      if n > 0 && n < 4096
+        k = 0
+        while k < n
+          w = @mem[(p + 2 + (k >> 1)) & M]
+          @cap_bytes << (k.even? ? w >> 8 : w & 0xFF)
+          k += 1
+        end
+      end
+    end
+    @cap_dirty = true
   end
 
   # 走っているプログラムが、これまでのキーの変化をすべて受け取ったか（GCHAR が無ければ常に真）
@@ -267,7 +332,10 @@ class Alto
 
   #: (Integer, Integer) -> void
   def wr(a, v)
-    return @emem[a] = v & M if a < 0o177000
+    if a < 0o177000
+      cap_put(v & M) if a == @cap_at                       # SMALLTALK-72 の写し取り（ふだんは @cap_at = -1）
+      return @emem[a] = v & M
+    end
     case a
     when 0o177030..0o177037 then nil
     when 0o177740..0o177757

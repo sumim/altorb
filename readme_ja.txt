@@ -347,6 +347,9 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
     Alt+V           クリップボードの文を、キーを順に押す形で打ち込む
                     （Mac は Cmd+V。Shift+Insert でも可。UTF-8 の記号は Alto の文字に戻す。改行は
                     Return、全角の ！ は doit（LF キー）になる。！ の直後の改行は打たない）
+    Alt+C / Alt+X   Smalltalk-72 だけ: 写し取りを始める・終える。写し取りの間は、dispframe に出た文字と
+                    文字列（打った文字や結果）を、読みやすい UTF-8 にしてクリップボードへ写す（Mac は Cmd。
+                    窓のタイトルに「capturing text」と出る）
     F11             実機の速さ（毎秒 60 フィールド。既定）／全速、を切り替える（抑えている間は
                     窓のタイトルに「real speed (F11: full speed)」と出る。ContrAlto の
                     「Throttle Framerate at 60 fields/sec」に当たる）
@@ -361,7 +364,8 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
   注意:
     ・PC の _（Shift+-）は、SMALLTALK では ← ではなく ¯ になります（当時のキーボードどおり）。
       ← は PC の ← キーで打ってください。
-    ・写し取り（Alt+C）は altorb にはありません。
+    ・写し取りは Smalltalk-72 の表示の処理（DSPCH.SR の DODSP）をたどるので、Smalltalk-76・80 や
+      ほかのプログラムでは働きません。
 
 
 ■ 描画（CPU か GPU か）

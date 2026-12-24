@@ -49,7 +49,7 @@ module Kbd
   KEYSET = { 62 => 0o200, 63 => 0o100, 64 => 0o40, 65 => 0o20, 66 => 0o10 }   # F5〜F9
   LOCK_SCAN = [57, 61]
   F11 = 68; F12 = 69
-  V_SCAN = 25; INSERT_SCAN = 73
+  V_SCAN = 25; INSERT_SCAN = 73; C_SCAN = 6; X_SCAN = 27
   MODIFIER_SCAN = [226, 230, 227, 231]       # Alt・Cmd/Win（Alto にない）
 
   # ASCII の文字（Alto のキーの刻印）
@@ -146,6 +146,37 @@ module Kbd
     end
     $stderr.puts "Paste: #{bad} characters not in the Alto character set were typed as ~" if bad > 0
     out.select { |c| c != 0 && c != 0o24 }
+  end
+
+  # 写し取り: Alto の文字コード → 表示用の Unicode（UTF-8、改行 LF）。alto_text.rb の to_disp_file と同じ対応
+  #   （ブックマークレットの流儀）。& に続く + * - / は ⊕ ⊛ ⊖ ⊘、他の制御文字は U+E000＋コード
+  TO_DISP = {
+    33 => 0x21D1, 37 => 0x2222, 34 => 0x261E, 95 => 0x2190, 63 => 0x21D2, 126 => 0x003F, 38 => 0x25CB,
+    64 => 0x263A, 96 => 0x00AF, 3 => 0x2982, 11 => 0x26BF, 19 => 0x24AE, 21 => 0x00AF, 30 => 0xFF01,
+    1 => 0x2264, 26 => 0x2265, 14 => 0x2260
+  }
+  AMP_OPS = { 43 => 0x2295, 42 => 0x229B, 45 => 0x2296, 47 => 0x2298 }
+
+  #: (Array[Integer]) -> String
+  def self.capture_text(bytes)
+    cps = []
+    i = 0
+    n = bytes.size
+    while i < n
+      b = bytes[i]
+      nx = i + 1 < n ? bytes[i + 1] : -1
+      if b == 38 && (op = AMP_OPS[nx])
+        cps << op; i += 1
+      elsif b == 13 then cps << 10
+      elsif b == 10 then cps << 0xE00A
+      elsif (u = TO_DISP[b]) then cps << u
+      elsif b == 0 then nil
+      elsif b < 0x20 && b != 9 then cps << 0xE000 + b
+      else cps << b
+      end
+      i += 1
+    end
+    cps.pack("U*")
   end
 
   # SMALLTALK-72 では $ を Ctrl+4 で打つ（kmap で 033 になり、画面に $ が出る。Shift+4 の 044 は別の字）
