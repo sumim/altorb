@@ -53,8 +53,10 @@ altospin の Android 版
     SPEED                 実機の速さ・全速を切り替える（F11）。全速のときは光る
     KEYS                  Alto のキーボードを出す・しまう（SHIFT と CTRL は、それだけ触れて離すと次のキーまで
                           押したまま。LOCK は触れるたびに入れる・切る）
-  右上のボタンでメニュー: Start with ...（args.txt、履歴、作ったシステム）、Saved states、
-  Set up disks ...、Quit、About。
+  右上のボタンでメニュー: 起動の設定 ...（args.txt、履歴、作ったシステム）、保存した状態、
+  マニュアル（altorb のマニュアルとこの readme を図も込みで）、ディスクの準備 ...、
+  Show in English / 日本語で表示（メニュー・setup の画面・マニュアルの言語。覚えておき、初めは端末の言語）、
+  終了、このアプリについて。
   戻るボタンは終えるか尋ねます。終えるときと、アプリが裏に回るときに、ディスクを書き戻します。
   Bluetooth のキーボードとマウスは PC と同じように使えます。
 
@@ -72,6 +74,7 @@ altospin の Android 版
                                      フォルダとメニューを足したもの）、RestartActivity（起動し直し）
     native/android_main.c            SDL_main: フォルダと args.txt を整えて、altospin をスレッドで動かす
     native/bt_shim.[ch]              Android 13 より前にない backtrace() の空の版
+    viewer.html, third_party/marked/ マニュアルを見せるページと marked
     ../spinel/sdl_spin.rb            タッチ操作・帯・キーボード（#ifdef __ANDROID__ の中）
     ../spinel/setupspin.rb           setup を一つの Spinel のプログラムにしたもの。手順は ../setup/make.rb で、
                                      setup.rb も同じものを使うので、どちらも同じディスクを作る
@@ -84,4 +87,4 @@ altospin の Android 版
 ■ 許諾
 
   SDL 2（zlib ライセンス）。帯とキーボードの文字には X11 misc-fixed の 6x13B（パブリックドメイン）を
-  使っています。altorb そのものは、上のフォルダの LICENSE を見てください。
+  使っています。マニュアルの表示には marked 4.3.0（MIT ライセンス。third_party/marked）を使っています。altorb そのものは、上のフォルダの LICENSE を見てください。

@@ -35,6 +35,8 @@ import java.util.Locale;
      Start with ...   今の args.txt・これまでの履歴（args_history.txt）・用意した組み合わせ（ディスクがあるものだけ）
                       から選ぶか、書き換えて、それで起動し直す
      Saved states     フォルダの .state を新しい順に並べ、選んだもので起動し直す
+     Manuals          altorb のマニュアル（docs/*.md）と android/readme を、図も込みで見る（表示の言語の版）
+     日本語で表示 / Show in English   メニュー・ダイアログ・マニュアルの言語を切り替える（覚えておく）
      Set up disks ... 終えて SetupActivity を開く（まだ作っていないディスクを作る）
      Quit             終える（戻るボタンと同じ。ディスクの変更は書き戻す）
      About            版と許諾
@@ -120,13 +122,17 @@ public class AltoActivity extends SDLActivity {
     public void showMenu() {
         runOnUiThread(new Runnable() {
             @Override public void run() {
-                String[] items = { "Start with ...", "Saved states", "Set up disks ...", "Quit", "About" };
+                String[] items = { t("Start with ...", "起動の設定 ..."), t("Saved states", "保存した状態"),
+                                   t("Manuals", "マニュアル"), t("Set up disks ...", "ディスクの準備 ..."),
+                                   t("日本語で表示", "Show in English"), t("Quit", "終了"), t("About", "このアプリについて") };
                 new AlertDialog.Builder(AltoActivity.this)
                     .setItems(items, (d, which) -> {
                         if (which == 0) startWithMenu();
                         else if (which == 1) statesMenu();
-                        else if (which == 2) { toSetup = true; restart = true; request = 1; }
-                        else if (which == 3) request = 1;
+                        else if (which == 2) manualsMenu();
+                        else if (which == 3) { toSetup = true; restart = true; request = 1; }
+                        else if (which == 4) { setLang(ja() ? "en" : "ja"); showMenu(); }
+                        else if (which == 5) request = 1;
                         else about();
                     })
                     .show();
@@ -135,6 +141,15 @@ public class AltoActivity extends SDLActivity {
     }
 
     File dir() { return new File(dataDir()); }
+
+    /* 表示の言語（メニューの「日本語で表示 / Show in English」で切り替える。初めは端末の言語）。SetupActivity も使う */
+    static String lang(android.content.Context c) {
+        String l = c.getSharedPreferences("altospin", 0).getString("lang", "");
+        return !l.isEmpty() ? l : Locale.getDefault().getLanguage().equals("ja") ? "ja" : "en";
+    }
+    void setLang(String l) { getSharedPreferences("altospin", 0).edit().putString("lang", l).apply(); }
+    boolean ja() { return lang(this).equals("ja"); }
+    String t(String en, String ja) { return ja() ? ja : en; }
 
     /* 引数の並び（1 行に 1 つ）を 1 行で見せる */
     static String show(List<String> args) {
@@ -198,7 +213,7 @@ public class AltoActivity extends SDLActivity {
         final List<List<String>> choices = new ArrayList<>();
         final List<String> labels = new ArrayList<>();
         final List<String> cur = currentArgs();
-        choices.add(cur); labels.add("Now: " + show(cur));
+        choices.add(cur); labels.add(t("Now: ", "今: ") + show(cur));
         for (List<String> h : history()) {
             if (h.equals(cur)) continue;
             choices.add(h); labels.add(show(h));
@@ -209,9 +224,9 @@ public class AltoActivity extends SDLActivity {
             if (choices.contains(a)) continue;
             choices.add(a); labels.add(p[0] + ": " + show(a));
         }
-        labels.add("Edit ...");
+        labels.add(t("Edit ...", "書き換える ..."));
         new AlertDialog.Builder(this)
-            .setTitle("Start with")
+            .setTitle(t("Start with", "起動の設定"))
             .setItems(labels.toArray(new String[0]), (d, which) -> {
                 if (which < choices.size()) restartWith(choices.get(which));
                 else editArgs(cur);
@@ -225,21 +240,21 @@ public class AltoActivity extends SDLActivity {
         e.setSingleLine(false);
         e.setText(TextUtils.join("\n", cur));
         new AlertDialog.Builder(this)
-            .setTitle("Arguments (one per line)")
+            .setTitle(t("Arguments (one per line)", "引数（1 行に 1 つ）"))
             .setView(e)
-            .setPositiveButton("Start", (d, w) -> {
+            .setPositiveButton(t("Start", "起動"), (d, w) -> {
                 List<String> a = lines(e.getText().toString());
                 if (!a.isEmpty()) restartWith(a);
             })
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(t("Cancel", "やめる"), null)
             .show();
     }
 
     void statesMenu() {
         File[] fs = dir().listFiles((d, n) -> n.endsWith(".state"));
         if (fs == null || fs.length == 0) {
-            new AlertDialog.Builder(this).setTitle("Saved states")
-                .setMessage("No saved states yet. SAVE (the button at the bottom) saves one.")
+            new AlertDialog.Builder(this).setTitle(t("Saved states", "保存した状態"))
+                .setMessage(t("No saved states yet. SAVE (the button at the bottom) saves one.", "保存した状態はまだありません。下の SAVE で保存できます。"))
                 .setPositiveButton("OK", null).show();
             return;
         }
@@ -249,20 +264,99 @@ public class AltoActivity extends SDLActivity {
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
         for (int i = 0; i < fs.length; i++) labels[i] = fs[i].getName() + "   (" + f.format(new Date(fs[i].lastModified())) + ")";
         new AlertDialog.Builder(this)
-            .setTitle("Start from a saved state")
+            .setTitle(t("Start from a saved state", "保存した状態から起動"))
             .setItems(labels, (d, which) -> restartWith(new ArrayList<>(Arrays.asList("--state", files[which].getName()))))
             .show();
+    }
+
+    // ---------------- マニュアル ----------------
+    // assets/docs/ に docs/*.md と docs/img/、android/readme(_ja).txt を android_readme(_ja).txt として置く
+    // （build_apk.sh）。assets/viewer.html に Markdown の文字列を埋めて WebView で見せる（marked が HTML にする）。
+    // 中のリンク: 別の .md はこの窓で開き、http(s) はブラウザーで開く。戻るボタンで前の文書へ、最初の文書なら閉じる
+
+    static final String[][] MANUALS = {
+        { "Smalltalk-72", "st72" }, { "SHAZAM", "shazam" }, { "Smalltalk-76", "st76" }, { "Smalltalk-80", "st80" },
+        { "altospin for Android", "android_readme" },
+    };
+    android.app.Dialog docDialog;
+    android.webkit.WebView docView;
+    final java.util.ArrayList<String> docStack = new java.util.ArrayList<>();
+
+    void manualsMenu() {
+        final boolean ja = ja();
+        String[] labels = new String[MANUALS.length];
+        for (int i = 0; i < MANUALS.length; i++) labels[i] = MANUALS[i][0];
+        new AlertDialog.Builder(this)
+            .setTitle(ja ? "マニュアル" : "Manuals")
+            .setItems(labels, (d, which) -> {
+                String n = MANUALS[which][1];
+                openDoc(n.equals("android_readme") ? n + (ja ? "_ja.txt" : ".txt") : n + (ja ? "_ja.md" : ".md"));
+            })
+            .show();
+    }
+
+    String asset(String name) {
+        try (java.io.InputStream in = getAssets().open(name)) {
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            return new String(b.toByteArray(), StandardCharsets.UTF_8);
+        } catch (Exception e) { return null; }
+    }
+
+    void openDoc(String name) {
+        if (docDialog == null) {
+            docDialog = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Light_NoActionBar);
+            docView = new android.webkit.WebView(this);
+            docView.getSettings().setJavaScriptEnabled(true);
+            docView.getSettings().setBuiltInZoomControls(true);
+            docView.getSettings().setDisplayZoomControls(false);
+            docView.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, String url) {
+                    String base = "file:///android_asset/docs/";
+                    if (url.startsWith(base) && url.endsWith(".md")) { showDoc(url.substring(base.length()), true); return true; }
+                    if (url.startsWith("http://") || url.startsWith("https://")) {
+                        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { }
+                        return true;
+                    }
+                    return false;
+                }
+            });
+            docDialog.setContentView(docView);
+            docDialog.setOnKeyListener((d, code, ev) -> {
+                if (code != android.view.KeyEvent.KEYCODE_BACK || ev.getAction() != android.view.KeyEvent.ACTION_UP) return false;
+                if (docStack.size() > 1) { docStack.remove(docStack.size() - 1); showDoc(docStack.remove(docStack.size() - 1), true); }
+                else d.dismiss();
+                return true;
+            });
+            docDialog.setOnDismissListener(d -> docStack.clear());
+        }
+        docStack.clear();
+        showDoc(name, true);
+        docDialog.show();
+    }
+
+    void showDoc(String name, boolean push) {
+        String text = asset("docs/" + name), page = asset("viewer.html");
+        if (text == null || page == null) return;
+        if (push) docStack.add(name);
+        page = page.replace("MARKDOWN", org.json.JSONObject.quote(text)).replace("TEXT ?", name.endsWith(".txt") ? "true ?" : "false ?");
+        docView.loadDataWithBaseURL("file:///android_asset/docs/", page, "text/html", "UTF-8", null);
     }
 
     void about() {
         new AlertDialog.Builder(this)
             .setTitle("altospin")
             .setMessage(VERSION + "\n\n"
-                + "A Xerox Alto emulator (altorb, compiled with Spinel).\n"
+                + t("A Xerox Alto emulator (altorb, compiled with Spinel).\n",
+                    "Xerox Alto のエミュレーター（altorb を Spinel でコンパイルしたもの）。\n")
                 + "https://github.com/sumim/altorb\n\n"
-                + "Files: " + dataDir() + "\n\n"
-                + "Uses SDL 2 (zlib license) and the 6x13B font of X11 misc-fixed (public domain).\n"
-                + "No Xerox software is included; put the ROMs and disks in the folder above.")
+                + t("Files: ", "ファイル: ") + dataDir() + "\n\n"
+                + t("Uses SDL 2 (zlib license), the 6x13B font of X11 misc-fixed (public domain) and marked (MIT license).\n"
+                    + "No Xerox software is included; the setup downloads the ROMs and disks into the folder above.",
+                    "SDL 2（zlib ライセンス）、X11 misc-fixed の 6x13B 字体（パブリックドメイン）、marked（MIT ライセンス）を使っています。\n"
+                    + "Xerox のソフトウェアは含みません。ROM とディスクは setup が上のフォルダにダウンロードします。"))
             .setPositiveButton("OK", null)
             .show();
     }

@@ -56,7 +56,9 @@ altospin for Android
     KEYS                    shows and hides the Alto keyboard (SHIFT and CTRL tapped alone stay down
                             until the next key; LOCK toggles)
   The button at the top right opens the menu: Start with ... (args.txt, the history, the systems
-  made), Saved states, Set up disks ..., Quit, About.
+  made), Saved states, Manuals (altorb's manuals and this readme, with their pictures), Set up disks ...,
+  日本語で表示 / Show in English (the language of the menu, the setup screen and the manuals; it is
+  remembered, and starts as the phone's language), Quit, About.
   The Back button asks to quit. Quitting, and the app going to the background, write the disk back.
   A Bluetooth keyboard and mouse work as on a PC.
 
@@ -74,6 +76,7 @@ altospin for Android
                                      with the folder and the menu), RestartActivity (to start again)
     native/android_main.c            SDL_main: the folder, args.txt, then altospin in a thread
     native/bt_shim.[ch]              empty backtrace() for Android before 13
+    viewer.html, third_party/marked/ the page that shows the manuals, and marked
     ../spinel/sdl_spin.rb            the touch controls, the bar and the keyboard (#ifdef __ANDROID__)
     ../spinel/setupspin.rb           the setup as one Spinel program; the steps are ../setup/make.rb,
                                      which setup.rb uses too, so both give the same disks
@@ -86,4 +89,4 @@ altospin for Android
 * Licences
 
   SDL 2 (zlib licence). The labels of the bar and the keyboard use the 6x13B font of X11 misc-fixed
-  (public domain). altorb itself: see LICENSE in the folder above.
+  (public domain). The manuals are shown with marked 4.3.0 (MIT licence; third_party/marked). altorb itself: see LICENSE in the folder above.
