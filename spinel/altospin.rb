@@ -93,6 +93,14 @@ class Input
       when 7                                      # Android の画面の帯: 1 PASTE、2 COPY（写し取りの始め・終わり）
         paste if a == 1 && !@busy
         @want_capture = @alto.capturing? ? 2 : 1 if a == 2
+        @want_snapshot = true if a == 3
+        @want_throttle = true if a == 4
+      when 8                                      # Android の画面のキーボード: a = キーの番号、b = 1 押す / 0 離す
+        name = NV.nv_kb_name(a)
+        if !@busy && name != ""
+          @lock = b == 1 if name == "LOCK"
+          key(name, b == 1)
+        end
       end
     end
   end
@@ -249,6 +257,7 @@ set_title = lambda do
   t += "  - capturing text (Alt+X: stop)" if a.capturing?
   NV.nv_title(inp.busy ? t + "  - typing the startup commands, please wait" : t)
   NV.nv_capturing(a.capturing? ? 1 : 0)
+  NV.nv_fullspeed(realtime ? 0 : 1)
 end
 set_title.call
 # 写し取り: dispframe に出た文字を、間を置いて（0.3 秒ごとに）クリップボードへ書く
@@ -302,6 +311,7 @@ begin
     if inp.want_snapshot
       a.save_core("alto.state")
       $stderr.puts "Saved alto.state (at instruction #{a.steps})"
+      NV.nv_note("Saved alto.state (and alto.state.dsk).\nTo resume: --state alto.state")
     end
     if inp.want_throttle
       realtime = !realtime
