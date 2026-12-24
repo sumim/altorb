@@ -46,6 +46,7 @@ require_relative "sdl_spin"
 class Input
   attr_reader :quit, :want_snapshot, :want_throttle #: bool
   attr_reader :want_capture #: Integer
+  attr_reader :want_disk_save #: bool
   # busy: 自動入力（日付と --cmd）が残っているあいだは真。押す側のキーとボタン、マウスの移動を受け付けない
   attr_accessor :busy #: bool
 
@@ -53,14 +54,14 @@ class Input
   def initialize(alto, typist, alto_order)
     @alto = alto; @typist = typist
     @lock = false; @quit = false; @want_snapshot = false; @want_throttle = false; @busy = false
-    @want_capture = 0
+    @want_capture = 0; @want_disk_save = false
     # SDL のボタン番号（1 左、2 中、3 右）→ Alto のボタン（4 赤、1 黄、2 青）
     @bmap = alto_order ? [0, 4, 1, 2] : [0, 4, 2, 1]
     @held = [0, 0, 0, 0]                 # 押したときに立てたビット（離すときにそれを下ろす）
   end
 
   def clear_requests
-    @want_snapshot = false; @want_throttle = false; @want_capture = 0
+    @want_snapshot = false; @want_throttle = false; @want_capture = 0; @want_disk_save = false
   end
 
   #: (String, bool) -> void
@@ -95,6 +96,9 @@ class Input
         @want_capture = @alto.capturing? ? 2 : 1 if a == 2
         @want_snapshot = true if a == 3
         @want_throttle = true if a == 4
+      when 9                                      # Android の戻るボタン: 終えるか尋ねる
+        @quit = true if NV.nv_ask("Quit altospin?\nChanges to the disk are written back.", "Quit", "Cancel", 1) == 0
+      when 10 then @want_disk_save = true        # Android でアプリが裏に回る: 消されてもよいよう書き戻す
       when 8                                      # Android の画面のキーボード: a = キーの番号、b = 1 押す / 0 離す
         name = NV.nv_kb_name(a)
         if !@busy && name != ""
@@ -332,6 +336,12 @@ begin
       set_title.call
     end
     capture_flush.call(false)
+    if inp.want_disk_save && save && a.disk.dirty?
+      bak0 = disk_path + ".bak"
+      File.binwrite(bak0, File.binread(disk_path)) if File.exist?(disk_path) && !File.exist?(bak0)
+      a.disk.save(disk_path)
+      $stderr.puts "Wrote the disk changes back to #{disk_path} (the app went to the background)"
+    end
     inp.clear_requests
     if was_busy && !inp.busy                    # 自動入力が終わった: 実機の速さの時計をここから数える
       base_t = now.call; base_f = a.fields

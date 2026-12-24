@@ -5,6 +5,7 @@
 #   Android では、タッチ操作（タッチパッド・タップのボタン・ピンチ・下の帯のボタン）もここで読み、マウスの出来事にして返す
 #     7 帯のボタン（a=1 貼り付け、a=2 写し取りの始め・終わり、a=3 保存（F12）、a=4 速さの切り替え（F11））
 #     8 画面のキーボード（a = キーの番号、b = 1 押す / 0 離す。キーの名前は nv_kb_name）
+#     9 戻るボタン（終えるか尋ねる）、10 アプリが裏に回る（ディスクの変更を書き戻しておく）
 #     1 閉じる  2 キーを押した（a=スキャンコード, b=繰り返しか）  3 キーを離した
 #     4 マウスが動いた（a,b=Alto の画面の座標）  5 ボタンを押した（a=Alto のボタンのビット）  6 離した
 module NV
@@ -66,6 +67,7 @@ module NV
     #ifdef __ANDROID__
       SDL_SetHint("SDL_TOUCH_MOUSE_EVENTS", "0");   /* タッチを左クリックに変えない（下の tp_ が読む） */
       SDL_SetHint("SDL_MOUSE_TOUCH_EVENTS", "0");   /* つないだマウスはマウスのまま */
+      SDL_SetHint("SDL_ANDROID_TRAP_BACK_BUTTON", "1");   /* 戻るボタンで勝手に閉じない（下の出来事 9 で尋ねる） */
     #endif
       if (SDL_Init(0x20) != 0) { fprintf(stderr, "SDL_Init: %s\\n", SDL_GetError()); return 0; }
       SDL_SetHint("SDL_RENDER_SCALE_QUALITY", "0");
@@ -651,6 +653,12 @@ module NV
           if (!kb_finger(type, fid, fx * vw, fy * vh) && !bar_finger(type, fid, fx * vw, fy * vh, now)) tp_finger(type, fid, fx, fy, now);
           continue;
         }
+        if (type == 0x300) {                                  /* 戻るボタン（SDL_SCANCODE_AC_BACK）: 終えるか尋ねる */
+          int32_t sc; memcpy(&sc, ev + 16, 4);
+          if (sc == 270) { if (ev[13] == 0) return 9; continue; }
+        }
+        if (type == 0x301) { int32_t sc; memcpy(&sc, ev + 16, 4); if (sc == 270) continue; }
+        if (type == 0x103) return 10;                         /* SDL_APP_WILLENTERBACKGROUND: ディスクを書き戻す */
         if (type == 0x400) {                                  /* つないだマウス: 画面の点を Alto の点に */
           int32_t x, y; memcpy(&x, ev + 20, 4); memcpy(&y, ev + 24, 4);
           px = (x - vx) / vs; py = (y - vy) / vs;
