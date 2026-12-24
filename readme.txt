@@ -239,6 +239,7 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
 
   altorb.rb         the program (SDL2 window)
   setup/            setup.rb ("Getting started") and what it uses
+                      make.rb          the steps that make each disk (shared with spinel/setupspin.rb)
                       patches.rb       the changes to the copy of animation.dsk (VMEM, adisp.sr, AALLDEFS, .BR)
                       adisp-fix.diff   the fix to the ADISP source (adisp.sr); only the differences
                       shazammenus.rb   makes SHAZAM's menu pictures from shazammenus.txt
@@ -256,8 +257,9 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
   st72samples/      examples from the Smalltalk-72 manual ("Examples from the Smalltalk-72 manual")
   st72text.rb       converts Smalltalk-72 programs written on your machine to Alto characters (and back)
   fetch.rb          fetches the ROMs and the disks (animation.dsk, xmsmall.dsk from Contralto2;
-                    asprstlk.dsk from Humberto Naves's alto_files)
+                    asprstlk.dsk from Humberto Naves's alto_files); fetch_list.rb is the list it uses
   autotype.rb       types steps without a window and writes the disk; runs on CRuby and on Spinel
+                    (the work itself is AutoType.run in alto_autotype.rb)
   run_headless.rb   runs without a window, for testing
   altofs.rb         puts files into and gets files from a disk image
   patch_copy.rb     fixes the bug in COPY. on a disk
@@ -281,6 +283,7 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
   xm_check.rb       on an Alto II XM, checks the Nova level against the Alto II ROM microcode, instruction by instruction
   spinel/           the native version compiled with Spinel (ahead-of-time Ruby; spinel/readme.txt)
   st72rb/           bonus: runs Smalltalk-72 in Ruby without the emulator (st72rb/readme.txt)
+  android/          altospin as an Android app, with the setup inside (android/readme.txt)
 
 
 * Other ways to use it

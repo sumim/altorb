@@ -1,0 +1,269 @@
+package jp.sumim.altorb;
+
+import android.Manifest;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.Settings;
+import android.text.InputType;
+import android.text.TextUtils;
+import android.widget.EditText;
+
+import org.libsdl.app.SDLActivity;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/* altospin の窓。SDL の SDLActivity に、置き場所のフォルダと、右上のメニューを足す。
+   置き場所は内部ストレージの Documents/altorb（ファイルアプリから見えて、そのまま置ける）。
+   altospin はふつうのファイルの道筋で ROM とディスクを読み書きするので、
+   Android 11 以降は「すべてのファイルへのアクセス」、それより前は保存領域の読み書きの許可を頼む。
+
+   メニュー（altospin の画面の右上のボタンで開く。Android 標準のダイアログ）
+     Start with ...   今の args.txt・これまでの履歴（args_history.txt）・用意した組み合わせ（ディスクがあるものだけ）
+                      から選ぶか、書き換えて、それで起動し直す
+     Saved states     フォルダの .state を新しい順に並べ、選んだもので起動し直す
+     Set up disks ... 終えて SetupActivity を開く（まだ作っていないディスクを作る）
+     Quit             終える（戻るボタンと同じ。ディスクの変更は書き戻す）
+     About            版と許諾
+   起動し直すときは、altospin にふつうに終えてもらい（ディスクを書き戻す）、別のプロセスの RestartActivity に
+   開き直してもらう。Spinel の実行時ライブラリーは 1 つのプロセスで 2 回は始められないため */
+public class AltoActivity extends SDLActivity {
+    static final String VERSION = "altospin for Android (test build)";
+    static final String[][] PRESETS = {
+        { "Smalltalk-72", "st72.dsk", "--cmd", "RESUME SMALL.SV" },
+        { "SHAZAM", "shazam.dsk", "--cmd", "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V", "--cmd", "RESUME ASMALL.SV" },
+        { "Smalltalk-76", "xmsmall.dsk44", "--cmd", "resume xmsmall.boot" },
+        { "Smalltalk-80", "st80.dsk44", "--cmd", "@load.cm@" },
+    };
+
+    static volatile int request;            /* altospin への頼み: 1 = 終える（altospin が takeRequest で読む） */
+    static boolean restart;                 /* 終えたあと開き直す */
+    static boolean toSetup;                 /* 開き直すのは SetupActivity（メニューの Set up disks ...） */
+
+    /* SDL_main の引数: 置き場所のフォルダ */
+    @Override
+    protected String[] getArguments() {
+        return new String[] { dataDir() };
+    }
+
+    /* 終えたら、プロセスごと終える。Spinel の実行時ライブラリーは 1 つのプロセスで 2 回は始められないので、
+       プロセスが残ったまま次に開くと、すぐ落ちる。起動し直すときは RestartActivity（別のプロセス）に頼む */
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (isFinishing()) {
+            if (restart) {
+                Intent i = new Intent(this, RestartActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                i.putExtra("setup", toSetup);
+                startActivity(i);
+            }
+            System.exit(0);
+        }
+    }
+
+    public static String dataDir() {
+        File docs = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
+        return new File(docs, "altorb").getAbsolutePath();
+    }
+
+    /* 置き場所を読み書きしてよいか（android_main.c から JNI で呼ぶ） */
+    public boolean hasStorageAccess() {
+        if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
+        if (Build.VERSION.SDK_INT >= 23)
+            return checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        return true;
+    }
+
+    /* 許可を頼む画面を出す（android_main.c から JNI で呼ぶ。UI のスレッドに回す） */
+    public void requestStorageAccess() {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                if (Build.VERSION.SDK_INT >= 30) {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                                 Uri.parse("package:" + getPackageName())));
+                    } catch (Exception e) {
+                        startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                    }
+                } else if (Build.VERSION.SDK_INT >= 23) {
+                    requestPermissions(new String[] { Manifest.permission.READ_EXTERNAL_STORAGE,
+                                                      Manifest.permission.WRITE_EXTERNAL_STORAGE }, 1);
+                }
+            }
+        });
+    }
+
+    /* altospin が毎フレーム呼ぶ: 頼みがあれば返して消す */
+    public int takeRequest() {
+        int r = request;
+        request = 0;
+        return r;
+    }
+
+    // ---------------- メニュー ----------------
+
+    /* 右上のボタンで、altospin から JNI で呼ぶ */
+    public void showMenu() {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                String[] items = { "Start with ...", "Saved states", "Set up disks ...", "Quit", "About" };
+                new AlertDialog.Builder(AltoActivity.this)
+                    .setItems(items, (d, which) -> {
+                        if (which == 0) startWithMenu();
+                        else if (which == 1) statesMenu();
+                        else if (which == 2) { toSetup = true; restart = true; request = 1; }
+                        else if (which == 3) request = 1;
+                        else about();
+                    })
+                    .show();
+            }
+        });
+    }
+
+    File dir() { return new File(dataDir()); }
+
+    /* 引数の並び（1 行に 1 つ）を 1 行で見せる */
+    static String show(List<String> args) {
+        StringBuilder b = new StringBuilder();
+        for (String a : args) {
+            if (b.length() > 0) b.append(' ');
+            b.append(a.contains(" ") ? "\"" + a + "\"" : a);
+        }
+        return b.toString();
+    }
+
+    static List<String> lines(String s) {
+        List<String> out = new ArrayList<>();
+        for (String l : s.split("\r?\n")) { l = l.trim(); if (!l.isEmpty()) out.add(l); }
+        return out;
+    }
+
+    String read(File f) {
+        try (FileInputStream in = new FileInputStream(f)) {
+            byte[] b = new byte[(int) f.length()];
+            int n = 0;
+            while (n < b.length) { int k = in.read(b, n, b.length - n); if (k < 0) break; n += k; }
+            return new String(b, 0, n, StandardCharsets.UTF_8);
+        } catch (Exception e) { return ""; }
+    }
+
+    void write(File f, String s) {
+        try (FileOutputStream out = new FileOutputStream(f)) { out.write(s.getBytes(StandardCharsets.UTF_8)); }
+        catch (Exception e) { }
+    }
+
+    List<String> currentArgs() {
+        File f = new File(dir(), "args.txt");
+        return f.exists() ? lines(read(f)) : new ArrayList<>(Arrays.asList("st72.dsk"));
+    }
+
+    /* 履歴: 1 行が 1 つの起動（引数はタブで区切る）。新しいものが上、20 まで */
+    List<List<String>> history() {
+        List<List<String>> out = new ArrayList<>();
+        for (String l : read(new File(dir(), "args_history.txt")).split("\r?\n")) {
+            if (l.trim().isEmpty()) continue;
+            out.add(new ArrayList<>(Arrays.asList(l.split("\t"))));
+        }
+        return out;
+    }
+
+    /* この引数で起動し直す: args.txt に書き、履歴の先頭に足して、altospin に終えてもらう */
+    void restartWith(List<String> args) {
+        write(new File(dir(), "args.txt"), TextUtils.join("\n", args) + "\n");
+        List<List<String>> h = history();
+        h.removeIf(e -> e.equals(args));
+        h.add(0, args);
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < h.size() && i < 20; i++) b.append(TextUtils.join("\t", h.get(i))).append('\n');
+        write(new File(dir(), "args_history.txt"), b.toString());
+        restart = true;
+        request = 1;
+    }
+
+    void startWithMenu() {
+        final List<List<String>> choices = new ArrayList<>();
+        final List<String> labels = new ArrayList<>();
+        final List<String> cur = currentArgs();
+        choices.add(cur); labels.add("Now: " + show(cur));
+        for (List<String> h : history()) {
+            if (h.equals(cur)) continue;
+            choices.add(h); labels.add(show(h));
+        }
+        for (String[] p : PRESETS) {
+            if (!new File(dir(), p[1]).exists()) continue;
+            List<String> a = new ArrayList<>(Arrays.asList(p).subList(1, p.length));
+            if (choices.contains(a)) continue;
+            choices.add(a); labels.add(p[0] + ": " + show(a));
+        }
+        labels.add("Edit ...");
+        new AlertDialog.Builder(this)
+            .setTitle("Start with")
+            .setItems(labels.toArray(new String[0]), (d, which) -> {
+                if (which < choices.size()) restartWith(choices.get(which));
+                else editArgs(cur);
+            })
+            .show();
+    }
+
+    void editArgs(List<String> cur) {
+        final EditText e = new EditText(this);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        e.setSingleLine(false);
+        e.setText(TextUtils.join("\n", cur));
+        new AlertDialog.Builder(this)
+            .setTitle("Arguments (one per line)")
+            .setView(e)
+            .setPositiveButton("Start", (d, w) -> {
+                List<String> a = lines(e.getText().toString());
+                if (!a.isEmpty()) restartWith(a);
+            })
+            .setNegativeButton("Cancel", null)
+            .show();
+    }
+
+    void statesMenu() {
+        File[] fs = dir().listFiles((d, n) -> n.endsWith(".state"));
+        if (fs == null || fs.length == 0) {
+            new AlertDialog.Builder(this).setTitle("Saved states")
+                .setMessage("No saved states yet. SAVE (the button at the bottom) saves one.")
+                .setPositiveButton("OK", null).show();
+            return;
+        }
+        Arrays.sort(fs, Comparator.comparingLong(File::lastModified).reversed());
+        final File[] files = fs;
+        String[] labels = new String[fs.length];
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
+        for (int i = 0; i < fs.length; i++) labels[i] = fs[i].getName() + "   (" + f.format(new Date(fs[i].lastModified())) + ")";
+        new AlertDialog.Builder(this)
+            .setTitle("Start from a saved state")
+            .setItems(labels, (d, which) -> restartWith(new ArrayList<>(Arrays.asList("--state", files[which].getName()))))
+            .show();
+    }
+
+    void about() {
+        new AlertDialog.Builder(this)
+            .setTitle("altospin")
+            .setMessage(VERSION + "\n\n"
+                + "A Xerox Alto emulator (altorb, compiled with Spinel).\n"
+                + "https://github.com/sumim/altorb\n\n"
+                + "Files: " + dataDir() + "\n\n"
+                + "Uses SDL 2 (zlib license) and the 6x13B font of X11 misc-fixed (public domain).\n"
+                + "No Xerox software is included; put the ROMs and disks in the folder above.")
+            .setPositiveButton("OK", null)
+            .show();
+    }
+}

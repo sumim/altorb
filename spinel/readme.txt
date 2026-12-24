@@ -15,6 +15,8 @@ windows on Windows 11 and recent Windows 10).
   dumpcore.rb   converts a .snap to a .state, using CRuby (the Spinel version cannot read .snap)
   bench.rb      runs only the core, without a window, to measure speed (identical results under
                 CRuby and Spinel)
+  setupspin.rb  the setup in one Spinel program, without CRuby (the Android version runs it; see the top
+                of the file). Not compiled by build.sh: spinel setupspin.rb -o setupspin
 
 autotype is the tool that types steps without a window (../autotype.rb, which also runs on CRuby as it
 is), compiled the same way. ../setup/setup.rb uses it when it is there, and the setup then takes about
@@ -28,7 +30,7 @@ Spinel versions it was checked with (Spinel is still changing; if something fail
   0ffbd837f4 (2026-12-13)                         altospin, bench, autotype; results byte-for-byte the same
                                                   as with 9fb53c5d and with CRuby
   3739525c9f (2026-12-19)                         altospin, bench, autotype; setup makes byte-for-byte the
-                                                  same disks
+                                                  same disks; setupspin makes the same disks as setup.rb
   To get a given version: git clone https://github.com/matz/spinel.git && cd spinel && git checkout 3739525c9f
   Checked on Linux (x86-64).
 The compiled programs are not included (they depend on the OS, the CPU and the library versions).

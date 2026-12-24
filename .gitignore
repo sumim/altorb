@@ -18,3 +18,7 @@ alto.dsk
 spinel/altospin
 spinel/autotype
 spinel/bench
+
+# Android build (android/build_apk.sh)
+android/build/
+spinel/setupspin

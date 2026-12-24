@@ -33,7 +33,7 @@ module ShazamMenus
     art = {}
     current = nil
     numbers = {}
-    text = File.read(path, encoding: "bom|utf-8")
+    text = File.read(path, encoding: "UTF-8").delete_prefix("\uFEFF")   # (Spinel reads only UTF-8 or BINARY)
     text.split(/\r?\n/).each_with_index do |line, k|
       lineno = k + 1
       next if line.strip.empty? || line.start_with?("#")

@@ -37,20 +37,12 @@ require "fileutils"
 require "rbconfig"
 require "digest"
 require_relative "../altofs"
-require_relative "patches"
-require_relative "shazammenus"
-require_relative "../st72text"
+require_relative "make"
 
 ROOT = File.expand_path("..", __dir__)
 ST76_MIN = 5                                       # CRuby minutes for xmsmall.dsk44 (see ruby_min)
 SETUP = __dir__
-PLAIN_SMALLTALK_SHA = "e28d27883c0a06891effe89efe8af0146e0ff94578bc337877bff3a2a4850b5b" # as on st72-small_sv
-# ABUILD.CM with adisp.sr after setup/adisp-fix.diff. (With the original adisp.sr, ABUILD.CM gives c1c34b63..., the
-# animation SMALLTALK. on animation.dsk, byte for byte.)
-ANIM_SMALLTALK_SHA = "2d8db3a1f40ff360eefd336983bb4d498ea256c28c1bb53c5a6fc63796d4e81e"
-XMSMALL_SHA = "1b7d31b72022427052401c55f76e01d0e1fe80e67292ac0c92cab16e7a0c5bbe"           # xmsmall.dsk (fetch.rb)
-ASPRSTLK_SHA = "b6d4317c8e28b72451b609f97d0c67b151f3578cc2e20ac6cc45fb2a446f6320"          # asprstlk.dsk (fetch.rb)
-RAMLOAD = "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V"
+RAMLOAD = SetupMaker::RAMLOAD
 # examples from the Smalltalk-72 Instruction Manual (st72samples/*.txt), put on st72.dsk under the names
 # the manual's filin lines use (boxes.txt -> boxes)
 SAMPLES = Dir[File.join(ROOT, "st72samples", "*.txt")].map { |f| File.basename(f, ".txt") }.sort
@@ -190,191 +182,31 @@ if make_st72rb
   say
 end
 
-# ---- st72.dsk, shazam.dsk and xmsmall.dsk44 ----
+# ---- st72.dsk, shazam.dsk, xmsmall.dsk44 and st80.dsk44 (the steps are in setup/make.rb) ----
+# runs autotype (spinel/autotype or ruby autotype.rb) as another program: autotype IN OUT STEP...
+class CommandRunner
+  def initialize(cmd) = (@cmd = cmd)
+  def run(_title, inp, out, steps) = system(*@cmd, inp, out, *steps)
+end
+samples = SAMPLES.map { |n| [n, File.join(ROOT, "st72samples", "#{n}.txt")] }
+date_t = ENV["SOURCE_DATE_EPOCH"] ? Time.at(ENV["SOURCE_DATE_EPOCH"].to_i).utc : Time.now
+work = File.join(ROOT, ".setup-work")
+maker = SetupMaker.new(CommandRunner.new(runner), ROOT, SETUP, samples, work, date_t.strftime("%m/%d %H%M"))
 if type_any
-  date_t = ENV["SOURCE_DATE_EPOCH"] ? Time.at(ENV["SOURCE_DATE_EPOCH"].to_i).utc : Time.now
-  date = date_t.strftime("%m/%d %H%M")
-  work = File.join(ROOT, ".setup-work")
   FileUtils.rm_rf(work)
   FileUtils.mkdir_p(work)
   t_all = Time.now
-
-  # run autotype on IN, writing OUT
-  alto = lambda do |title, inp, out, steps|
-    say "#{title}:"
-    ok = system(*runner, inp, out, "#{date}\\r@300", *steps)
-    fail!("autotype stopped during: #{title}") unless ok && File.exist?(out)
-  end
-  check = lambda do |path, name, size|
-    e = AltoFS::Disk.new(path).find(name)
-    got = e && AltoFS::Disk.new(path).read(e[:leader]).bytesize
-    fail!("#{name} was not made as expected (#{got.inspect} bytes); the steps are in setup/setup.rb") unless got == size
-  end
-  smalltalk_sha = ->(path) { d = AltoFS::Disk.new(path); e = d.find("SMALLTALK."); e && Digest::SHA256.hexdigest(d.read(e[:leader])) }
-  rm_smalltalk = ->(d) { %w[SMALLTALK. SMALLTALK.BS SMALLTALK.BM].each { |n| d.rm(n) if d.find(n) } }
-  # build SMALLTALK on disk d with the command file CM, assembling only the modules whose .BR is not there
-  build = lambda do |title, d, cm, inp, out|
-    text, n, skipped = Patches.quick_cm(File.binread(File.join(SETUP, cm)), d)
-    d.put_bytes(text, "SETUP.CM")
-    d.save(inp)
-    alto.("#{title} (#{cm}: #{n} modules to assemble, #{skipped} .BR already there)", inp, out,
-          ["@SETUP.CM\\r@300", "?SMALLTALK.BM@4000"])
-    r = AltoFS::Disk.new(out)
-    r.rm("SETUP.CM")
-    r.save(out)
-  end
-
-  # 1. on the host: a copy of animation.dsk with room to build and to save an image
-  base = File.join(work, "0.dsk")
-  if make_disk
-    d = AltoFS::Disk.new(File.join(ROOT, "animation.dsk"))
-    Patches.vmem(d)                                 # VMEM <- OVMEM: building from ALLDEFS needs it
-    d.rm("asmall.sv")                               # the old image (257 pages); made again below
-    f, = Patches.remove_build_intermediates(d, keep_shipped: true)  # .BR files not as ASM makes them now
-    rm_smalltalk.(d)                                # the animation SMALLTALK: built again below
-    d.save(base)
-    say "Prepared a copy of animation.dsk (VMEM restored; asmall.sv, SMALLTALK and #{f} .BR files that differ " \
-        "from what the sources give removed)"
-    say
-  end
-
-  built72 = nil
-  if make72
-    # 2. the plain SMALLTALK from its sources
-    d = AltoFS::Disk.new(base)
-    d.put(File.join(SETUP, "BUILD.CM"), "BUILD.CM")
-    built72 = File.join(work, "1.dsk")
-    build.("Building the plain SMALLTALK", d, "BUILD.CM", File.join(work, "1in.dsk"), built72)
-    fail!("the built SMALLTALK. is not the expected one") unless smalltalk_sha.(built72) == PLAIN_SMALLTALK_SHA
-    say "  built SMALLTALK. is identical to the one on st72-small_sv"
-    say
-    # 3. small.sv, then the examples in st72samples
-    d = AltoFS::Disk.new(built72)
-    f, p = Patches.remove_build_intermediates(d)
-    inp = File.join(work, "2in.dsk"); d.save(inp)
-    nxt = File.join(work, "2.dsk")
-    alto.("Smalltalk-72: ALLDEFS, junta, save small.sv", inp, nxt,
-          ["SMALLTALK\\r@1500", "to filin x (:x. CODE 16)\\r@300", "filin \"ALLDEFS\\r@12000", "junta\\r@3000",
-           "disp clear. disp _ version. file 'small.sv' save.\\n@1500"])   # banner; the period: no "false" after RESUME
-    check.(nxt, "small.sv", 130560)
-    d = AltoFS::Disk.new(nxt)
-    SAMPLES.each do |n|
-      text = File.read(File.join(ROOT, "st72samples", "#{n}.txt"), encoding: "UTF-8")
-      d.put_bytes(ST72Text.to_alto(text, "st72samples/#{n}.txt"), n)
-    end
-    d.save(st72_out)
-    say "Wrote st72.dsk (#{f} .BR files removed, #{p} pages; st72samples: #{SAMPLES.join(', ')}; " \
-        "#{(0...d.nsectors).count { |v| d.labelfree(v) }} pages free)"
-    say
-  end
-
-  if make_sz
-    # 4. the animation SMALLTALK from its sources (adisp.sr fixed). After the plain build, its .BR files
-    #    are used: the modules the two share come out the same bytes from both.
-    d = AltoFS::Disk.new(built72 || base)
-    if built72
-      rm_smalltalk.(d)                              # the plain SMALLTALK (or the wait below would end at once)
-      d.rm("BUILD.CM")
-    end
-    e = d.find("adisp.sr")
-    fixed = Patches.apply_diff(d.read(e[:leader]), File.binread(File.join(SETUP, "adisp-fix.diff")))
-    d.rm("adisp.sr")
-    d.put_bytes(fixed, "adisp.sr")
-    d.put(File.join(SETUP, "ABUILD.CM"), "ABUILD.CM")
-    nxt = File.join(work, "3.dsk")
-    build.("Building the animation SMALLTALK", d, "ABUILD.CM", File.join(work, "3in.dsk"), nxt)
-    fail!("the built animation SMALLTALK. is not the expected one") unless smalltalk_sha.(nxt) == ANIM_SMALLTALK_SHA
-    d = AltoFS::Disk.new(nxt)
-    f, p = Patches.remove_build_intermediates(d)
-    d.put(File.join(SETUP, "shazamfix.sm"), "shazamfix.sm")
-    d.put_bytes(ShazamMenus.generate(ShazamMenus.read_icons(File.join(SETUP, "shazammenus.txt"))), "shazammenus")
-    d.put(File.join(SETUP, "shazamtweak.sm"), "shazamtweak.sm") if tweak
-    e = d.find("ALLDEFS")                           # ALLDEFS without the editor, show and fix (see patches.rb)
-    d.put_bytes(Patches.aalldefs(d.read(e[:leader])), "AALLDEFS")
-    inp = File.join(work, "4in.dsk"); d.save(inp)
-    say "  built SMALLTALK. is the expected one (#{f} .BR files removed, #{p} pages)"
-    say
-    # 5. asmall.sv with SHAZAM
-    steps = [RAMLOAD + "\\r@900", "SMALLTALK\\r@1500", "to filin x (:x. CODE 16)\\r@300",
-             "filin \"AALLDEFS\\r@12000", "junta\\r@3000",
-             "mem 0161 _ mem 0155 _ mem 074.\\n@300", "expand 0\\n@300",    # typed, not by filin
-             "filin 'shazam.sm'\\n@600", "filin 'shazamfix.sm'\\n@600"]
-    steps << "filin 'shazamtweak.sm'\\n@600" if tweak
-    steps += ["disp clear. disp _ 'WELCOME TO SHAZAM'. file 'asmall.sv' save.\\n@3000", "init\\n@3000"]
-    nxt = File.join(work, "4.dsk")
-    alto.("SHAZAM: AALLDEFS, junta, shazam.sm, save asmall.sv, init", inp, nxt, steps)
-    check.(nxt, "asmall.sv", 130560)
-    FileUtils.cp(nxt, shazam_out)
-    d = AltoFS::Disk.new(shazam_out)
-    say "Wrote shazam.dsk (#{(0...d.nsectors).count { |v| d.labelfree(v) }} pages free)"
-    say
-  end
-
-  if make_st76
-    # 6. Smalltalk-76: xmsmall.dsk as a Diablo 44, and its first screen arranged. On the Diablo 31 pack the
-    #    free-page table claims 1 page free; to44 rebuilds it from the labels (AltoFS::Disk#to44).
-    src = File.join(ROOT, "xmsmall.dsk")
-    unless Digest::SHA256.file(src).hexdigest == XMSMALL_SHA
-      fail!("xmsmall.dsk is not the one fetch.rb downloads (running a disk changes it). Rename it and run " \
-            "setup again: it downloads xmsmall.dsk again")
-    end
-    d = AltoFS::Disk.new(src)
-    d.to44
-    inp = File.join(work, "5in.dsk44"); d.save(inp)
-    nxt = File.join(work, "5.dsk44")
-    say "Smalltalk-76: arranging the first screen, saving it in xmsmall.boot:"
-    # OS 18/16 does not ask for the date, so none is typed. Screen positions are those of xmsmall.boot as
-    # it comes: browser in the middle, workspace at the bottom right, dialog window at the top left.
-    g = "\x07"                                        # Ctrl+G: the Smalltalk-76 index operator (◦)
-    steps = ["resume xmsmall.boot\\r@1500",
-             "!mouse 160 330@60", "!buttons 4@20", "!buttons 0@200",     # browser: its lists shown, none chosen
-             "!mouse 450 600@60", "!buttons 2@100", "!mouse 450 588@60", "!buttons 0@100",   # workspace: frame
-             # right half; tab off-screen. The top edge meets the screen's black line; the right margin (6 dots)
-             # matches the dialog window's left one (Dispframe rect: 8⊙0 rect: 150⊙96, frame drawn 2 dots out)
-             "!mouse 306 1@100", "!buttons 4@60", "!mouse 583 376@100", "!buttons 0@300",
-             "!mouse 300 100@60", "!mouse 292 16@60", "!buttons 4@2", "!buttons 0@300",      # scroll: the comment's " above XEROX at the top
-             "!mouse 60 40@60", "!buttons 4@20", "!buttons 0@100",       # dialog window
-             # quit saves xmsmall.boot; what follows quit runs at each resume of that save. A window's show draws
-             # only its frame, so enter each window, bottom first (sched 1 is the top: dialog, workspace, browser).
-             # user restart drops the dialog window's evaluation, which would otherwise print the value (nil)
-             # Sources on: ... reads the method sources from Smalltalk.Sources.5.5k on this disk instead of
-             # Phylum on the network (the image's own recipe "to make Smalltalk Sources local")
-             "Sources on: (dp0 file: 'Smalltalk.Sources.' + user versionName).\\n@600",
-             "user quit. (user sched#{g}3) enter; leave. (user sched#{g}2) enter; leave. user releaseMessage. user restart\\n@1500"]
-    ok = system(*runner, inp, nxt, *steps)
-    fail!("autotype stopped during: Smalltalk-76") unless ok && File.exist?(nxt)
-    # quit が通らなかった（式がエラーで止まった）ときは xmsmall.boot が変わらない
-    boot = ->(path) { b = AltoFS::Disk.new(path); b.read(b.find("xmsmall.boot.")[:leader]) }
-    if boot.(nxt) == boot.(inp)
-      fail!("Smalltalk-76 did not save xmsmall.boot (the expression typed before quit failed)")
-    end
-    FileUtils.cp(nxt, st76_out)
-    d = AltoFS::Disk.new(st76_out)
-    say "Wrote xmsmall.dsk44 (#{(0...d.nsectors).count { |v| d.labelfree(v) }} pages free)"
-    say
-  end
-
+  ok = true
+  ok &&= maker.base if make_disk
+  ok &&= maker.st72 if make72
+  ok &&= maker.shazam(tweak) if make_sz
+  ok &&= maker.st76 if make_st76
+  fail!(maker.error) unless ok
   FileUtils.rm_rf(work)
   say "Done (#{(Time.now - t_all).round} s)"
   say
 end
-
-# ---- st80.dsk44 ----
-if make_st80
-  # Smalltalk-80: asprstlk.dsk as a Diablo 44 (it has 248 pages free, too few to save an image; the Diablo 44
-  # gives about 5000). Nothing else is changed; altorb sees fillRam.run on it and gives the 3K control RAM.
-  src = File.join(ROOT, "asprstlk.dsk")
-  unless Digest::SHA256.file(src).hexdigest == ASPRSTLK_SHA
-    fail!("asprstlk.dsk is not the one fetch.rb downloads (running a disk changes it). Rename it and run " \
-          "setup again: it downloads asprstlk.dsk again")
-  end
-  d = AltoFS::Disk.new(src)
-  d.to44
-  d.save(st80_out)
-  d = AltoFS::Disk.new(st80_out)
-  say "Wrote st80.dsk44 (#{(0...d.nsectors).count { |v| d.labelfree(v) }} pages free)"
-  say
-end
+fail!(maker.error) if make_st80 && !maker.st80
 
 # ---- how to start ----
 # altospin (Spinel) がコンパイルされていれば、そちらを先に出す（CRuby の約 30 倍速い）

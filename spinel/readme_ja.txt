@@ -13,6 +13,8 @@ Linux と macOS 向けです。Windows では WSL（WSLg で窓が出る WSL2。
   build.sh      altospin・bench・autotype（../autotype.rb）をコンパイルする
   dumpcore.rb   CRuby で .snap を .state に変える（Spinel 版は .snap を読めないため）
   bench.rb      窓なしで心臓部だけを走らせて速さを測る（CRuby でも Spinel でも同じ結果になる）
+  setupspin.rb  setup を CRuby なしの一つの Spinel のプログラムにしたもの（Android 版が使う。使い方はファイルの頭）。
+                build.sh ではコンパイルしない: spinel setupspin.rb -o setupspin
 
 autotype は、手順を窓なしで打ち込むもの（../autotype.rb。CRuby でもそのまま動く）を、同じように
 コンパイルしたものです。../setup/setup.rb は、これがあれば使い、準備が 30 秒ほどで終わります。
@@ -23,7 +25,8 @@ CRuby にとってはただのコメントなので、altorb.rb の動作は変�
 確かめた Spinel の版（Spinel はまだ変わり続けているので、うまくいかないときはこの版で）:
   9fb53c5d（altospin を作ったときの版） altospin・bench・autotype
   0ffbd837f4（2026-12-13）     altospin・bench・autotype。結果は 9fb53c5d 版・CRuby と 1 バイトも違わない
-  3739525c9f（2026-12-19）     altospin・bench・autotype。setup が作るディスクは 1 バイトも違わない
+  3739525c9f（2026-12-19）     altospin・bench・autotype。setup が作るディスクは 1 バイトも違わない。
+                               setupspin も setup.rb と同じディスクを作る
   版を指定して取るには: git clone https://github.com/matz/spinel.git && cd spinel && git checkout 3739525c9f
   確かめた環境は Linux（x86-64）です。
 コンパイルしたプログラムは同梱していません（OS・CPU・ライブラリの版に左右されるため）。

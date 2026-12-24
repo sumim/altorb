@@ -224,6 +224,7 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
 
   altorb.rb         起動する本体（SDL2 の窓）
   setup/            setup.rb（「始め方」）と、それが使うもの
+                      make.rb          ディスクごとの手順（spinel/setupspin.rb と共用）
                       patches.rb       animation.dsk の写しに当てる修正（VMEM・adisp.sr・AALLDEFS・.BR）
                       adisp-fix.diff   ADISP のソース（adisp.sr）への修正。差分だけを持つ
                       shazammenus.rb   SHAZAM のメニューの絵を shazammenus.txt から作る
@@ -240,8 +241,9 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
   st72samples/      Smalltalk-72 のマニュアルの例（「Smalltalk-72 のマニュアルの例」）
   st72text.rb       PC で書いた Smalltalk-72 のプログラムを Alto の文字に変える（とその逆）
   fetch.rb          ROM とディスクを取ってくる（animation.dsk・xmsmall.dsk は Contralto2 から、
-                    asprstlk.dsk は Humberto Naves 氏の alto_files から）
+                    asprstlk.dsk は Humberto Naves 氏の alto_files から）。使う一覧は fetch_list.rb
   autotype.rb       手順を窓なしで打ち込み、ディスクに書く。CRuby でも Spinel でも動く
+                    （仕事そのものは alto_autotype.rb の AutoType.run）
   run_headless.rb   窓なしで動かす試験用
   altofs.rb         ディスクイメージの中のファイルを出し入れする
   patch_copy.rb     ディスク上の COPY. の不具合を直す
@@ -265,6 +267,7 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
   xm_check.rb       Alto II XM で、Nova の段と Alto II の ROM のマイクロコードを 1 命令ずつ突き合わせる（調べもの用）
   spinel/           Spinel（AOT 版 Ruby）でコンパイルするネイティブ版（spinel/readme.txt）
   st72rb/           おまけ: エミュレーターを使わずに Smalltalk-72 を Ruby で動かす（st72rb/readme_ja.txt）
+  android/          altospin を Android のアプリにしたもの。setup も中に持つ（android/readme_ja.txt）
 
 
 ■ ほかの使い方
