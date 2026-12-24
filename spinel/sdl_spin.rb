@@ -173,6 +173,8 @@ module NV
          2・3 本目（前のタップから TP_GAP ms 以内）: 動かすか押さえるかで、すぐ黄・青を押す
          タップだけなら、次のタップが来ないと分かった時（TP_GAP ms 後）にクリック。3 回目はすぐ
        二本指: ピンチで倍率、動かすと表示の位置。二本指で 2 回続けてタップすると、画面に合う大きさに戻す
+         ただしタップの操作でボタンを押したままドラッグしているときは、二本目の指はピンチにせず持ち替えに使う:
+         どちらの指を動かしてもカーソルが動き、一本目を離せば二本目でそのままドラッグを続けられる（画面の端に着いたときなど）
        作ったマウスの出来事は nv_poll が出来事 4・5・6 として返す（ボタンは SDL の番号: 1 赤、3 黄、2 青） */
     #define TP_HOLD 300
     #define TP_GAP 250
@@ -570,6 +572,7 @@ module NV
     static float f_x0, f_y0, f_x, f_y, g_x, g_y;
     static uint32_t f_t0, tp_up_t, two_t0, two_last;
     static int f_moved, f_btn, f_k, tp_taps;
+    static int g_on;                   /* ドラッグ中に置いた二本目の指（一本目を離すと、こちらでドラッグを続ける） */
     static float pin_d0, pin_s0, pin_ax, pin_ay, two_move;
 
     static void tp_tick(uint32_t now) {
@@ -591,6 +594,8 @@ module NV
           f_k = (tp_taps && now - tp_up_t < TP_GAP) ? tp_taps : 0;
           tp_taps = 0;
           tp_mode = 1; f_id = id; f_x0 = f_x = x; f_y0 = f_y = y; f_t0 = now; f_moved = 0; f_btn = 0;
+        } else if (tp_mode == 1 && tp_n == 2 && f_btn) {      /* ボタンを押したままのドラッグ中: 持ち替えの指 */
+          g_on = 1; g_id = id; g_x = x; g_y = y;
         } else if (tp_mode == 1 && tp_n == 2) {
           if (f_btn) tp_release(f_btn);
           tp_taps = 0; f_btn = 0;
@@ -598,7 +603,11 @@ module NV
           pin_start();
         }
       } else if (type == 0x702) {                            /* 指が動いた */
-        if (tp_mode == 1 && id == f_id) {
+        if (tp_mode == 1 && g_on && id == g_id) {             /* 持ち替えの指も、動いた分だけカーソルを動かす */
+          float dx = x - g_x, dy = y - g_y;
+          g_x = x; g_y = y;
+          tp_move(dx, dy);
+        } else if (tp_mode == 1 && id == f_id) {
           float dx = x - f_x, dy = y - f_y;
           f_x = x; f_y = y;
           if (!f_moved) {
@@ -624,7 +633,11 @@ module NV
         }
       } else if (type == 0x701) {                            /* 指が離れた */
         if (tp_n > 0) tp_n--;
-        if (tp_mode == 1 && id == f_id) {
+        if (tp_mode == 1 && g_on && id == f_id && f_btn) {   /* 一本目を離した: 二本目でドラッグを続ける */
+          f_id = g_id; f_x = g_x; f_y = g_y; f_moved = 1; g_on = 0;
+        } else if (tp_mode == 1 && g_on && id == g_id) {
+          g_on = 0;
+        } else if (tp_mode == 1 && id == f_id) {
           if (f_btn) tp_release(f_btn);
           else if (!f_moved) {
             tp_taps = f_k + 1; tp_up_t = now;
@@ -640,7 +653,8 @@ module NV
             tp_mode = 0;
           } else tp_mode = 3;                                 /* 一本離れた: 残りの指は全部離れるまで使わない */
         }
-        if (tp_n == 0 && tp_mode != 0) tp_mode = 0;
+        if (tp_n == 0 && tp_mode != 0) { if (tp_mode == 1 && f_btn) tp_release(f_btn); tp_mode = 0; }
+        if (tp_n == 0) g_on = 0;
       }
     }
     #endif
