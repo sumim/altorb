@@ -2,6 +2,8 @@
 
 (English: [st76.md](st76.md))
 
+> このマニュアルは PC の altorb 向けに書いています。altorb の Android 版（アプリ）では操作がいろいろと異なります（マウスはタッチ、キーは画面のボタン）。[Android 版でマニュアルを読むとき](android_ja.md) を見てください。
+
 ## このマニュアルについて
 
 setup が用意する xmsmall.dsk44（Alto II XM 用の Smalltalk-76、XMSmall.boot）を altorb で動かすための操作の手引きです。中心はウインドウ・メニュー・ブラウザ・デバッガといった「環境の扱い方」です。言語については「言語の手短な案内」の章で、その後の Smalltalk-80、そして Ruby などの今の言語と違うところに絞って紹介しています。

@@ -63,6 +63,9 @@ altorb for Android
   The Back button asks to quit. Quitting, and the app going to the background, write the disk back.
   A Bluetooth keyboard and mouse work as on a PC.
 
+  altorb's manuals (in the app: Manuals) are written for a PC. docs/android.md (the first item of
+  Manuals) says what to use in the app for each thing they do with the mouse, keys and command lines.
+
 
 * Building
 

@@ -274,6 +274,7 @@ public class AltoActivity extends SDLActivity {
     // 中のリンク: 別の .md はこの窓で開き、http(s) はブラウザーで開く。戻るボタンで前の文書へ、最初の文書なら閉じる
 
     static final String[][] MANUALS = {
+        { "Reading them on Android / Android での読み替え", "android" },
         { "Smalltalk-72", "st72" }, { "SHAZAM", "shazam" }, { "Smalltalk-76", "st76" }, { "Smalltalk-80", "st80" },
         { "altorb for Android", "android_readme" }, { "Licences / ライセンス", "notices" },
     };
@@ -316,6 +317,9 @@ public class AltoActivity extends SDLActivity {
                 @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, String url) {
                     String base = "file:///android_asset/docs/";
                     if (url.startsWith(base) && url.endsWith(".md")) { showDoc(url.substring(base.length()), true); return true; }
+                    // マニュアルから android/readme へのリンク（GitHub での道筋 ../android/readme.txt）
+                    if (url.endsWith("/android/readme.txt")) { showDoc("android_readme.txt", true); return true; }
+                    if (url.endsWith("/android/readme_ja.txt")) { showDoc("android_readme_ja.txt", true); return true; }
                     if (url.startsWith("http://") || url.startsWith("https://")) {
                         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { }
                         return true;

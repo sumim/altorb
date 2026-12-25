@@ -2,6 +2,8 @@
 
 (日本語版: [shazam_ja.md](shazam_ja.md))
 
+> This guide is written for altorb on a PC. In altorb for Android, the app, many things are done differently (touch for the mouse, buttons for the keys): see [Reading the manuals in altorb for Android](android.md).
+
 SHAZAM is an animation tool built on Smalltalk-72 at Xerox PARC around 1975. You draw pictures (cels) and arrange them in a sequence of frames (a movie) to make them move. It appears in "Personal Dynamic Media" (Kay & Goldberg, 1977), but no manual for users of the time has been found. This guide was written by reading the sources (shazam.sm, ALLDEFS, ADISP and others) and running it in an emulator.
 
 ![The screen while drawing](img/shazam/screen_draw.png)

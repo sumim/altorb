@@ -2,6 +2,8 @@
 
 (English: [shazam.md](shazam.md))
 
+> このマニュアルは PC の altorb 向けに書いています。altorb の Android 版（アプリ）では操作がいろいろと異なります（マウスはタッチ、キーは画面のボタン）。[Android 版でマニュアルを読むとき](android_ja.md) を見てください。
+
 SHAZAM は、1975 年ごろ Xerox PARC で Smalltalk-72 の上に作られたアニメーションの道具です。絵（セル、cel）を描き、それをコマの並び（ムービー、movie）に並べて動かします。『Personal Dynamic Media』（Kay & Goldberg, 1977）で紹介されていますが、当時の利用者向けの説明書は見つかっていません。このマニュアルは、ソース（shazam.sm、ALLDEFS、ADISP ほか）を読み、エミュレーターで動かして書いたものです。
 
 ![描いている途中の画面](img/shazam/screen_draw.png)

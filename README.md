@@ -46,7 +46,7 @@ Use `ruby altorb.rb` in place of `spinel/altospin` if you do not have Spinel (Sm
 - [SHAZAM user's guide](docs/shazam.md) ([日本語](docs/shazam_ja.md))
 - [spinel/readme.txt](spinel/readme.txt) — building Spinel and altospin
 - [st72rb/readme.txt](st72rb/readme.txt) — the Ruby version of Smalltalk-72
-- [android/readme.txt](android/readme.txt) — altorb for Android (test build)
+- [android/readme.txt](android/readme.txt) — altorb for Android (test build); [docs/android.md](docs/android.md) — reading the manuals in it
 
 ## License
 
