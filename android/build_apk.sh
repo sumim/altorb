@@ -1,11 +1,11 @@
 #!/bin/sh
-# build_apk.sh - builds the Android version of altospin (arm64-v8a and x86_64) as an APK signed with a debug key
+# build_apk.sh - builds altorb for Android (arm64-v8a and x86_64): an APK of altospin, the Spinel build of altorb
 #
-#   sh android/build_apk.sh            -> android/build/altospin-debug.apk (signed with a debug key made here)
+#   sh android/build_apk.sh            -> android/build/altorb-debug.apk (signed with a debug key made here)
 #   ABIS=arm64-v8a sh android/build_apk.sh       only for phones (smaller, faster to build)
 #   For a release, sign with the release key (kept by the maintainer, never in the repository):
 #     KEYSTORE=altospin-release.jks KEY_ALIAS=altospin KEYSTORE_PASS=... sh android/build_apk.sh
-#       -> android/build/altospin-VERSION.apk (VERSION: android:versionName in AndroidManifest.xml;
+#       -> android/build/altorb-VERSION.apk (VERSION: android:versionName in AndroidManifest.xml;
 #          raise versionCode and versionName there for each release)
 #
 #   Needs (paths can be given as below):
@@ -119,11 +119,11 @@ $NDKB/llvm-strip --strip-unneeded $P/lib/*/*.so
   && $BT/zipalign -f -p 4 unsigned.apk aligned.apk)
 if [ -n "$KEYSTORE" ]; then
   VER=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
-  OUT=$B/altospin-$VER.apk
+  OUT=$B/altorb-$VER.apk
   KEYSTORE_PASS=$KEYSTORE_PASS $BT/apksigner sign --ks "$KEYSTORE" --ks-key-alias "${KEY_ALIAS:-altospin}" \
     --ks-pass env:KEYSTORE_PASS --key-pass env:KEYSTORE_PASS --out $OUT $P/aligned.apk
 else
-  OUT=$B/altospin-debug.apk
+  OUT=$B/altorb-debug.apk
   test -f $B/debug.keystore || keytool -genkeypair -keystore $B/debug.keystore -storepass android -keypass android \
     -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" 2>/dev/null
   $BT/apksigner sign --ks $B/debug.keystore --ks-pass pass:android --key-pass pass:android --out $OUT $P/aligned.apk

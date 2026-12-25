@@ -267,7 +267,7 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
   xm_check.rb       Alto II XM で、Nova の段と Alto II の ROM のマイクロコードを 1 命令ずつ突き合わせる（調べもの用）
   spinel/           Spinel（AOT 版 Ruby）でコンパイルするネイティブ版（spinel/readme.txt）
   st72rb/           おまけ: エミュレーターを使わずに Smalltalk-72 を Ruby で動かす（st72rb/readme_ja.txt）
-  android/          altospin を Android のアプリにしたもの。setup も中に持つ（android/readme_ja.txt）
+  android/          altorb の Android 版（altospin をアプリにしたもの。setup も中に持つ。android/readme_ja.txt）
 
 
 ■ ほかの使い方

@@ -1,11 +1,12 @@
-altospin for Android
-====================
+altorb for Android
+==================
 
 (Japanese: readme_ja.txt)
 
 * What this is
 
-  altospin (the Spinel version of altorb) as an Android app, for phones with a 64-bit ARM CPU
+  altorb as an Android app. What runs inside is altospin, altorb compiled with Spinel (spinel/),
+  for phones with a 64-bit ARM CPU
   (arm64-v8a, Android 7 or later; the APK also has x86_64 for emulators and some Chromebooks).
   It is a test build, signed with a debug key, installed by hand (not from Google Play).
 
@@ -19,11 +20,11 @@ altospin for Android
   Everything is in Documents/altorb on the phone's internal storage, where the Files app and a PC
   (USB) can reach it:
     ROM/, the disks       downloaded and made by the setup (or copied there by hand)
-    args.txt              the arguments altospin starts with, one per line
+    args.txt              the arguments the app starts with, one per line (those of altospin)
                           (e.g. xmsmall.dsk44 / --cmd / resume xmsmall.boot)
     args_history.txt      the arguments used before (the menu's Start with ...)
     alto-DATE-TIME.state  saved with SAVE (and its .state.dsk)
-    altospin.log          what altospin printed the last time
+    altorb.log            what the app printed the last time
   The app asks for access to files ("All files access" on Android 11 and later).
 
 
@@ -31,7 +32,7 @@ altospin for Android
 
   The setup screen lists the four systems. "Download and make the disks" downloads what they need
   (about 8 MB), checks each file against its SHA-256, and runs the steps (a minute or two on a phone).
-  Then "Start altospin" opens the Alto. The screen comes back from the menu (Set up disks ...) to make
+  Then "Start altorb" opens the Alto. The screen comes back from the menu (Set up disks ...) to make
   what was left out. Disks already there are kept.
 
 
@@ -65,12 +66,12 @@ altospin for Android
 
 * Building
 
-    sh android/build_apk.sh          -> android/build/altospin-debug.apk
+    sh android/build_apk.sh          -> android/build/altorb-debug.apk
 
   A release is signed with the release key, which the maintainer keeps (never in the repository;
   Android updates an app only from an APK signed with the same key):
     KEYSTORE=altospin-release.jks KEY_ALIAS=altospin KEYSTORE_PASS=... sh android/build_apk.sh
-                                     -> android/build/altospin-VERSION.apk
+                                     -> android/build/altorb-VERSION.apk
   Raise android:versionCode and android:versionName in AndroidManifest.xml for each release.
 
   It needs the Android NDK and SDK, the SDL 2 sources, Spinel, a JDK and ruby: see the top of

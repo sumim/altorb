@@ -283,7 +283,7 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
   xm_check.rb       on an Alto II XM, checks the Nova level against the Alto II ROM microcode, instruction by instruction
   spinel/           the native version compiled with Spinel (ahead-of-time Ruby; spinel/readme.txt)
   st72rb/           bonus: runs Smalltalk-72 in Ruby without the emulator (st72rb/readme.txt)
-  android/          altospin as an Android app, with the setup inside (android/readme.txt)
+  android/          altorb for Android (altospin built as an app, with the setup inside; android/readme.txt)
 
 
 * Other ways to use it

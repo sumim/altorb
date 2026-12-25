@@ -98,7 +98,7 @@ class Input
         @want_save_stamped = true if a == 3      # SAVE: 日時を付けた名前で保存（alto-YYYYMMDD-HHMMSS.state）
         @want_throttle = true if a == 4
       when 9                                      # Android の戻るボタン: 終えるか尋ねる
-        @quit = true if NV.nv_ask("Quit altospin?\nChanges to the disk are written back.", "Quit", "Cancel", 1) == 0
+        @quit = true if NV.nv_ask("Quit altorb?\nChanges to the disk are written back.", "Quit", "Cancel", 1) == 0
       when 11 then @quit = true                  # Android の右上のメニュー: Quit・起動し直し（ダイアログで選んだ）
       when 10 then @want_disk_save = true        # Android でアプリが裏に回る: 消されてもよいよう書き戻す
       when 8                                      # Android の画面のキーボード: a = キーの番号、b = 1 押す / 0 離す

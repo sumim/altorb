@@ -275,7 +275,7 @@ public class AltoActivity extends SDLActivity {
 
     static final String[][] MANUALS = {
         { "Smalltalk-72", "st72" }, { "SHAZAM", "shazam" }, { "Smalltalk-76", "st76" }, { "Smalltalk-80", "st80" },
-        { "altospin for Android", "android_readme" }, { "Licences / ライセンス", "notices" },
+        { "altorb for Android", "android_readme" }, { "Licences / ライセンス", "notices" },
     };
     android.app.Dialog docDialog;
     android.webkit.WebView docView;
@@ -347,10 +347,10 @@ public class AltoActivity extends SDLActivity {
 
     void about() {
         new AlertDialog.Builder(this)
-            .setTitle("altospin")
-            .setMessage("altospin for Android " + version() + "\n\n"
-                + t("A Xerox Alto emulator (altorb, compiled with Spinel).\n",
-                    "Xerox Alto のエミュレーター（altorb を Spinel でコンパイルしたもの）。\n")
+            .setTitle("altorb")
+            .setMessage("altorb for Android " + version() + "\n\n"
+                + t("A Xerox Alto emulator. Inside is altospin: altorb (written in Ruby) compiled with Spinel.\n",
+                    "Xerox Alto のエミュレーター。中身は altospin（Ruby で書いた altorb を Spinel でコンパイルしたもの）です。\n")
                 + "https://github.com/sumim/altorb\n\n"
                 + t("Files: ", "ファイル: ") + dataDir() + "\n\n"
                 + t("Uses Spinel's runtime and mruby (MIT license), SDL 2 (zlib license), marked (MIT license) and the 6x13B font of X11 misc-fixed (public domain): see Licences.\n"

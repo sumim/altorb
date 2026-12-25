@@ -1,11 +1,12 @@
-altospin の Android 版
-=====================
+altorb の Android 版
+===================
 
 （英語版: readme.txt）
 
 ■ これは何か
 
-  altospin（altorb の Spinel 版）を Android のアプリにしたものです。64 ビットの ARM の CPU を持つ
+  altorb を Android のアプリにしたものです。中で動くのは altospin（altorb を Spinel でコンパイルしたもの。
+  spinel/ を参照）です。64 ビットの ARM の CPU を持つ
   スマートフォン向けです（arm64-v8a、Android 7 以降。エミュレーターや一部の Chromebook 向けに x86_64 も
   入っています）。試作版で、デバッグ鍵で署名してあり、手で入れます（Google Play からではありません）。
 
@@ -18,11 +19,11 @@ altospin の Android 版
 
   すべて内部ストレージの Documents/altorb に置きます。ファイルアプリからも PC（USB）からも見えます。
     ROM/、ディスク         setup がダウンロードして作る（手で置いてもよい）
-    args.txt              altospin を起動するときの引数。1 行に 1 つ
+    args.txt              アプリを起動するときの引数（altospin のもの）。1 行に 1 つ
                           （例: xmsmall.dsk44 / --cmd / resume xmsmall.boot）
     args_history.txt      これまで使った引数（メニューの Start with ...）
     alto-日付-時刻.state   SAVE で保存したもの（と .state.dsk）
-    altospin.log          前回 altospin が出したもの
+    altorb.log            前回アプリが出したもの
   ファイルを読み書きする許可（Android 11 以降は「すべてのファイルへのアクセス」）を求めます。
 
 
@@ -30,7 +31,7 @@ altospin の Android 版
 
   setup の画面に四つのシステムが並びます。「Download and make the disks」で、要るものをダウンロードし
   （約 8 MB）、それぞれ SHA-256 を照合してから、手順を進めます（スマートフォンで 1〜2 分）。
-  終わったら「Start altospin」で Alto を開きます。作らなかったものは、メニューの Set up disks ... から
+  終わったら「altorb を開く」で Alto を開きます。作らなかったものは、メニューの Set up disks ... から
   この画面に戻って作れます。すでにあるディスクはそのまま残します。
 
 
@@ -63,12 +64,12 @@ altospin の Android 版
 
 ■ 作り方
 
-    sh android/build_apk.sh          → android/build/altospin-debug.apk
+    sh android/build_apk.sh          → android/build/altorb-debug.apk
 
   リリースは、保守する人が持つリリース用の鍵で署名します（リポジトリには入れない。Android は、同じ鍵で
   署名した APK からしかアプリを更新しないため）:
     KEYSTORE=altospin-release.jks KEY_ALIAS=altospin KEYSTORE_PASS=... sh android/build_apk.sh
-                                     → android/build/altospin-版.apk
+                                     → android/build/altorb-版.apk
   リリースのたびに AndroidManifest.xml の android:versionCode と android:versionName を上げます。
 
   Android の NDK と SDK、SDL 2 のソース、Spinel、JDK、ruby が要ります。使った版と、それぞれの場所の

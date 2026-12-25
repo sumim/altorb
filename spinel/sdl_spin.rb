@@ -780,7 +780,7 @@ module NV
     /* 知らせるだけの小さな窓（Android ではタイトルが見えないので） */
     void nv_note(const char *msg) {
     #ifdef __ANDROID__
-      SDL_ShowSimpleMessageBox(0x40, "altospin", msg, nv_win);
+      SDL_ShowSimpleMessageBox(0x40, "altorb", msg, nv_win);
     #else
       (void)msg;
     #endif

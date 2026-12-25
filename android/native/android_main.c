@@ -1,7 +1,7 @@
 /* Android の入口: SDL の Java 側（AltoActivity）が SDL_main を呼ぶ。
    - 作業場所は argv[1]（AltoActivity が渡す内部ストレージの Documents/altorb）。許可が無ければ頼む
    - args.txt の各行を altospin の引数にする（無ければ st72.dsk）
-   - 標準出力と標準エラーを altospin.log に書き、終わるときに中身があれば画面に出す
+   - 標準出力と標準エラーを altorb.log に書き、終わるときに中身があれば画面に出す
    - ROM やディスクが無ければ、置き場所を画面で知らせ、置いてから「Check again」で続ける
    - altospin は大きなスタックのスレッドで動かす（SDL のスレッドのスタックは小さい）。
      Spinel の実行時ライブラリーは sp_fiber.c を SP_MAIN_STACK_IN_PLACE でコンパイルする（build_apk.sh）:
@@ -33,12 +33,12 @@ static void show(const char *title, const char *msg) {
 static void show_log(void) {
   static char buf[4096];
   fflush(stdout); fflush(stderr);
-  FILE *f = fopen("altospin.log", "r");
+  FILE *f = fopen("altorb.log", "r");
   if (!f) return;
   size_t n = fread(buf, 1, sizeof buf - 1, f);
   fclose(f);
   buf[n] = 0;
-  if (n > 0 && g_ret != 0) show("altospin", buf);
+  if (n > 0 && g_ret != 0) show("altorb", buf);
 }
 
 static void at_exit(void) { show_log(); }
@@ -115,26 +115,26 @@ int SDL_main(int argc, char **argv) {
   static char rom[1100], line[1024], msg[4096];
   /* 置き場所: AltoActivity が渡す Documents/altorb。読み書きの許可が無ければ頼む */
   const char *dir = argc > 1 ? argv[1] : SDL_AndroidGetExternalStoragePath();
-  if (!dir) { show("altospin", "No storage folder."); return 1; }
+  if (!dir) { show("altorb", "No storage folder."); return 1; }
   snprintf(g_dir, sizeof g_dir, "%s", dir);
   if (argc > 1) {
     while (!java_call("hasStorageAccess", "()Z")) {
       java_call("requestStorageAccess", "()V");
       snprintf(msg, sizeof msg,
-               "altospin reads the ROM and the disk from\n%s\n\n"
+               "altorb reads the ROM and the disk from\n%s\n\n"
                "Allow access to files (\"All files access\" on Android 11 and later),\n"
                "then come back and tap Continue.", g_dir);
-      if (!ask("altospin: file access", msg, "Continue", "Quit")) return 1;
+      if (!ask("altorb: file access", msg, "Continue", "Quit")) return 1;
     }
     mkdir(g_dir, 0777);
   }
   LOGI("dir %s", g_dir);
-  if (chdir(g_dir) != 0) { snprintf(msg, sizeof msg, "Cannot use the folder\n%s", g_dir); show("altospin", msg); return 1; }
+  if (chdir(g_dir) != 0) { snprintf(msg, sizeof msg, "Cannot use the folder\n%s", g_dir); show("altorb", msg); return 1; }
   snprintf(rom, sizeof rom, "%s/ROM", g_dir);
   setenv("ALTORB_ROM", rom, 1);
   setenv("HOME", g_dir, 1);
-  freopen("altospin.log", "w", stdout);
-  freopen("altospin.log", "a", stderr);
+  freopen("altorb.log", "w", stdout);
+  freopen("altorb.log", "a", stderr);
   setvbuf(stderr, NULL, _IONBF, 0);
 
 again:
@@ -175,7 +175,7 @@ again:
              "              e.g. xmsmall.dsk44 / --cmd / resume xmsmall.boot\n",
              g_dir, exists(rom) ? " (found)" : " (missing)",
              disk ? disk : "the disk", disk ? (exists(disk) ? "  (found)" : "  (missing)") : "");
-    if (!ask("altospin: files needed", msg, "Check again", "Quit")) return 1;
+    if (!ask("altorb: files needed", msg, "Check again", "Quit")) return 1;
     goto again;
   }
 

@@ -1,5 +1,5 @@
-altospin for Android - notices
-==============================
+altorb for Android - notices
+============================
 
 The app contains the following software. Their licences are below, in full.
 

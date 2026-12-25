@@ -95,14 +95,14 @@ public class SetupActivity extends Activity {
         int pad = (int) (16 * getResources().getDisplayMetrics().density);
         v.setPadding(pad, pad, pad, pad);
         TextView title = new TextView(this);
-        title.setText(t("altospin: prepare the disks", "altospin: ディスクの準備"));
+        title.setText(t("altorb: prepare the disks", "altorb: ディスクの準備"));
         title.setTextSize(20);
         v.addView(title);
         TextView info = new TextView(this);
         info.setText(t("This downloads the Alto ROMs and the original disks (Xerox's, from Contralto2 and alto_files on "
-            + "GitHub) and makes the disks altospin runs, as altorb's setup does on a PC. It takes a few minutes. "
+            + "GitHub) and makes the disks to run, as altorb's setup does on a PC. It takes a few minutes. "
             + "Files: ", "Alto の ROM と元のディスク（Xerox のもの。GitHub の Contralto2 と alto_files から）をダウンロードし、"
-            + "PC の altorb の setup と同じ手順で、altospin で動かすディスクを作ります。数分かかります。ファイルの場所: ") + dir());
+            + "PC の altorb の setup と同じ手順で、動かすディスクを作ります。数分かかります。ファイルの場所: ") + dir());
         v.addView(info);
         for (int i = 0; i < ITEMS.length; i++) {
             boxes[i] = new CheckBox(this);
@@ -114,7 +114,7 @@ public class SetupActivity extends Activity {
         start.setOnClickListener(x -> go());
         v.addView(start);
         open = new Button(this);
-        open.setText(t("Start altospin", "altospin を開く"));
+        open.setText(t("Start altorb", "altorb を開く"));
         open.setOnClickListener(x -> openAlto());
         v.addView(open);
         log = new TextView(this);
@@ -182,7 +182,7 @@ public class SetupActivity extends Activity {
                 running = false;
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 refresh();
-                say(done ? t("\nDone. Tap \"Start altospin\".", "\n終わりました。「altospin を開く」を押してください。")
+                say(done ? t("\nDone. Tap \"Start altorb\".", "\n終わりました。「altorb を開く」を押してください。")
                          : t("\nStopped. Fix what the message says and try again.", "\n止まりました。メッセージのとおりに直して、もう一度試してください。"));
             });
         }).start();
