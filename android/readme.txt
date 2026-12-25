@@ -50,7 +50,8 @@ altorb for Android
   The bar at the bottom
     red, yellow, blue       held while touched (with another finger moving: a drag or several buttons)
     PASTE                   types the clipboard (Alt+V)
-    COPY                    starts and stops text capture in Smalltalk-72 (Alt+C / Alt+X); lit while on
+    COPY                    starts and stops text capture in Smalltalk-72 and SHAZAM (Alt+C / Alt+X);
+                            lit while on. In Smalltalk-76 it copies the text last copied or cut there
     FIT                     the screen fitted again
     SAVE                    saves alto-DATE-TIME.state
     SPEED                   real speed / full speed (F11); lit at full speed

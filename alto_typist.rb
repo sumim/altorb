@@ -179,6 +179,65 @@ module Kbd
     cps.pack("U*")
   end
 
+  # Smalltalk-76 の文字コード ↔ 表示用の Unicode（docs/st76.md の記号の表。! " & ? @ などは ASCII のまま）。
+  #   30 は対話ウインドウの doit の印（LF キーで出る）で、SMALLTALK-72 の流儀にならって ！ にする
+  ST76_DISP = {
+    1 => 0x2264, 3 => 0x2982, 6 => 0x2261, 7 => 0x25E6, 14 => 0x2260, 15 => 0x21AA, 17 => 0x21D1, 18 => 0x2265,
+    19 => 0x24AE, 21 => 0x00AF, 22 => 0x2222, 23 => 0x2299, 27 => 0x21D2, 30 => 0xFF01, 94 => 0x2191, 95 => 0x2190
+  }
+  ST76_ALTO = {
+    0x2264 => 1, 0x2982 => 0o273, 0x2261 => 6, 0x25E6 => 7, 0x2260 => 14, 0x21AA => 15, 0x21D1 => 17, 0x2265 => 18,
+    0x24AE => 19, 0x00AF => 21, 0x2222 => 0o37, 0x2299 => 0o335, 0x21D2 => 0o257, 0x2191 => 94, 0x2190 => 95
+  }
+
+  # Smalltalk-76 の文字列 → UTF-8（改行 LF）。表にない制御文字は U+E000＋コード
+  #: (Array[Integer]) -> String
+  def self.st76_text(bytes)
+    cps = []
+    bytes.each do |b|
+      if b == 13 then cps << 10
+      elsif (u = ST76_DISP[b]) then cps << u
+      elsif b == 0 then nil
+      elsif b < 0x20 && b != 9 then cps << 0xE000 + b
+      else cps << b
+      end
+    end
+    cps.pack("U*")
+  end
+
+  # 貼り付け（Smalltalk-76）: UTF-8 → 打つキーのコード。！ は LF キー（10）、改行は Return（13）。
+  #   ⦂ ⇒ ⊙ は Ctrl+; Ctrl+/ Ctrl+] で打つ（0o200 を足したコードは Ctrl＋その字。Ctrl+C は割り込みになる）。
+  #   ∢ は Shift+BLANK-TOP（GCHAR の表で 037）
+  #: (String) -> Array[Integer]
+  def self.st76_codes(text)
+    out = []
+    bad = 0
+    prev_cr = false
+    text.each_char do |ch|
+      o = ch.ord
+      if o == 0xFEFF
+        next
+      elsif o == 13
+        out << 13 unless out.last == 10
+      elsif o == 10
+        out << 13 unless prev_cr || out.last == 10
+      elsif o == 0xFF01
+        out << 10
+      elsif (c = ST76_ALTO[o])
+        out << c
+      elsif o >= 0xE000 && o < 0xE020
+        out << o - 0xE000
+      elsif o < 0x80
+        out << o
+      else
+        out << 126; bad += 1
+      end
+      prev_cr = o == 13
+    end
+    $stderr.puts "Paste: #{bad} characters not in the Alto character set were typed as ~" if bad > 0
+    out.select { |c| c != 0 && c != 0o24 }
+  end
+
   # SMALLTALK-72 では $ を Ctrl+4 で打つ（kmap で 033 になり、画面に $ が出る。Shift+4 の 044 は別の字）
   #: (Array[Integer]) -> Array[Integer]
   def self.st72_codes(codes)

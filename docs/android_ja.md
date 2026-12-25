@@ -25,6 +25,7 @@ altorb の Android 版（アプリ）では、次のように読み替えてく�
 | PC の下矢印キー（LF。Smalltalk-72 の doit） | Alto のキーボードの LF |
 | Alt+V（貼り付け） | PASTE |
 | Alt+C / Alt+X（写し取り。Smalltalk-72 と SHAZAM） | COPY。一度押すと始まり、もう一度で止まる。写し取り中は光る |
+| Smalltalk-76 の Alt+C（最後にコピー・カットした文字列） | COPY |
 | F11（速さ） | SPEED。全速のときは光る |
 | F12（alto.state） | SAVE。alto-日付-時刻.state に保存し、メニューの **保存した状態** から起動できる |
 | ウインドウを閉じる | 戻るボタン、またはメニューの **終了**（PC と同じくディスクを書き戻す） |

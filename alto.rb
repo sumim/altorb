@@ -227,6 +227,82 @@ class Alto
     @cap_dirty = true
   end
 
+  # ---------- Smalltalk-76 の貼り付け用の文字列（Scrap）----------
+  #   Smalltalk-76（xmsmall.boot）の仮想記憶 OOZE では、主記憶にある物は常駐物の表 ROT（Resident Object
+  #   Table）で oop から引く。ROT は 2 語の組の開番地ハッシュ表で、根のハッシュ h = ((oop & 0377) << 8) ^ oop、
+  #   組の 1 語目は h の上位 5 ビット・再探索の回数（8〜10 ビット目）・印（4 = 中身を 2 語目にじかに持つ。
+  #   下位 8 ビットが 0360 なら空き）、2 語目は物の番地（そのじかの中身）。再探索は h に RPCS を足す。
+  #   oop >> 7 は Pclass で、Pclass の表 PM の 2 語ずつの 1 語目が（クラスの oop << 7）| 印 040（語の物）|
+  #   大きさの符号（20 未満はそのバイト数。20 以上なら物の前の語に長さ）。どれも Hobbes の OOZE の読み手
+  #   （github.com/pablomarx/Smalltalk76 の images/ooze.js）と、主記憶で確かめた値による。
+  #   Scrap は TextImage のクラス変数で、その入れ物（ObjectReference、oop 026377）は中身を ROT にじかに持つ。
+  #   中身は Paragraph（最初のフィールドが文字列）か String。番地と oop は setup が作る xmsmall.boot のもの
+  ST76_ROT = 0o27560; ST76_PM = 0o13142; ST76_SCRAP = 0o26377
+  ST76_OBJREF = 0o24; ST76_PARAGRAPH = 0o17; ST76_STRING = 0o601
+  ST76_RPCS = [0, 13, 30, 49, 72, 101, 132, 169]
+
+  # Smalltalk-76（xmsmall.boot）が動いているか（ROT の大きさと PM の先頭の目印）
+  #: () -> bool
+  def st76?
+    @xm == true && @mem[ST76_ROT - 1] == 8192 && @mem[ST76_PM - 4] == 0o176000 && @mem[ST76_PM - 3] == 0o174000
+  end
+
+  # oop の ROT の組の番地。主記憶になければ -1
+  #: (Integer) -> Integer
+  def st76_rot(oop)
+    h = ((oop & 0xFF) << 8) ^ oop
+    i = 0
+    while i < 8
+      pa = ST76_ROT + (((h + ST76_RPCS[i]) * 2) & 8191)
+      w = @mem[pa]
+      return -1 if (w & 0xF0) == 0xF0
+      return pa if (w & 0xF800) == (h & 0xF800) && ((w >> 8) & 7) == i
+      i += 1
+    end
+    -1
+  end
+
+  #: (Integer) -> Integer
+  def st76_pm(oop) = @mem[ST76_PM + 2 * (oop >> 7)]
+
+  # 貼り付け用の文字列（Alto の文字コード）。Smalltalk-76 でないか、読めなければ nil
+  #: () -> Array[Integer]?
+  def st76_scrap
+    return nil unless st76?
+    e = st76_rot(ST76_SCRAP)
+    return nil if e < 0 || (@mem[e] & 4) == 0 || (st76_pm(ST76_SCRAP) >> 7) != ST76_OBJREF
+    v = @mem[e + 1]
+    if (st76_pm(v) >> 7) == ST76_PARAGRAPH                # Paragraph なら、その text
+      e = st76_rot(v)
+      return nil if e < 0 || (@mem[e] & 4) != 0
+      v = @mem[@mem[e + 1]]
+    end
+    pm = st76_pm(v)
+    return nil if (pm >> 7) != ST76_STRING
+    szc = pm & 0x1F
+    e = st76_rot(v)
+    return nil if e < 0
+    if (@mem[e] & 4) != 0                                 # 2 字までなら ROT にじかに
+      return nil if szc > 2
+      w = @mem[e + 1]
+      return szc == 0 ? [] : (szc == 1 ? [w >> 8] : [w >> 8, w & 0xFF])
+    end
+    p = @mem[e + 1]
+    n = szc
+    if szc >= 20
+      n = @mem[(p - 1) & M]
+      return nil if n > (1 << (szc - 16))
+    end
+    out = []
+    k = 0
+    while k < n
+      w = @mem[(p + (k >> 1)) & M]
+      out << (k.even? ? w >> 8 : w & 0xFF)
+      k += 1
+    end
+    out
+  end
+
   # 走っているプログラムが、これまでのキーの変化をすべて受け取ったか（GCHAR が無ければ常に真）
   def keys_taken?
     st = gchar_state

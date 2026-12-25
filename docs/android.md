@@ -25,6 +25,7 @@ choose that system in **Start with ...** in the menu (the button at the top righ
 | the PC's Down arrow key (LF, doit in Smalltalk-72) | LF on the Alto keyboard |
 | Alt+V (paste) | PASTE |
 | Alt+C / Alt+X (text capture, Smalltalk-72 and SHAZAM) | COPY: once to start, again to stop; lit while capturing |
+| Alt+C in Smalltalk-76 (the text last copied or cut) | COPY |
 | F11 (speed) | SPEED; lit at full speed |
 | F12 (alto.state) | SAVE: it saves alto-DATE-TIME.state; **Saved states** in the menu starts from it |
 | closing the window | the Back button, or **Quit** in the menu (the disk is written back, as on a PC) |

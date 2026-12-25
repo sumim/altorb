@@ -173,8 +173,8 @@ The compiled programs are not included (they depend on the OS, the CPU and the l
   - On WSLg the host's mouse pointer stays visible over the window (WSLg ignores hiding it).
   - On WSL, disk images under the Windows side (/mnt/c/...) are slow to read and write. Keep them
     inside WSL (e.g. ~/alto).
-  - ESC is passed through as the Alto ESC key. Text capture (Alt+C / Alt+X, Smalltalk-72 only) works
-    as in altorb.
+  - ESC is passed through as the Alto ESC key. Text capture (Alt+C / Alt+X in Smalltalk-72 and SHAZAM,
+    Alt+C in Smalltalk-76) works as in altorb.
   - A Spinel bug we found: when a local variable holds an Integer Array read from an ivar's Array
     and a value of unknown type is stored into it, Spinel converts the local with a copy, so the
     store never reaches the original array (seen in the disk code of alto.rb; avoided with .to_i;

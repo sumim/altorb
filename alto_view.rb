@@ -111,6 +111,7 @@ class AltoView < SDLView
     codes = []
     bytes.each { |c| next if c.zero? || c == 0o24 || (c == 13 && codes.last == 10); codes << (c == 0o36 ? 10 : c) }
     codes = Kbd.st72_codes(codes) if @alto.st72_queue_used >= 0
+    codes = Kbd.st76_codes(text.scrub("~")) if @alto.st76?    # Smalltalk-76 の記号（↪ ◦ ⇑ など）は別の表
     @typist.type_codes(codes)
   end
 end

@@ -350,9 +350,12 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
     Alt+V           クリップボードの文を、キーを順に押す形で打ち込む
                     （Mac は Cmd+V。Shift+Insert でも可。UTF-8 の記号は Alto の文字に戻す。改行は
                     Return、全角の ！ は doit（LF キー）になる。！ の直後の改行は打たない）
-    Alt+C / Alt+X   Smalltalk-72 だけ: 写し取りを始める・終える。写し取りの間は、dispframe に出た文字と
+    Alt+C / Alt+X   Smalltalk-72 と SHAZAM: 写し取りを始める・終える。写し取りの間は、dispframe に出た文字と
                     文字列（打った文字や結果）を、読みやすい UTF-8 にしてクリップボードへ写す（Mac は Cmd。
                     窓のタイトルに「capturing text」と出る）
+                    Smalltalk-76: Alt+C で、そこで最後にコピーまたはカットした文字列（黄ボタンのメニューの
+                    copy・cut）を一度だけクリップボードへ写す。Alt+X は何もしない。Alt+V と Alt+C の記号は
+                    docs/st76_ja.md の表のもの（↪ ◦ ⇑ など）
     F11             実機の速さ（毎秒 60 フィールド。既定）／全速、を切り替える（抑えている間は
                     窓のタイトルに「real speed (F11: full speed)」と出る。ContrAlto の
                     「Throttle Framerate at 60 fields/sec」に当たる）

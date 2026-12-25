@@ -53,7 +53,8 @@ ruby altorb.rb xmsmall.dsk44 --cmd "resume xmsmall.boot"
 
 - F11 … 実機の速さ（1 秒 60 フィールド）と全速を切り替える。高速に動作する altospin でないと、特に Smalltalk-76 ではその差は実感しにくいかもしれません。
 - F12 … その瞬間の状態を alto.state（と alto.state.dsk）に書く。`--state alto.state` で続きから起動できる。
-- Alt+V（Mac では Cmd+V、または Shift+Insert）… PC のクリップボードの文字列を打ち込む。残念ながら、Smalltalk-76 では Smalltalk-72 のときのように出力をホスト PC に取り込むキーコンビネーションは用意されていません。どうしても必要なときは、ファイルへ出力し、それを altofs.rb で取り出してください。altofs.rb の使い方は、「ファイル」の章の「PC とファイルをやりとりする」の節を参照してください。
+- Alt+V（Mac では Cmd+V、または Shift+Insert）… PC のクリップボードの文字列を打ち込む。下の「記号」の表の記号（↪・◦・⇑ など）はその記号として、全角の ！ は LF（対話ウインドウでの評価）として打たれる。
+- Alt+C（Mac では Cmd+C）… Smalltalk-76 で最後にコピーまたはカットした文字列（コードペインの黄ボタンのメニューの copy・cut）を、一度だけ PC のクリップボードに写す。記号は表の Unicode の文字になる。結果を取り出したいときは、コードペインで doit し（式の後ろに値が入る）、それを選んで copy してから Alt+C を押す。Smalltalk-76 では Alt+X は何もしない。長い出力は、ファイルへ書き出して altofs.rb で取り出す（「ファイル」の章の「PC とファイルをやりとりする」の節）。
 
 ## マウスとキーボード
 

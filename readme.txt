@@ -369,10 +369,13 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
                     (Cmd+V on a Mac; Shift+Insert also works; UTF-8 symbols become Alto characters;
                     a line break is Return, a full-width ！ is the doit, the LF key, and a line break
                     right after it is not typed)
-    Alt+C / Alt+X   Smalltalk-72 only: starts / stops text capture. While it runs, the characters
-                    and strings written to a dispframe (what you type, the results) are copied to
-                    the clipboard as readable UTF-8 (Cmd on a Mac; the window title shows
+    Alt+C / Alt+X   Smalltalk-72 and SHAZAM: starts / stops text capture. While it runs, the
+                    characters and strings written to a dispframe (what you type, the results) are
+                    copied to the clipboard as readable UTF-8 (Cmd on a Mac; the window title shows
                     "capturing text")
+                    Smalltalk-76: Alt+C copies the text last copied or cut there (copy / cut in the
+                    yellow-button menu) to the clipboard, once; Alt+X does nothing. Alt+V and Alt+C
+                    use the symbols of docs/st76.md (↪ ◦ ⇑ ...)
     F11             toggles between the real machine's speed (60 fields/s, the default) and full
                     speed (while throttled, the window title shows "real speed (F11: full speed)";
                     this is ContrAlto's "Throttle Framerate at 60 fields/sec")

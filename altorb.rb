@@ -134,9 +134,15 @@ capture_flush = lambda do |force|
   end
 end
 view.on_capture = lambda do |on|
-  if on && !a.capturing?
+  if on && a.st76?                                       # Smalltalk-76: 貼り付け用の文字列を一度だけ写す（Alt+X は何もしない）
+    if (b = a.st76_scrap)
+      view.set_clipboard(Kbd.st76_text(b))
+      warn "Copied the text last copied or cut in Smalltalk-76 (#{b.size} characters) to the clipboard"
+    else warn "Smalltalk-76 has no copied text that altorb can read"
+    end
+  elsif on && !a.capturing?
     if a.st72_capture_start then warn "Text capture: started. Text shown on the screen is copied to the clipboard (Alt+X: stop)"
-    else warn "Text capture works only in Smalltalk-72"
+    else warn "Text capture works only in Smalltalk-72, SHAZAM and Smalltalk-76"
     end
   elsif !on && a.capturing?
     capture_flush.(true); a.st72_capture_stop

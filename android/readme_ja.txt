@@ -48,7 +48,8 @@ altorb の Android 版
   下の帯
     赤・黄・青            触れている間押す（別の指で動かせば、ドラッグや同時押し）
     PASTE                 クリップボードの文字を打ち込む（Alt+V）
-    COPY                  Smalltalk-72 の写し取りを始める・止める（Alt+C / Alt+X）。写し取り中は光る
+    COPY                  Smalltalk-72 と SHAZAM の写し取りを始める・止める（Alt+C / Alt+X）。写し取り中は
+                          光る。Smalltalk-76 では、そこで最後にコピーまたはカットした文字列を写す
     FIT                   表示を画面に合わせ直す
     SAVE                  alto-日付-時刻.state に保存する
     SPEED                 実機の速さ・全速を切り替える（F11）。全速のときは光る

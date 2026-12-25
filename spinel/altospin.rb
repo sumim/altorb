@@ -154,8 +154,10 @@ class Input
   end
 
   def paste
-    codes = Kbd.paste_codes(NV.nv_clipboard)
+    text = NV.nv_clipboard
+    codes = Kbd.paste_codes(text)
     codes = Kbd.st72_codes(codes) if @alto.st72_queue_used >= 0
+    codes = Kbd.st76_codes(text) if @alto.st76?          # Smalltalk-76 の記号（↪ ◦ ⇑ など）は別の表
     @typist.type_codes(codes)
   end
 end
@@ -329,12 +331,21 @@ begin
       base_t = now.call; base_f = a.fields
       set_title.call
     end
-    if inp.want_capture == 1 && !a.capturing?
+    if inp.want_capture == 1 && a.st76?                  # Smalltalk-76: 貼り付け用の文字列を一度だけ写す
+      sb = a.st76_scrap
+      if sb
+        NV.nv_set_clipboard(Kbd.st76_text(sb))
+        $stderr.puts "Copied the text last copied or cut in Smalltalk-76 (#{sb.size} characters) to the clipboard"
+      else
+        $stderr.puts "Smalltalk-76 has no copied text that altospin can read"
+        NV.nv_note("Smalltalk-76 has no copied text that can be read.")
+      end
+    elsif inp.want_capture == 1 && !a.capturing?
       if a.st72_capture_start
         $stderr.puts "Text capture: started. Text shown on the screen is copied to the clipboard (Alt+X: stop)"
       else
-        $stderr.puts "Text capture works only in Smalltalk-72"
-        NV.nv_note("Text capture works only in Smalltalk-72.")
+        $stderr.puts "Text capture works only in Smalltalk-72, SHAZAM and Smalltalk-76"
+        NV.nv_note("Text capture works only in Smalltalk-72, SHAZAM and Smalltalk-76.")
       end
       set_title.call
     elsif inp.want_capture == 2 && a.capturing?
