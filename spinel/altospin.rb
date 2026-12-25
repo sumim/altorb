@@ -154,15 +154,19 @@ class Input
   end
 
   def paste
-    text = NV.nv_clipboard
-    codes = Kbd.paste_codes(text)
-    codes = Kbd.st72_codes(codes) if @alto.st72_queue_used >= 0
-    codes = Kbd.st76_codes(text) if @alto.st76?          # Smalltalk-76 の記号（↪ ◦ ⇑ など）は別の表
-    @typist.type_codes(codes)
+    @typist.type_codes(@alto.paste_codes_for(NV.nv_clipboard))
   end
 end
 
 class Alto
+  # 貼り付ける文字列 → 打つキーのコード（動いているシステムに合わせる）
+  #: (String) -> Array[Integer]
+  def paste_codes_for(text)
+    return Kbd.st76_codes(text) if st76?                  # Smalltalk-76 の記号（↪ ◦ ⇑ など）は別の表
+    codes = Kbd.paste_codes(text)
+    codes = Kbd.st72_codes(codes) if st72_queue_used >= 0
+    codes
+  end
   def keyset = @keyset || 0
 end
 
@@ -313,7 +317,7 @@ begin
       NV.nv_push_key(225, 0) if sh
     end
     if frames == 60 && testpaste
-      ty.type_codes(Kbd.paste_codes(testpaste.to_s))
+      ty.type_codes(a.paste_codes_for(testpaste.to_s))
     end
     inp.poll
     if inp.want_snapshot
