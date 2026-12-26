@@ -12,9 +12,9 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
   routines, are run microinstruction by microinstruction.
 
   What it can do:
-    - run Smalltalk-72: build SMALLTALK from the sources of the time with @BUILD.CM (the result is
-      byte-for-byte the original executable), build it up from ALLDEFS, save it as small.sv, and
-      RESUME it
+    - run Smalltalk-72: build SMALLTALK from the sources of the time on animation.dsk, with the build
+      steps altorb has in setup/BUILD.CM (the result is byte-for-byte the original executable), build
+      it up from ALLDEFS, save it as small.sv, and RESUME it
     - run the animation SMALLTALK and SHAZAM (on RAMLOADed microcode)
     - run Smalltalk-76 as an Alto II XM
     - run Smalltalk-80 (February 1981) as an Alto II XM with the 3K control RAM, on its own microcode
@@ -104,16 +104,20 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
          from Humberto Naves's alto_files (fetch.rb)
        - makes st72.dsk and shazam.dsk (both copies of animation.dsk; animation.dsk is not changed):
            st72.dsk       Smalltalk-72: builds the plain (non-animation) SMALLTALK from the sources of
-                          the time with @BUILD.CM, builds it up from ALLDEFS and saves small.sv; also puts
+                          the time with setup/BUILD.CM, builds it up from ALLDEFS and saves small.sv; also puts
                           the Smalltalk-72 manual's examples (boxes and others) on the disk ("Examples
                           from the Smalltalk-72 manual")
            shazam.dsk     SHAZAM: builds the animation SMALLTALK from the sources of the time as well,
-                          with @ABUILD.CM (after fixing the ADISP source; see below), builds up ALLDEFS
+                          with setup/ABUILD.CM (after fixing the ADISP source; see below), builds up ALLDEFS
                           and SHAZAM and saves asmall.sv
      The builds assemble only what they need: the .BR files of animation.dsk that are byte for byte
      what ASM makes from the sources now (41 of them; SHIPPED_BR in setup/patches.rb) are kept, and when
-     both disks are made, the second build uses the .BR files of the first. Each SMALLTALK made is
-     checked by its SHA-256 (the plain one is the original executable, byte for byte).
+     both disks are made, the second build uses the .BR files of the first. So what runs on the Alto
+     is not BUILD.CM or ABUILD.CM as they are but SETUP.CM, which setup makes from them without the
+     DELETE lines (setup removes what is to be made again itself) and without the ASM lines whose .BR
+     is already there, and removes after the build. Each SMALLTALK made is checked by its SHA-256 (the
+     plain one is the original executable, byte for byte), so it is the same as BUILD.CM or ABUILD.CM
+     would make. BUILD.CM itself is left on st72.dsk and ABUILD.CM on shazam.dsk, for rebuilding.
        - makes xmsmall.dsk44 (Smalltalk-76: xmsmall.dsk as a Diablo 44, with twice the space, and its
          first screen arranged and saved in xmsmall.boot; see "How setup makes the disks, and why")
        - makes st80.dsk44 (Smalltalk-80: asprstlk.dsk as a Diablo 44, nothing else changed; asprstlk.dsk
@@ -568,8 +572,8 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
 
 * Rebuilding SMALLTALK
 
-  setup has built it once. To try changes to the .SR files and the like, use a copy of st72.dsk
-  (BUILD.CM starts by deleting SMALLTALK and the .BR files).
+  setup has built it once. To try changes to the .SR files and the like, use a copy of st72.dsk, on
+  which setup has left BUILD.CM (it starts by deleting SMALLTALK and the .BR files).
 
     Windows:        copy st72.dsk build.dsk
     macOS / Linux:  cp st72.dsk build.dsk
@@ -839,7 +843,7 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
   which holds files the Computer History Museum and Bitsavers make available, some of them repaired by him.
   Diego Gomez Deck pointed us to the Smalltalk-80 disks that run.
   setup/BUILD.CM and setup/ABUILD.CM are the lists of commands (ASM, CONCAT, BLDR) that build the plain
-  and the animation SMALLTALK from the sources on animation.dsk. setup/adisp-fix.diff holds only the
+  and the animation SMALLTALK from the sources on animation.dsk; animation.dsk does not have them. setup/adisp-fix.diff holds only the
   differences of the fix to adisp.sr; setup applies it to the adisp.sr of animation.dsk. AALLDEFS is
   not included either: setup makes it from the ALLDEFS of animation.dsk (setup/patches.rb).
 

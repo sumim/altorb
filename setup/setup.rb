@@ -10,7 +10,9 @@
 #              with SHAZAM loaded
 #   Each build assembles only what it needs: .BR files of animation.dsk that are byte for byte what ASM
 #   makes now are kept (Patches::SHIPPED_BR), and when both disks are made, the second build takes the
-#   .BR files of the first. Each SMALLTALK made is checked against its sha256.
+#   .BR files of the first: what runs is SETUP.CM, made from setup/BUILD.CM or setup/ABUILD.CM (neither
+#   is on animation.dsk) without the DELETE lines and the ASM lines whose .BR is there (Patches.quick_cm).
+#   Each SMALLTALK made is checked against its sha256.
 #     st76     xmsmall.dsk44, Smalltalk-76: xmsmall.dsk made into a Diablo 44 (twice the space), with its
 #              first screen arranged and saved in xmsmall.boot (see "Smalltalk-76" below)
 #     st80     st80.dsk44, Smalltalk-80 (February 1981, for the Alto II XM with the 3K control RAM):

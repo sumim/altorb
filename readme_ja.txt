@@ -12,8 +12,9 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
   実行します。
 
   できること:
-    ・Smalltalk-72 を動かす。SMALLTALK を当時のソースから @BUILD.CM でビルドし（できたものは元の
-      実行ファイルと 1 バイトも違わない）、ALLDEFS から組み立てて small.sv に保存し、RESUME で戻る
+    ・Smalltalk-72 を動かす。SMALLTALK を animation.dsk にある当時のソースから、altorb が setup/BUILD.CM に
+      持つ手順でビルドし（できたものは元の実行ファイルと 1 バイトも違わない）、ALLDEFS から組み立てて
+      small.sv に保存し、RESUME で戻る
     ・アニメーション版 SMALLTALK と SHAZAM を動かす（RAMLOAD したマイクロコード）
     ・Alto II XM として Smalltalk-76 を動かす
     ・3K の制御 RAM を持つ Alto II XM として、専用のマイクロコードで Smalltalk-80（1981 年 2 月版）を動かす
@@ -97,16 +98,20 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
        ・Contralto2 から ROM と animation.dsk・xmsmall.dsk を、Humberto Naves 氏の alto_files から
          asprstlk.dsk（Smalltalk-80）を取ってくる（fetch.rb）
        ・st72.dsk と shazam.dsk を作る（どちらも animation.dsk の写し。animation.dsk は書き換えない）:
-           st72.dsk       Smalltalk-72。非アニメーション版の SMALLTALK を当時のソースから @BUILD.CM で
+           st72.dsk       Smalltalk-72。非アニメーション版の SMALLTALK を当時のソースから setup/BUILD.CM で
                           ビルドし、ALLDEFS から組み立てて small.sv に保存。Smalltalk-72 のマニュアルの例
                           （boxes など。「Smalltalk-72 のマニュアルの例」）も入れる
-           shazam.dsk     SHAZAM。アニメーション版の SMALLTALK も当時のソースから @ABUILD.CM でビルドし
+           shazam.dsk     SHAZAM。アニメーション版の SMALLTALK も当時のソースから setup/ABUILD.CM でビルドし
                           （ADISP のソースは直してから。下を参照）、ALLDEFS と SHAZAM を組み立てて
                           asmall.sv に保存
      ビルドでは、要るものだけをアセンブルします。animation.dsk の .BR のうち、いまのソースから ASM で
      作るものとバイト単位で同じもの（41 本。setup/patches.rb の SHIPPED_BR）はそのまま使い、両方を作る
-     ときは、先のビルドの .BR を後のビルドでも使います。できた SMALLTALK は、どちらも SHA-256 で
-     照合します（非アニメーション版は元の実行ファイルと 1 バイトも違わない）。
+     ときは、先のビルドの .BR を後のビルドでも使います。そのため、Alto で流すのは BUILD.CM・ABUILD.CM
+     そのものではなく、setup がそこから DELETE の行（作り直すものは setup が先に消す）と、.BR がすでに
+     ある ASM の行を除いて作る SETUP.CM です（ビルドのあとで消します）。できた SMALLTALK は、どちらも
+     SHA-256 で照合するので（非アニメーション版は元の実行ファイルと 1 バイトも違わない）、BUILD.CM・
+     ABUILD.CM で作るものと同じです。BUILD.CM は st72.dsk に、ABUILD.CM は shazam.dsk に、ビルドし直す
+     ときのために残します。
        ・xmsmall.dsk44 を作る（Smalltalk-76。xmsmall.dsk を容量が倍の Diablo 44 にした写しで、最初の画面を
          整えて xmsmall.boot に保存する。下の「setup の作り方と、その理由」）
        ・st80.dsk44 を作る（Smalltalk-80。asprstlk.dsk を Diablo 44 にした写しで、ほかは変えない。
@@ -543,8 +548,8 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
 
 ■ SMALLTALK をビルドし直す
 
-  setup が一度ビルドしています。.SR を書き換えて試すときなどは、st72.dsk の複製で行ってください
-  （BUILD.CM は最初に SMALLTALK や .BR を消します）。
+  setup が一度ビルドしています。.SR を書き換えて試すときなどは、st72.dsk の複製で行ってください。
+  st72.dsk には setup が BUILD.CM を残してあります（BUILD.CM は最初に SMALLTALK や .BR を消します）。
 
     Windows:        copy st72.dsk build.dsk
     macOS / Linux:  cp st72.dsk build.dsk
@@ -795,7 +800,8 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
   （https://github.com/hsnaves/alto_files。コンピューター歴史博物館と Bitsavers が公開しているファイルを
   集め、一部は同氏が直したもの）から取ってきます。動く Smalltalk-80 のディスクは Diego Gomez Deck 氏に
   教えてもらいました。setup/BUILD.CM と setup/ABUILD.CM は、animation.dsk にあるソースから非アニメーション版と
-  アニメーション版の SMALLTALK をビルドするための命令の一覧（ASM・CONCAT・BLDR）です。
+  アニメーション版の SMALLTALK をビルドするための命令の一覧（ASM・CONCAT・BLDR）です。animation.dsk には
+  入っていません。
   setup/adisp-fix.diff は adisp.sr への修正の差分だけを持ち、setup が animation.dsk の adisp.sr に当てます。
   AALLDEFS も同梱せず、setup が animation.dsk の ALLDEFS から節を除いて作ります（setup/patches.rb）。
 
