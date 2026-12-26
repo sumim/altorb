@@ -88,8 +88,8 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
      beside altorb/) or somewhere on the PATH (about 10 minutes on the machine in "Good to know";
      spinel/readme.txt). When setup finds Spinel, it first compiles altospin and autotype by itself
      (about a minute), and the rest of the setup then takes about 30 seconds. You can then play with
-     the fast altospin. altospin needs the SDL2
-     library to compile and run, so install it first ("Requirements"; setup does not install SDL2).
+     the fast altospin. altospin needs the SDL2 library to compile and run, so install it first
+     ("Requirements"; setup does not install SDL2).
      If only altospin fails to compile for want of SDL2, setup goes on with the autotype it compiled and
      says how to install SDL2; after installing it, sh spinel/build.sh makes altospin.
      On Windows (without WSL), or if building Spinel does not work out, skip this step: CRuby alone does
