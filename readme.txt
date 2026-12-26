@@ -521,9 +521,18 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
 
 * Restoring vmem
 
-  When SMALLTALK starts, it reads vmem on the disk as its first world. Building up from ALLDEFS fails
-  unless vmem is the same as the distributed ovmem ("I've run out of memory" or the like at the line
-  "false<-falseclass."). setup has restored it on st72.dsk and shazam.dsk. For other disks:
+  When SMALLTALK starts, it reads vmem on the disk as its first world. To build up from ALLDEFS,
+  vmem must be the same as the distributed ovmem. setup has restored it on st72.dsk and shazam.dsk.
+
+  - With another vmem (such as the one on animation.dsk as distributed), filin turns the screen off
+    as if it read ALLDEFS, but its definitions do not get in: after junta, the world left in vmem
+    runs (a version line changed in ALLDEFS does not show).
+  - The distributed ovmem has no filin. Define it as "to filin x (:x. CODE 16)" first, then type
+    filin "ALLDEFS. Defining anything else before that (such as "foo<-3) breaks the building. How
+    it breaks depends on the emulator: altorb and palo fall into Swat ("Break at 0"), and ContrAlto
+    goes on and stops at the line "false<-falseclass." with "symbol has no value.".
+
+  For other disks:
 
     Check:
       ruby altofs.rb DISK same vmem ovmem

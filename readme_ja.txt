@@ -496,9 +496,18 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
 
 ■ vmem を元に戻す
 
-  SMALLTALK は起動するとき、ディスクの vmem を最初の世界として読みます。ALLDEFS から組み立てるときは、
-  vmem が配布時の ovmem と同じでないと失敗します（"false←falseclass." の行で
-  "I've run out of memory" などが出ます）。st72.dsk と shazam.dsk は setup が戻してあります。ほかのディスクでは:
+  SMALLTALK は起動するとき、ディスクの vmem を最初の世界として読みます。ALLDEFS から組み立てるには、
+  vmem が配布時の ovmem と同じでなければなりません。st72.dsk と shazam.dsk は setup が戻してあります。
+
+  ・ほかの vmem（配布されたままの animation.dsk のものなど）では、filin で画面が消え、ALLDEFS を
+    読み込んでいるように見えますが、その定義は入りません。junta の後に動くのは vmem に残っていた世界です
+    （ALLDEFS の版の行を書き換えても、表示は変わりません）。
+  ・配布時の ovmem の世界には filin がありません。先に "to filin x (:x. CODE 16)" と定義してから
+    filin "ALLDEFS と打ちます。その前にほかのもの（"foo←3 など）を定義すると、組み立てが壊れます。
+    壊れ方はエミュレーターによって違い、altorb と palo では Swat に落ち（"Break at 0"）、ContrAlto では
+    読み込みが進んで "false←falseclass." の行で "symbol has no value." になります。
+
+  ほかのディスクでは:
 
     確かめる:
       ruby altofs.rb DISK same vmem ovmem
