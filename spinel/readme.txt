@@ -155,6 +155,10 @@ The compiled programs are not included (they depend on the OS, the CPU and the l
     SMALLTALK (ready, Nova level only)     447 /s    19,100 /s    about 43x
     SHAZAM movie (nohle, microcode)         50 /s       740 /s    about 15x
        the microinstruction level itself runs about 23 million cycles/s (a real Alto runs about 5.88 million)
+    (Measured when these parts were made. The machine is shared with others and the numbers vary by
+    10-20% from run to run; measured again for the readme, SMALLTALK gave about 400 /s and 14,000 /s.
+    A small notebook PC with an i7-1195G7, about 3,800 MIPS in the same 7-Zip benchmark, gave
+    12,800 /s for SMALLTALK with Spinel.)
 
     Smalltalk-76 (Alto II XM): no window, CRuby about 30 fields/s, Spinel about 1,300 fields/s
                                Spinel with a window: about 700-950 fields/s (12-16 times the real machine)

@@ -689,16 +689,21 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
 
   - It starts at the real machine's speed, so that animations and the feel of the system are those
     of the time. F11 (or --full-speed) gives full speed, as fast as your computer runs it. How much
-    faster than the real machine (60 fields/s) depends on the CPU; as a guide, on one core of an
-    Intel Xeon at 2.1 GHz (a cloud machine, Ruby 3.3; about 3,900 MIPS in the total rating of the
-    7-Zip benchmark "7z b -mmt1") with SMALLTALK-72:
-      altorb.rb (CRuby)       about 300 fields/s, about 5 times the real machine
-                              (about 3 times with SHAZAM's movie window open)
-      altospin (Spinel)       about 12,000 fields/s, about 200 times the real machine
-    The ratio between the two (altospin about 30 to 40 times CRuby) changes less from computer to
-    computer.
-    The times given in this file were all measured on this machine. Run "7z b -mmt1" on your PC and
-    compare the total rating (the third number on the Tot line) for a rough ratio of speeds.
+    faster than the real machine (60 fields/s) depends on the CPU. As a guide, SMALLTALK-72 right
+    after RESUME SMALL.SV, run without a window by spinel/bench (bench.rb with CRuby):
+      on one core of an Intel Xeon at 2.1 GHz (a cloud machine shared with others, so the numbers
+      vary by 10-20% from run to run; Ruby 3.3; about 3,900 MIPS in the total rating of the 7-Zip
+      benchmark "7z b -mmt1"):
+        altorb (CRuby)        about 400 fields/s, about 7 times the real machine
+                              (fewer with SHAZAM's movie window open)
+        altospin (Spinel)     about 14,000 fields/s, about 230 times the real machine
+      on a small notebook PC with an 11th-generation Core i7 (i7-1195G7, about 3,800 MIPS in the
+      same 7-Zip benchmark):
+        altospin (Spinel)     about 12,800 fields/s; about 11,900 with its window, at full speed
+    The ratio between the two (altospin about 35 times CRuby) changes less from computer to computer.
+    The times given in this file were all measured on the cloud machine above. Running "7z b -mmt1"
+    on your PC and comparing the total rating (the third number on the Tot line) gives a rough ratio
+    of speeds; the emulator's speed can still differ by about 20% between CPUs of the same rating.
     altospin --stats prints the fields per second on your computer when you close it.
     Programs that time themselves with the Alto clock (mem 280) see the real time pass, so their
     speed does not depend on this.
