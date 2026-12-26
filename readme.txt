@@ -85,9 +85,10 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
   1. (Recommended) Have Spinel ready first
 
      Build Spinel (Matz's ahead-of-time compiler for Ruby) and put it next to altorb (a folder spinel/
-     beside altorb/) or somewhere on the PATH (about 10 minutes here; spinel/readme.txt). When setup finds
-     Spinel, it first compiles altospin and autotype by itself (about a minute), and the rest of the setup
-     then takes about 30 seconds. You can then play with the fast altospin. altospin needs the SDL2
+     beside altorb/) or somewhere on the PATH (about 10 minutes on the machine in "Good to know";
+     spinel/readme.txt). When setup finds Spinel, it first compiles altospin and autotype by itself
+     (about a minute), and the rest of the setup then takes about 30 seconds. You can then play with
+     the fast altospin. altospin needs the SDL2
      library to compile and run, so install it first ("Requirements"; setup does not install SDL2).
      If only altospin fails to compile for want of SDL2, setup goes on with the autotype it compiled and
      says how to install SDL2; after installing it, sh spinel/build.sh makes altospin.
@@ -689,12 +690,15 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
   - It starts at the real machine's speed, so that animations and the feel of the system are those
     of the time. F11 (or --full-speed) gives full speed, as fast as your computer runs it. How much
     faster than the real machine (60 fields/s) depends on the CPU; as a guide, on one core of an
-    Intel Xeon at 2.1 GHz (a cloud machine, Ruby 3.3) with SMALLTALK-72:
+    Intel Xeon at 2.1 GHz (a cloud machine, Ruby 3.3; about 3,900 MIPS in the total rating of the
+    7-Zip benchmark "7z b -mmt1") with SMALLTALK-72:
       altorb.rb (CRuby)       about 300 fields/s, about 5 times the real machine
                               (about 3 times with SHAZAM's movie window open)
       altospin (Spinel)       about 12,000 fields/s, about 200 times the real machine
     The ratio between the two (altospin about 30 to 40 times CRuby) changes less from computer to
     computer.
+    The times given in this file were all measured on this machine. Run "7z b -mmt1" on your PC and
+    compare the total rating (the third number on the Tot line) for a rough ratio of speeds.
     altospin --stats prints the fields per second on your computer when you close it.
     Programs that time themselves with the Alto clock (mem 280) see the real time pass, so their
     speed does not depend on this.

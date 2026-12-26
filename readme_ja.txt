@@ -80,7 +80,7 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
   1.（おすすめ）先に Spinel を用意しておく
 
      Spinel（Matz の Ruby の AOT コンパイラ）をビルドして、altorb と同じ階層（altorb の隣の spinel/）か
-     PATH の通った所に置きます（手元で 10 分ほど。spinel/readme.txt）。setup は Spinel を見つけると、
+     PATH の通った所に置きます（「知っておくとよいこと」の計算機で 10 分ほど。spinel/readme.txt）。setup は Spinel を見つけると、
      まず altospin と autotype を自動でコンパイルし（1 分ほど）、そのあとの準備は 30 秒ほどで終わります。
      そのまま速い altospin で遊べます。altospin のコンパイルと実行には SDL2 のライブラリが要るので、
      先に入れておいてください（「必要なもの」。setup は SDL2 を自動では入れません）。SDL2 がなくて
@@ -660,11 +660,14 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
   ・アニメーションや操作の感じが当時のままになるよう、実機の速さで始めます。F11（または
     --full-speed）で全速になり、このコンピューターで出せるだけの速さで動きます。実機（毎秒 60
     フィールド）の何倍になるかは CPU によります。目安として、Intel Xeon 2.1 GHz の 1 コア（クラウドの
-    計算機、Ruby 3.3）で SMALLTALK-72 を動かしたときは:
+    計算機、Ruby 3.3。7-Zip のベンチマーク `7z b -mmt1` の総合評価で約 3,900 MIPS）で SMALLTALK-72 を
+    動かしたときは:
       altorb.rb（CRuby）      毎秒約 300 フィールド、実機の約 5 倍
                               （SHAZAM の movie 窓が出ている所で約 3 倍）
       altospin（Spinel 版）   毎秒約 12,000 フィールド、実機の約 200 倍
     両者の比（altospin は CRuby の約 30〜40 倍）は、計算機が変わってもあまり変わりません。
+    このファイルにある所要時間は、どれもこの計算機で測ったものです。自分の PC で `7z b -mmt1` を
+    実行して総合評価（Tot の行の 3 番目の数）を比べれば、おおよその速さの比が分かります。
     手元の速さは、altospin を --stats を付けて起動すると、閉じたときに毎秒のフィールド数を表示します。
     Alto の時計（mem 280）で時間を測るプログラムは実時間の経過を見るので、この速さに左右されません。
   ・キーを押す・離す（手で打ったもの・貼り付け・--cmd）は待ち行列を通し、1 つずつ、2 フィールド以上

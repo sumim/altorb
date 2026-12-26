@@ -138,7 +138,8 @@ CRuby にとってはただのコメントなので、altorb.rb の動作は変�
 
   同じ命令数なら、Spinel と CRuby で steps と sum の行が完全に一致します。
 
-  測った値（Intel Xeon 2.1 GHz のクラウドの計算機の Linux、窓なし）:
+  測った値（Intel Xeon 2.1 GHz のクラウドの計算機の Linux。7-Zip のベンチマーク `7z b -mmt1` で
+  約 3,900 MIPS。窓なし）:
 
                                          CRuby 3.3      Spinel       比
     SHAZAM の映画（HLE あり）              501 /秒    14,900 /秒    約 30 倍

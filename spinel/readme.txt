@@ -147,7 +147,8 @@ The compiled programs are not included (they depend on the OS, the CPU and the l
 
   For the same number of instructions, the steps and sum lines from Spinel and CRuby are identical.
 
-  Measured on Linux (Intel Xeon 2.1 GHz, a cloud machine; no window):
+  Measured on Linux (Intel Xeon 2.1 GHz, a cloud machine, about 3,900 MIPS in the 7-Zip benchmark
+  "7z b -mmt1"; no window):
 
                                            CRuby 3.3      Spinel      ratio
     SHAZAM movie (with HLE)                501 /s    14,900 /s    about 30x
