@@ -558,7 +558,8 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
   ASM でおよそ 50 本の .SR をアセンブルし、CONCAT と BLDR で SMALLTALK を作ります。
   CRuby で 5〜6 分（altospin なら 10 秒ほど）かかります。最後に BLDR が「43127 is the first unused word」と
   出せば完了です（「1 UNDEFINED EXTERNALS」も出ますが、元の実行ファイルと同じものができます）。
-  .SR は altofs.rb で取り出し・書き戻しします。
+  .SR は altofs.rb で取り出し・書き戻しします。Executive では、@ とファイル名でコマンドファイルを実行します。
+  正式な形（@BUILD.CM@）の閉じる @ は、行の終わりなら省けます。
 
   アニメーション版も、shazam.dsk の複製で同じようにビルドし直せます（ABUILD.CM。ASM するのは
   およそ 60 本で、CRuby で 8 分ほど）:

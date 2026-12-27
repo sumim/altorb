@@ -583,7 +583,8 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
   ASM assembles about 50 .SR files, and CONCAT and BLDR make SMALLTALK. It takes 5-6 minutes with CRuby
   (about 10 seconds with altospin). It is done when BLDR prints "43127 is the first unused word" (it also
   prints "1 UNDEFINED EXTERNALS", but the result is the original executable).
-  Get and put the .SR files with altofs.rb.
+  Get and put the .SR files with altofs.rb. In the Executive a command file is run with @ and its name;
+  the closing @ of the full form (@BUILD.CM@) may be left out at the end of the line.
 
   The animation version can be rebuilt in the same way on a copy of shazam.dsk (ABUILD.CM; about 60
   files to assemble, about 8 minutes with CRuby):
