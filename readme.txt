@@ -126,8 +126,8 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
        - writes VMEM, ALLDEFS and st8.al into st72rb/ (from animation.dsk)
      The steps on the Alto are typed by autotype: spinel/autotype when it has been compiled, otherwise
      ruby autotype.rb (--ruby makes it use CRuby anyway).
-     small.sv and asmall.sv are saved so that RESUME shows "Welcome to SMALLTALK [May 5]" and
-     "WELCOME TO SHAZAM".
+     small.sv is saved so that RESUME shows "Welcome to SMALLTALK [May 5]"; asmall.sv so that RESUME
+     runs init and shows "SHAZAM at your service".
 
      About SHAZAM: the SHAZAM on animation.dsk does not get as far as init on altorb as it is. setup adds
      the following; the aim is something that runs and can be used, not a faithful historical copy.
@@ -157,9 +157,8 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
 
      SHAZAM:
        ruby altorb.rb shazam.dsk --cmd "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V" --cmd "RESUME ASMALL.SV"
-     When "WELCOME TO SHAZAM" appears, put the mouse in the text window at the bottom and type init and
-     Down arrow: "SHAZAM at your service". movie 5 Down arrow, then a name (e.g. ball) Down arrow opens a
-     movie window at the left. It runs at the real machine's speed (F11: full speed).
+     init runs by itself: "SHAZAM at your service" appears in the text window at the bottom. With the
+     mouse there, movie 5 Down arrow, then a name (e.g. ball) Down arrow opens a movie window at the left. It runs at the real machine's speed (F11: full speed).
 
      Smalltalk-76:
        ruby altorb.rb xmsmall.dsk44 --cmd "resume xmsmall.boot"
@@ -663,17 +662,17 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
       filin 'shazam.sm'
       filin 'shazamfix.sm'
       filin 'shazamtweak.sm'             (the extensions; skip it if you do not want them)
-      disp clear. disp <- 'WELCOME TO SHAZAM'. file 'asmall.sv' save.
-      init                               "SHAZAM at your service"
-    The period at the end of the save line keeps "false" from appearing after RESUME.
+      disp clear. file 'asmall.sv' save ? () init.
+    ? is typed for the conditional (it shows as a double arrow). save answers the file while saving, so
+    ? () ends the line there; resumed, it answers false, and init runs: RESUME ASMALL.SV shows "SHAZAM at
+    your service". The world after init cannot be saved (resuming it fails), so init runs at each resume.
     <- is the PC's Left arrow key (the PC's _ key types a different character, a macron).
 
   Quick start (after setup):
 
     ruby altorb.rb shazam.dsk --cmd "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V" --cmd "RESUME ASMALL.SV"
 
-    When "WELCOME TO SHAZAM" appears, put the mouse in the text window and type init Down arrow. With the
-    mouse in the text window at the bottom, movie 5 Down arrow, then a name (e.g. ball) Down arrow opens a
+    init runs by itself ("SHAZAM at your service"). With the mouse in the text window at the bottom, movie 5 Down arrow, then a name (e.g. ball) Down arrow opens a
     movie window at the left. Use it as the SHAZAM manual (docs/shazam.md) describes. It runs at the
     real machine's speed (F11: full speed).
 
@@ -681,7 +680,7 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
     - with the ROM microcode and with the RAM microcode (NLRGCODE), the Nova level was compared
       instruction by instruction: registers and memory agreed over millions of instructions of the OS and
       Smalltalk
-    - RAMLOAD -> restart -> RESUME ASMALL.SV -> init -> movie 5 -> copy opens a cel window
+    - RAMLOAD -> restart -> RESUME ASMALL.SV (init runs) -> movie 5 -> copy opens a cel window
   Speed: where the animation instructions are used a lot, it is slower than usual (still as fast as the
   real machine or faster).
 

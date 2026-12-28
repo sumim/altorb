@@ -119,8 +119,8 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
        ・st72rb/ に VMEM・ALLDEFS・st8.al を書き出す（animation.dsk から）
      Alto の上の手順は autotype が打ちます。spinel/autotype がコンパイルしてあればそれを、なければ
      ruby autotype.rb を使います（--ruby で CRuby を使わせることもできる）。
-     small.sv と asmall.sv は、RESUME すると「Welcome to SMALLTALK [May 5]」「WELCOME TO SHAZAM」と
-     出るように保存します。
+     small.sv は RESUME すると「Welcome to SMALLTALK [May 5]」と出るように、asmall.sv は RESUME すると
+     init が走って「SHAZAM at your service」と出るように保存します。
 
      SHAZAM について: animation.dsk の SHAZAM は、そのままでは altorb の上で init まで動きません。
      setup は次を加えます。史実どおりの再現ではなく、動かして使えることを優先しています。
@@ -148,8 +148,8 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
 
      SHAZAM:
        ruby altorb.rb shazam.dsk --cmd "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V" --cmd "RESUME ASMALL.SV"
-     「WELCOME TO SHAZAM」が出たら、マウスを下の文字の窓に置いて init ↓。「SHAZAM at your service」が
-     出ます。movie 5 ↓、名前（例: ball）↓ で、左に movie 窓が出ます。実機の速さで動きます（F11 で全速）。
+     init がひとりでに走り、下の文字の窓に「SHAZAM at your service」と出ます。マウスをそこに置いて
+     movie 5 ↓、名前（例: ball）↓ で、左に movie 窓が出ます。実機の速さで動きます（F11 で全速）。
 
      Smalltalk-76:
        ruby altorb.rb xmsmall.dsk44 --cmd "resume xmsmall.boot"
@@ -636,23 +636,24 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
       filin 'shazam.sm'
       filin 'shazamfix.sm'
       filin 'shazamtweak.sm'             （拡張。使わないなら飛ばす）
-      disp clear. disp ← 'WELCOME TO SHAZAM'. file 'asmall.sv' save.
-      init                               「SHAZAM at your service」
-    save の行の最後のピリオドは、RESUME したときに false と出ないようにするためです。
+      disp clear. file 'asmall.sv' save ? () init.
+    ? は条件の記号（⇒ と表示されます）を打つためのキーです。save は保存のときは file を返すので ? () で
+    その行を終え、再開したときは false を返すので init が走ります（RESUME ASMALL.SV で「SHAZAM at your
+    service」と出ます）。init の後の世界は保存しても再開できないので、再開のたびに init を走らせます。
     ← は PC の ← キーです（PC の _ キーは ¯ という別の字になります）。
 
   すぐ試す（setup のあとで）:
 
     ruby altorb.rb shazam.dsk --cmd "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V" --cmd "RESUME ASMALL.SV"
 
-    「WELCOME TO SHAZAM」が出たら、マウスを文字の窓に置いて init ↓。マウスを下の文字の窓に置いて
+    init がひとりでに走ります（「SHAZAM at your service」）。マウスを下の文字の窓に置いて
     movie 5 ↓、名前（例: ball）↓ で、左に movie 窓が出ます。使い方は docs/shazam_ja.md（SHAZAM のマニュアル）を見てください。
     実機の速さで動きます（F11 で全速）。
 
   確かめたこと:
     ・ROM のマイクロコードと RAM のマイクロコード（NLRGCODE）それぞれで、Nova の段と命令ごとに突き合わせ、
       OS と Smalltalk の数百万命令でレジスタとメモリが一致した
-    ・RAMLOAD → 再起動 → RESUME ASMALL.SV → init → movie 5 → copy で cel 窓が開くところまで動いた
+    ・RAMLOAD → 再起動 → RESUME ASMALL.SV（init が走る）→ movie 5 → copy で cel 窓が開くところまで動いた
   速さ: アニメーションの命令を多く使う所では、ふだんより遅くなります（それでも実機と同じかそれ以上）。
 
 

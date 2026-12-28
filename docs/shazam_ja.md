@@ -22,11 +22,11 @@ ruby altorb.rb shazam.dsk --cmd "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V" --cmd "RESUME
 
 日付、アニメーション用のマイクロコードの読み込み（RAMLOAD。読み込むと Alto が自動で起動し直す）、保存してある世界の再開（RESUME ASMALL.SV）までを、altorb が自動で打ちます。
 
-「WELCOME TO SHAZAM」と出たら、マウスを画面下の文字の窓に置いて `init` と打ち、↓ キー（Alto の LF）を押します。「SHAZAM at your service」と出れば準備完了です。
+世界を再開すると init がひとりでに走ります。画面下の文字の窓に「SHAZAM at your service」と出れば準備完了です。
 
 ![init のあと](img/shazam/screen_init.png)
 
-- init は 1 回だけ使えます（最後に自分を消すため）。最初からやり直すときは `reset` です（9 章）。
+- 起動するたびに、保存してある世界から init をやり直すので、いつも同じ状態から始まります。起動したまま最初からやり直すときは `reset` です（9 章）。
 - 速さ：altorb は実機の速さで動きます。F11 を押すか `--full-speed` を付けて起動すると、全速（実機の数倍）になります。
 - 自分で Executive（OS の上で動くシェル。DOS の COMMAND.COM に当たるもの）から始めるときは、`@a@` と打って Return、起動し直したら `RESUME ASMALL.SV` と打って Return です。`@a@` は、ディスクのコマンドファイル a. を実行する書き方で、a. には `RAMLOAD/N NLRGCODE.MB/F 20/S 0/V; RESUME ASMALL.SV` と書かれています。RAMLOAD が Alto を起動し直すので後半の RESUME までは進みませんが、長い RAMLOAD の行を打たずに済みます。
 
@@ -219,13 +219,13 @@ moviein 'ball.mov'
 
 select の右ボタンで複製すると、その絵が TEMP. というファイルにも書かれるので、試しに読むのに使えます。
 
-**世界ごと保存する**：init の**前**なら `disp clear. disp ← 'WELCOME TO SHAZAM'. file 'asmall.sv' save.` で世界を保存できます。init の後は保存できません（「Smalltalk is confused」のようなエラーになる）。
+**世界ごと保存する**：init の後の世界は保存できません（保存しても再開できず、「Smalltalk is confused」のようなエラーになる）。setup は init の前に `disp clear. file 'asmall.sv' save ⇒ () init.` で asmall.sv を保存しています。save は保存のときは file を返すので ⇒ () でその行を終え、再開したときは false を返すので init が走ります。
 
 ## 8. メモリ
 
 アニメーション版の Smalltalk は、メモリに余裕がありません。足りなくなると、メニューが出ない、ファイルが閉じられない、といったことが起きます。
 
-- 残りは `core` ↓（Smalltalk の領域、語数）、絵の置き場の残りは `space` ↓ で見られます。asmall.sv を再開した直後の core は 2775 ほどです。
+- 残りは `core` ↓（Smalltalk の領域、語数）、絵の置き場の残りは `space` ↓ で見られます。起動した直後（init のあと）の core は 2500 ほどです。
 - setup は、SHAZAM では役に立たないエディター（edit、fix）と show を除いた AALLDEFS で世界を組み立て、そのぶん空きを作っています。SHAZAM の文字の窓は狭く、これらの表示はすぐ流れて使い物にならないためです。filout もこれらを使うので、SHAZAM では使えません。作品は movieout で残してください。
 
 **メモリの並びと、組み立てるときの 2 行**：メモリの上の方には、Smalltalk の領域、絵の置き場、画面のビットマップが順に並んでいます。アニメーション版では画面の上の方を動画用の区画で表示するので、ビットマップの上の部分は画面に出ません。setup が世界を組み立てるときに打つ
@@ -235,7 +235,7 @@ mem 0161 ← mem 0155 ← mem 074.
 expand 0
 ```
 
-は、絵の置き場の始まりを、その画面に出ない部分まで引き上げ（MMIN と AFREE を XYBITS に合わせる）、空いた 4352 語を Smalltalk の領域に回すものです。絵を作る前（shazam.sm を読む前）に 1 回だけ打ちます。init の前などに画面の上の方に出る縞模様は、ここに置かれた絵のデータが見えているものです。
+は、絵の置き場の始まりを、その画面に出ない部分まで引き上げ（MMIN と AFREE を XYBITS に合わせる）、空いた 4352 語を Smalltalk の領域に回すものです。絵を作る前（shazam.sm を読む前）に 1 回だけ打ちます。起動の途中などに画面の上の方に出る縞模様は、ここに置かれた絵のデータが見えているものです。
 
 ## 9. 困ったとき
 
@@ -287,7 +287,7 @@ shazam.dsk は、Contralto2 が配布している animation.dsk の写しに、s
 | shazamfix.sm | 動かすのに必要な直し。足りない定義の補い、元のコードの誤りの修正、ALLDEFS との食い違いの吸収、picin が止まる問題の修正など。当時の様子を推し量って書いたもの |
 | shazamtweak.sm | 使い勝手を良くする拡張。select が 1 回の押下で 1 つ進む、複製できない絵を選んだら知らせる、move で ↓ だけなら全コマを使う、など。setup の `--no-tweak` で外せる |
 | shazammenus | メニューの絵。元のファイルが残っていないので、1975 年の動画をもとに描き直したもの（12 章） |
-| asmall.sv | 上を読み込み、init の前で保存した世界 |
+| asmall.sv | 上を読み込み、init の前で保存した世界。再開するたびに init が走る（7 章） |
 
 ## 12. メニューの絵を直す
 
@@ -303,11 +303,11 @@ ruby setup/shazammenus.rb setup/shazammenus.txt shazammenus
 ruby altofs.rb shazam.dsk put shazammenus shazammenus
 ```
 
-絵は init のときに読まれるので、入れ替えたら、init の前の世界（asmall.sv）から始め直します。
+絵は起動のたびに init で読まれるので、入れ替えたら 1 章のとおり起動し直すだけです。
 
 ## 13. 確かめた範囲
 
-このマニュアルの操作は、ContrAlto の上で次の表のとおり確かめました。altorb では、1 章の起動から init、3 章の 1〜6（movie を作り、copy・draw で描いて中ボタンで終える）と、SLEEP のあとの `ball wakeup noframe` を確かめています。そのほかの操作も、同じソフトウェアが動くので同じように動くはずですが、altorb ではまだ一通り試していません。
+このマニュアルの操作は、ContrAlto の上で次の表のとおり確かめました。altorb では、1 章の起動（init を含む）、3 章の 1〜6（movie を作り、copy・draw で描いて中ボタンで終える）と、SLEEP のあとの `ball wakeup noframe` を確かめています。そのほかの操作も、同じソフトウェアが動くので同じように動くはずですが、altorb ではまだ一通り試していません。
 
 | 操作 | 結果 |
 |---|---|

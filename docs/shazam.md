@@ -22,11 +22,11 @@ ruby altorb.rb shazam.dsk --cmd "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V" --cmd "RESUME
 
 altorb types everything automatically: the date, loading the animation microcode (RAMLOAD; after loading, the Alto restarts by itself) and resuming the saved world (RESUME ASMALL.SV).
 
-When "WELCOME TO SHAZAM" appears, put the mouse in the text window at the bottom of the screen, type `init` and press the ↓ key (the Alto's LF). When "SHAZAM at your service" appears, you are ready.
+init runs by itself as the world is resumed. When "SHAZAM at your service" appears in the text window at the bottom of the screen, you are ready.
 
 ![After init](img/shazam/screen_init.png)
 
-- init can be used only once (it removes itself at the end). To start again from the beginning, use `reset` (Chapter 9).
+- Each start runs init again from the saved world, so every start begins in the same state. Within one session, `reset` starts again from the beginning (Chapter 9).
 - Speed: altorb runs at the real machine's speed. Press F11, or start with `--full-speed`, for full speed (several times the real machine).
 - To start from the Executive yourself (the shell that runs on the OS, like COMMAND.COM on DOS), type `@a@` and Return, and after the restart type `RESUME ASMALL.SV` and Return. `@a@` runs the command file a. on the disk, which contains `RAMLOAD/N NLRGCODE.MB/F 20/S 0/V; RESUME ASMALL.SV`. RAMLOAD restarts the Alto, so it never gets to the RESUME in the second half, but it saves typing the long RAMLOAD line.
 
@@ -219,13 +219,13 @@ moviein 'ball.mov'
 
 Duplicating with the right button in select also writes the picture to a file called TEMP., which you can use to try reading.
 
-**Saving the whole world**: **before** init, `disp clear. disp ← 'WELCOME TO SHAZAM'. file 'asmall.sv' save.` saves the world. After init it cannot be saved (an error like "Smalltalk is confused").
+**Saving the whole world**: the world after init cannot be saved (resuming it fails, with an error like "Smalltalk is confused"). setup saves asmall.sv before init with `disp clear. file 'asmall.sv' save ⇒ () init.`: save answers the file while saving, so ⇒ () ends the line there, and false when the world is resumed, so init runs.
 
 ## 8. Memory
 
 The animation version of Smalltalk has little memory to spare. When it runs short, menus fail to appear, files cannot be closed, and so on.
 
-- `core` ↓ shows what is left (the Smalltalk area, in words) and `space` ↓ what is left of the picture store. Right after resuming asmall.sv, core is about 2775.
+- `core` ↓ shows what is left (the Smalltalk area, in words) and `space` ↓ what is left of the picture store. Right after starting (after init), core is about 2500.
 - setup builds the world with AALLDEFS, which leaves out the editor (edit, fix) and show, useless in SHAZAM, to make that much room. SHAZAM's text window is narrow, and their output scrolls away at once, making them unusable. filout uses them too, so it cannot be used in SHAZAM. Keep your work with movieout.
 
 **The memory layout, and the two lines used when building**: at the top of memory are, in order, the Smalltalk area, the picture store and the screen bitmap. The animation version shows the top of the screen with a separate band for the movies, so the upper part of the bitmap is not shown on the screen. The two lines setup types when building the world,
@@ -235,7 +235,7 @@ mem 0161 ← mem 0155 ← mem 074.
 expand 0
 ```
 
-raise the start of the picture store into that part not shown on the screen (setting MMIN and AFREE to XYBITS), and give the 4352 words freed to the Smalltalk area. They are typed only once, before making pictures (before reading shazam.sm). The striped pattern that shows at the top of the screen before init and at other times is the picture data stored there.
+raise the start of the picture store into that part not shown on the screen (setting MMIN and AFREE to XYBITS), and give the 4352 words freed to the Smalltalk area. They are typed only once, before making pictures (before reading shazam.sm). The striped pattern that shows at the top of the screen while starting and at other times is the picture data stored there.
 
 ## 9. Troubleshooting
 
@@ -287,7 +287,7 @@ shazam.dsk is a copy of animation.dsk distributed by Contralto2, with the follow
 | shazamfix.sm | fixes needed to run it: missing definitions supplied, errors in the original code corrected, differences from ALLDEFS absorbed, the problem of picin stopping fixed, and so on. Written by guessing how things were at the time |
 | shazamtweak.sm | extensions for usability: select advances one picture per press, choosing a picture that cannot be duplicated is reported, ↓ alone in move uses all frames, and so on. Can be left out with setup's `--no-tweak` |
 | shazammenus | the menu pictures. The original file does not survive, so they were redrawn from a 1975 film (Chapter 12) |
-| asmall.sv | the world saved after reading the above, before init |
+| asmall.sv | the world saved after reading the above, before init; init runs each time it is resumed (Chapter 7) |
 
 ## 12. Changing the menu pictures
 
@@ -303,11 +303,11 @@ ruby setup/shazammenus.rb setup/shazammenus.txt shazammenus
 ruby altofs.rb shazam.dsk put shazammenus shazammenus
 ```
 
-The pictures are read at init, so after replacing them, start again from the world before init (asmall.sv).
+The pictures are read at init, which runs at each start, so after replacing them just start again as in Chapter 1.
 
 ## 13. What was checked
 
-The operations in this guide were checked on ContrAlto as in the table below. On altorb, starting and init from Chapter 1, steps 1–6 of Chapter 3 (making a movie, drawing with copy and draw, and ending with the middle button), and `ball wakeup noframe` after SLEEP have been checked. The other operations should work the same since the same software runs, but they have not all been tried on altorb yet.
+The operations in this guide were checked on ContrAlto as in the table below. On altorb, starting (with init) from Chapter 1, steps 1–6 of Chapter 3 (making a movie, drawing with copy and draw, and ending with the middle button), and `ball wakeup noframe` after SLEEP have been checked. The other operations should work the same since the same software runs, but they have not all been tried on altorb yet.
 
 | Operation | Result |
 |---|---|

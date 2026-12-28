@@ -225,7 +225,6 @@ if File.exist?(st72_out)
 end
 if File.exist?(shazam_out)
   say "  SHAZAM         #{run} shazam.dsk --cmd \"#{RAMLOAD}\" --cmd \"RESUME ASMALL.SV\""
-  say "                 then init followed by the Down arrow (LF)"
 end
 if File.exist?(st76_out)
   say "  Smalltalk-76   #{run} xmsmall.dsk44 --cmd \"resume xmsmall.boot\""

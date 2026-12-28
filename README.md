@@ -30,7 +30,7 @@ This fetches the ROMs and disks, then makes st72.dsk, shazam.dsk, xmsmall.dsk44 
 ```
 spinel/altospin st72.dsk --cmd "RESUME SMALL.SV"                       # Smalltalk-72
 spinel/altospin shazam.dsk --cmd "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V" \
-                           --cmd "RESUME ASMALL.SV"                    # SHAZAM (then type init and Down arrow)
+                           --cmd "RESUME ASMALL.SV"                    # SHAZAM
 spinel/altospin xmsmall.dsk44 --cmd "resume xmsmall.boot"              # Smalltalk-76
 spinel/altospin st80.dsk44 --cmd @load.cm@                             # Smalltalk-80
 ```

@@ -186,10 +186,11 @@ class SetupMaker
              "mem 0161 _ mem 0155 _ mem 074.\\n@300", "expand 0\\n@300",    # typed, not by filin
              "filin 'shazam.sm'\\n@600", "filin 'shazamfix.sm'\\n@600"]
     steps << "filin 'shazamtweak.sm'\\n@600" if tweak
-    steps << "disp clear. disp _ 'WELCOME TO SHAZAM'. file 'asmall.sv' save.\\n@3000"
-    steps << "init\\n@3000"
+    # save answers the file when saving and false when the world is resumed, so init runs at each resume
+    # (the world after init cannot be saved: resuming it fails). ? is typed for ⇒.
+    steps << "disp clear. file 'asmall.sv' save ? () init.\\n@3000"
     nxt = wpath("4.dsk")
-    return false unless alto("SHAZAM: AALLDEFS, junta, shazam.sm, save asmall.sv, init", inp, nxt, steps)
+    return false unless alto("SHAZAM: AALLDEFS, junta, shazam.sm, save asmall.sv", inp, nxt, steps)
     return false unless check(nxt, "asmall.sv", 130560)
     File.binwrite(path("shazam.dsk"), File.binread(nxt))
     d = AltoFS::Disk.new(path("shazam.dsk"))
