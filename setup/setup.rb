@@ -1,8 +1,8 @@
 # setup.rb - prepares, in one run, what altorb can run from Contralto2's disks
 #
-#   ruby setup/setup.rb [st72] [shazam] [st76] [st80] [st72rb] [--no-tweak] [--ruby]
+#   ruby setup/setup.rb [st72] [shazam] [pygmalion] [st76] [st80] [st72rb] [--no-tweak] [--ruby]
 #
-#   With no names it makes all four. Name the ones you want to make only those:
+#   With no names it makes all five. Name the ones you want to make only those:
 #     st72     st72.dsk, Smalltalk-72: the plain SMALLTALK built from its sources with BUILD.CM, its image
 #              small.sv, and the examples of the Smalltalk-72 manual (st72samples/)
 #     shazam   shazam.dsk, SHAZAM, the Smalltalk-72 Animation System: the animation SMALLTALK built from its
@@ -13,6 +13,10 @@
 #   .BR files of the first: what runs is SETUP.CM, made from setup/BUILD.CM or setup/ABUILD.CM (neither
 #   is on animation.dsk) without the DELETE lines and the ASM lines whose .BR is there (Patches.quick_cm).
 #   Each SMALLTALK made is checked against its sha256.
+#     pygmalion  pygmalion.dsk, David Canfield Smith's Pygmalion (1975), made from st72.dsk (made first if it
+#              is not here) and the transcription of its listing in pygmalion/source/, with the changes in
+#              setup/pygmalion.rb: pygmalion.sv (the screen of the listing) and pyg620.sv (64 lines shorter,
+#              files kept). See docs/pygmalion.md
 #     st76     xmsmall.dsk44, Smalltalk-76: xmsmall.dsk made into a Diablo 44 (twice the space), with its
 #              first screen arranged and saved in xmsmall.boot (see "Smalltalk-76" below)
 #     st80     st80.dsk44, Smalltalk-80 (February 1981, for the Alto II XM with the 3K control RAM):
@@ -43,6 +47,7 @@ require_relative "make"
 
 ROOT = File.expand_path("..", __dir__)
 ST76_MIN = 5                                       # CRuby minutes for xmsmall.dsk44 (see ruby_min)
+PYG_MIN = 8                                        # CRuby minutes for pygmalion.dsk
 SETUP = __dir__
 RAMLOAD = SetupMaker::RAMLOAD
 # examples from the Smalltalk-72 Instruction Manual (st72samples/*.txt), put on st72.dsk under the names
@@ -55,10 +60,11 @@ def fail!(s) = abort("setup: #{s}")
 # ---- options ----
 names = ARGV.reject { |a| a.start_with?("--") }
 flags = ARGV.select { |a| a.start_with?("--") }
-bad = names - %w[st72 shazam st76 st80 st72rb] + (flags - %w[--no-tweak --ruby])
-fail!("unknown: #{bad.join(' ')}\nusage: ruby setup/setup.rb [st72] [shazam] [st76] [st80] [st72rb] [--no-tweak] [--ruby]") unless bad.empty?
-want = names.empty? ? %w[st72 shazam st76 st80] : names.uniq
+bad = names - %w[st72 shazam pygmalion st76 st80 st72rb] + (flags - %w[--no-tweak --ruby])
+fail!("unknown: #{bad.join(' ')}\nusage: ruby setup/setup.rb [st72] [shazam] [pygmalion] [st76] [st80] [st72rb] [--no-tweak] [--ruby]") unless bad.empty?
+want = names.empty? ? %w[st72 shazam pygmalion st76 st80] : names.uniq
 st72 = want.include?("st72"); shazam = want.include?("shazam"); st76 = want.include?("st76"); st80 = want.include?("st80")
+pyg = want.include?("pygmalion")
 tweak = shazam && !flags.include?("--no-tweak")
 fail!("--no-tweak is for shazam") if flags.include?("--no-tweak") && !shazam
 
@@ -67,12 +73,16 @@ shazam_out = File.join(ROOT, "shazam.dsk")
 st72rb_dir = File.join(ROOT, "st72rb")
 make72 = st72 && !File.exist?(st72_out)
 make_sz = shazam && !File.exist?(shazam_out)
+pyg_out = File.join(ROOT, "pygmalion.dsk")
+make_pyg = pyg && !File.exist?(pyg_out)
+need72 = make_pyg && !st72 && !File.exist?(st72_out)  # pygmalion.dsk is made from st72.dsk
+make72 ||= need72
 st76_out = File.join(ROOT, "xmsmall.dsk44")
 make_st76 = st76 && !File.exist?(st76_out)
 st80_out = File.join(ROOT, "st80.dsk44")
 make_st80 = st80 && !File.exist?(st80_out)
 make_disk = make72 || make_sz
-type_any = make_disk || make_st76                  # autotype is needed
+type_any = make_disk || make_pyg || make_st76                  # autotype is needed
 st72rb_files = { "OVMEM" => "VMEM", "ALLDEFS" => "ALLDEFS", "ST8.AL" => "st8.al" }
 make_st72rb = File.directory?(st72rb_dir) && st72rb_files.values.any? { |f| !File.exist?(File.join(st72rb_dir, f)) }
 fail!("there is no st72rb folder here") if want.include?("st72rb") && !File.directory?(st72rb_dir)
@@ -99,7 +109,7 @@ fetch << "xmsmall" if make_st76 && !File.exist?(File.join(ROOT, "xmsmall.dsk"))
 fetch << "asprstlk" if make_st80 && !File.exist?(File.join(ROOT, "asprstlk.dsk"))
 
 # minutes autotype takes under CRuby (measured; Spinel: about 30 seconds in all)
-ruby_min = (make72 ? 8 : 0) + (make_sz ? (make72 ? 7 : 11) : 0) + (make_st76 ? ST76_MIN : 0)
+ruby_min = (make72 ? 8 : 0) + (make_sz ? (make72 ? 7 : 11) : 0) + (make_pyg ? PYG_MIN : 0) + (make_st76 ? ST76_MIN : 0)
 
 # ---- the plan ----
 say "altorb setup"
@@ -111,6 +121,11 @@ end
 if shazam
   say make_sz ? "    shazam.dsk   SHAZAM (the animation SMALLTALK, asmall.sv)" :
                 "    shazam.dsk is already here; kept as it is (delete or rename it to make it again)"
+end
+say "    st72.dsk     Smalltalk-72, needed for pygmalion.dsk" if need72
+if pyg
+  say make_pyg ? "    pygmalion.dsk  Pygmalion (pygmalion.sv, pyg620.sv) from st72.dsk" :
+                 "    pygmalion.dsk is already here; kept as it is (delete or rename it to make it again)"
 end
 say "    st72rb/      VMEM, ALLDEFS, st8.al from animation.dsk" if make_st72rb
 if st76
@@ -139,7 +154,8 @@ if type_any
     end
   end
 end
-skip = %w[st72 shazam st76 st80] - want
+skip = %w[st72 shazam pygmalion st76 st80] - want
+skip.delete("st72") if need72
 say "  skipped:      #{skip.join(', ')} (name what you want, e.g. ruby setup/setup.rb shazam)" unless skip.empty?
 say
 
@@ -184,7 +200,7 @@ if make_st72rb
   say
 end
 
-# ---- st72.dsk, shazam.dsk, xmsmall.dsk44 and st80.dsk44 (the steps are in setup/make.rb) ----
+# ---- st72.dsk, shazam.dsk, pygmalion.dsk, xmsmall.dsk44 and st80.dsk44 (the steps are in setup/make.rb) ----
 # runs autotype (spinel/autotype or ruby autotype.rb) as another program: autotype IN OUT STEP...
 class CommandRunner
   def initialize(cmd) = (@cmd = cmd)
@@ -202,6 +218,7 @@ if type_any
   ok &&= maker.base if make_disk
   ok &&= maker.st72 if make72
   ok &&= maker.shazam(tweak) if make_sz
+  ok &&= maker.pygmalion if make_pyg
   ok &&= maker.st76 if make_st76
   fail!(maker.error) unless ok
   FileUtils.rm_rf(work)
@@ -225,6 +242,9 @@ if File.exist?(st72_out)
 end
 if File.exist?(shazam_out)
   say "  SHAZAM         #{run} shazam.dsk --cmd \"#{RAMLOAD}\" --cmd \"RESUME ASMALL.SV\""
+end
+if File.exist?(pyg_out)
+  say "  Pygmalion      #{run} pygmalion.dsk --cmd \"RESUME PYGMALION.SV\"   (or PYG620.SV)"
 end
 if File.exist?(st76_out)
   say "  Smalltalk-76   #{run} xmsmall.dsk44 --cmd \"resume xmsmall.boot\""

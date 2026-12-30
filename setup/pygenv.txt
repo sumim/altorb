@@ -1,0 +1,25 @@
+PUT falseclass ☞DO ☞(CODE 11 ∢is ⇒ (∢false ⇒ (⇑true) ∢? ⇒ (⇑☞false) :☞. ⇑false) ∢print ⇒ (☞false print))
+
+to penup (☺ penup)
+
+to pendn (☺ pendn)
+
+to up (☺ up)
+
+to right x (☺ turn :x)
+
+to go x (☺ go :x)
+
+to goto x y (☺ goto :x :y)
+
+to black (☺ black)
+
+to white (☺ white)
+
+to pygmalion i (☞i ← World⒮ value map until (xi⒮ name = 'if').
+  (i ⇒ (World⒮ value delete i)).
+  disp frame white.
+  World⒮ frame frame white.
+  init)
+
+to nofiles (☞file ← ☞directory ← ☞ncheck ← ☞dp0 ← ☞dp1 ← ☞dp2 ← ☞dp3 ← ☞filesopen ← ☞curdir ← ☞defdir ← ☞filin ← ☞filout ← ☞save ← ☞os ← ☞quit ← ☞newchars ← ☞nofiles ← nil)

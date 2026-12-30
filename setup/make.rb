@@ -1,4 +1,4 @@
-# make.rb - the disks setup makes (st72.dsk, shazam.dsk, xmsmall.dsk44, st80.dsk44), step by step.
+# make.rb - the disks setup makes (st72.dsk, shazam.dsk, pygmalion.dsk, xmsmall.dsk44, st80.dsk44), step by step.
 #   Shared by setup/setup.rb (CRuby) and spinel/setupspin.rb (compiled with Spinel; the setup of the
 #   Android version). Written in the subset of Ruby that Spinel compiles.
 #
@@ -9,6 +9,7 @@ require "digest"
 require_relative "../altofs"
 require_relative "patches"
 require_relative "shazammenus"
+require_relative "pygmalion"
 require_relative "../st72text"
 
 class SetupMaker
@@ -23,7 +24,8 @@ class SetupMaker
   attr_reader :error #: String
 
   # root: where animation.dsk, xmsmall.dsk, asprstlk.dsk are and the disks are written; setup_dir: setup/
-  # (BUILD.CM, ABUILD.CM, adisp-fix.diff, shazamfix.sm, shazamtweak.sm, shazammenus.txt); samples: the
+  # (BUILD.CM, ABUILD.CM, adisp-fix.diff, shazamfix.sm, shazamtweak.sm, shazammenus.txt, pygenv.txt,
+  # pygfactorial.txt; the transcription of Pygmalion is ../pygmalion/source/ from there); samples: the
   # examples of the Smalltalk-72 manual as [name, path of the .txt]; work: an existing folder for the
   # intermediate disks; date: typed on the Alto (mm/dd hhmm)
   def initialize(runner, root, setup_dir, samples, work, date)
@@ -199,7 +201,88 @@ class SetupMaker
     true
   end
 
-  # 6. Smalltalk-76: xmsmall.dsk as a Diablo 44, and its first screen arranged. On the Diablo 31 pack the
+  # 6. pygmalion.dsk: David Canfield Smith's Pygmalion (1975) from the transcription of its listing, on the
+  #    plain SMALLTALK of st72.dsk, saved twice: PYGMALION.SV with the screen of the listing (684 lines;
+  #    no files once started) and PYG620.SV with a screen 64 lines shorter (files kept). See docs/pygmalion.md.
+  #: () -> bool
+  def pygmalion
+    src = path("st72.dsk")
+    return fail("pygmalion.dsk is made from st72.dsk, which is not here") unless File.exist?(src)
+    md = File.read(File.join(@setup_dir, "..", "pygmalion", "source", "muse-transcription.md"), encoding: "UTF-8")
+    text = PygmalionSetup.listing(md)
+    full = PygmalionSetup.parts(PygmalionSetup.fixed(text, false), 3000)   # small parts: at full height
+    short = PygmalionSetup.parts(PygmalionSetup.fixed(text, true), 6000)   # memory is short while reading
+    d = AltoFS::Disk.new(src)
+    # room for three images: small.sv, the examples and the assembler sources (.SR; they stay on st72.dsk
+    # and animation.dsk) are removed
+    samples = []
+    @samples.each { |s| samples << s[0].to_s.downcase + "." }
+    names = []
+    d.entries.each { |e| names << e[:name].to_s }
+    gone = 0
+    names.each do |n|
+      low = n.downcase
+      next unless low == "small.sv." || low.end_with?(".sr.") || samples.include?(low)
+      gone += d.chain(d.find(n)[:leader]).size
+      d.rm(n)
+    end
+    f0 = d.find("FONT.0."); st8 = d.find("st8.al."); ad = d.find("ALLDEFS.")
+    return fail("st72.dsk lacks FONT.0, st8.al or ALLDEFS") unless f0 && st8 && ad
+    d.put_bytes(PygmalionSetup.font(d.read(f0[:leader]), d.read(st8[:leader])), "PYGFONT.AL")
+    d.put_bytes(PygmalionSetup.palldefs(Patches.aalldefs(d.read(ad[:leader])), "PYGFONT.AL"), "PALLDEFS")
+    inp = wpath("6in.dsk"); d.save(inp)
+    say "Prepared a copy of st72.dsk (small.sv, the examples and the .SR sources removed: #{gone} pages; " \
+        "PYGFONT.AL from FONT.0 and st8.al; PALLDEFS from ALLDEFS)"
+    # psmall.sv: ALLDEFS for Pygmalion
+    nxt = wpath("6.dsk")
+    return false unless alto("Pygmalion: PALLDEFS, junta, save psmall.sv", inp, nxt,
+                             ["SMALLTALK\\r@1500", "to filin x (:x. CODE 16)\\r@300", "filin \"PALLDEFS\\r@12000",
+                              "junta\\r@3000", "disp clear. disp _ version. file 'psmall.sv' save.\\n@1500"])
+    return false unless check(nxt, "psmall.sv", 130560)
+    # pygmalion.sv (684 lines) and pyg620.sv (expand 64). What follows save runs at each resume
+    # (save answers false then): Pygmalion's own initialization. In pygmalion.sv the file system is dropped
+    # first (nofiles): at full height initall needs that room. ? is typed for ⇒.
+    return false unless image(nxt, wpath("7in.dsk"), wpath("7.dsk"), full, 0, "pygmalion.sv", "nofiles. initall. pygmalion")
+    return false unless image(wpath("7.dsk"), wpath("8in.dsk"), wpath("8.dsk"), short, 64, "pyg620.sv", "initall. pygmalion")
+    d = AltoFS::Disk.new(wpath("8.dsk"))
+    rm_parts(d)
+    ["psmall.sv", "PALLDEFS"].each { |n| d.rm(n) }
+    d.put_bytes(ST72Text.to_alto(File.read(spath("pygfactorial.txt"), encoding: "UTF-8"), "setup/pygfactorial.txt"), "factorial")
+    d.save(path("pygmalion.dsk"))
+    d = AltoFS::Disk.new(path("pygmalion.dsk"))
+    say "Wrote pygmalion.dsk (pygmalion.sv, pyg620.sv, factorial; #{free_pages(d)} pages free)"
+    say ""
+    true
+  end
+
+  # the parts of the fixed listing and pygenv put on the disk IN, read in after resuming psmall.sv, and saved
+  #: (String, String, String, Array[String], Integer, String, String) -> bool
+  def image(from, inp, out, parts, lines, name, start)
+    d = AltoFS::Disk.new(from)
+    rm_parts(d)
+    d.put_bytes(ST72Text.to_alto(File.read(spath("pygenv.txt"), encoding: "UTF-8"), "setup/pygenv.txt"), "pygenv")
+    steps = ["resume psmall.sv\\r@1500"]
+    steps << "expand #{lines}\\n@300" if lines > 0
+    steps << "filin 'pygenv'\\n@1000"
+    parts.each_with_index do |t, i|
+      d.put_bytes(ST72Text.to_alto(t, "pyg#{i + 1}"), "pyg#{i + 1}")
+      steps << "filin 'pyg#{i + 1}'\\n@#{3000 + i}"
+    end
+    d.save(inp)
+    steps << "file '#{name}' save ? () (#{start})\\n@3000"
+    return false unless alto("Pygmalion: #{parts.size} parts of the listing#{lines > 0 ? ", expand #{lines}" : ""}, save #{name}",
+                             inp, out, steps)
+    check(out, name, 130560)
+  end
+
+  #: (AltoFS::Disk) -> void
+  def rm_parts(d)
+    names = []
+    d.entries.each { |e| names << e[:name].to_s }
+    names.each { |n| d.rm(n) if n == "pygenv." || n.match?(/\Apyg[0-9]+\.\z/) }
+  end
+
+  # 7. Smalltalk-76: xmsmall.dsk as a Diablo 44, and its first screen arranged. On the Diablo 31 pack the
   #    free-page table claims 1 page free; to44 rebuilds it from the labels (AltoFS::Disk#to44).
   #: () -> bool
   def st76

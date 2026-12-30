@@ -2,13 +2,15 @@
 #   compiled with Spinel. It is the setup of the Android version (the app runs it as another program), and
 #   works on a PC as well.
 #
-#   setupspin ROOT DATA [st72] [shazam] [st76] [st80] [--no-tweak]
+#   setupspin ROOT DATA [st72] [shazam] [pygmalion] [st76] [st80] [--no-tweak]
 #
 #   ROOT   the folder with animation.dsk, xmsmall.dsk, asprstlk.dsk (what fetch.rb downloads; this program
-#          does not download), where the disks are written: st72.dsk, shazam.dsk, xmsmall.dsk44, st80.dsk44
+#          does not download), where the disks are written: st72.dsk, shazam.dsk, pygmalion.dsk, xmsmall.dsk44,
+#          st80.dsk44
 #   DATA   altorb's own files the steps use: DATA/setup/ (BUILD.CM, ABUILD.CM, adisp-fix.diff, shazamfix.sm,
-#          shazamtweak.sm, shazammenus.txt) and DATA/st72samples/*.txt. In this repository DATA is its top folder.
-#   With no names it makes each disk whose source disk is in ROOT. Disks already in ROOT are kept.
+#          shazamtweak.sm, shazammenus.txt, pygenv.txt, pygfactorial.txt), DATA/pygmalion/source/ and
+#          DATA/st72samples/*.txt. In this repository DATA is its top folder.
+#   With no names it makes each disk whose source disk is in ROOT (pygmalion.dsk is made from st72.dsk). Disks already in ROOT are kept.
 #   The steps are setup/make.rb's, the same as setup.rb's: for the same inputs (and SOURCE_DATE_EPOCH) it
 #   writes the same bytes. The steps on the Alto run in this program (AutoType.run, alto_autotype.rb).
 #   Each line it prints is one step; a line beginning "ERROR: " ends it with that message.
@@ -27,7 +29,7 @@ class InProcessRunner
 end
 
 if ARGV.size < 2
-  $stderr.puts "usage: setupspin ROOT DATA [st72] [shazam] [st76] [st80] [--no-tweak]"
+  $stderr.puts "usage: setupspin ROOT DATA [st72] [shazam] [pygmalion] [st76] [st80] [--no-tweak]"
   exit 1
 end
 root = ARGV[0].to_s
@@ -38,7 +40,7 @@ i = 2
 while i < ARGV.size
   a = ARGV[i].to_s
   if a == "--no-tweak" then tweak = false
-  elsif a == "st72" || a == "shazam" || a == "st76" || a == "st80" then names << a
+  elsif a == "st72" || a == "shazam" || a == "pygmalion" || a == "st76" || a == "st80" then names << a
   else
     puts "ERROR: unknown: #{a}"
     exit 1
@@ -47,12 +49,14 @@ while i < ARGV.size
 end
 has = ->(n) { File.exist?(File.join(root, n)) }
 if names.empty?
-  names << "st72" << "shazam" if has.call("animation.dsk")
+  names << "st72" << "shazam" << "pygmalion" if has.call("animation.dsk") || has.call("st72.dsk")
   names << "st76" if has.call("xmsmall.dsk")
   names << "st80" if has.call("asprstlk.dsk")
 end
 make72 = names.include?("st72") && !has.call("st72.dsk")
 make_sz = names.include?("shazam") && !has.call("shazam.dsk")
+make_pyg = names.include?("pygmalion") && !has.call("pygmalion.dsk")
+make72 = true if make_pyg && !has.call("st72.dsk")    # pygmalion.dsk is made from st72.dsk
 make76 = names.include?("st76") && !has.call("xmsmall.dsk44")
 make80 = names.include?("st80") && !has.call("st80.dsk44")
 need = []
@@ -77,6 +81,7 @@ ok = true
 ok = maker.base if ok && (make72 || make_sz)
 ok = maker.st72 if ok && make72
 ok = maker.shazam(tweak) if ok && make_sz
+ok = maker.pygmalion if ok && make_pyg
 ok = maker.st76 if ok && make76
 ok = maker.st80 if ok && make80
 Dir.glob(File.join(work, "*")).each { |f| File.delete(f) }

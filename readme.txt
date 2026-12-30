@@ -119,6 +119,14 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
      is already there, and removes after the build. Each SMALLTALK made is checked by its SHA-256 (the
      plain one is the original executable, byte for byte), so it is the same as BUILD.CM or ABUILD.CM
      would make. BUILD.CM itself is left on st72.dsk and ABUILD.CM on shazam.dsk, for rebuilding.
+       - makes pygmalion.dsk (Pygmalion, the programming environment of David Canfield Smith's dissertation,
+         1975), from a copy of st72.dsk and the transcription of the dissertation's listing in
+         pygmalion/source/: setup/pygmalion.rb turns it into Smalltalk-72 text and applies its changes, each
+         with its reason; PALLDEFS (ALLDEFS without the pretty-printer and floats) is built up and the
+         program read in, then saved twice: pygmalion.sv (the screen of the listing; no files once started)
+         and pyg620.sv (the screen 64 lines shorter; files kept). PYGFONT.AL, the screen font, is made from
+         FONT.0 and st8.al. To make room, small.sv, the examples and the .SR sources are removed from the
+         copy. See docs/pygmalion.md
        - makes xmsmall.dsk44 (Smalltalk-76: xmsmall.dsk as a Diablo 44, with twice the space, and its
          first screen arranged and saved in xmsmall.boot; see "How setup makes the disks, and why")
        - makes st80.dsk44 (Smalltalk-80: asprstlk.dsk as a Diablo 44, nothing else changed; asprstlk.dsk
@@ -142,7 +150,7 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
          does not work in SHAZAM either
      To leave out the extensions, use --no-tweak.
 
-     To make only some: name them (st72, shazam, st76, st80, st72rb). What is fetched shrinks accordingly
+     To make only some: name them (st72, shazam, pygmalion, st76, st80, st72rb). What is fetched shrinks accordingly
        ruby setup/setup.rb shazam          only SHAZAM
        ruby setup/setup.rb st72 st76       Smalltalk-72 and Smalltalk-76
      Without network access: copy the ROM folder of Contralto2 or ContrAlto here (same layout: AltoI/,
@@ -159,6 +167,10 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
        ruby altorb.rb shazam.dsk --cmd "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V" --cmd "RESUME ASMALL.SV"
      init runs by itself: "SHAZAM at your service" appears in the text window at the bottom. With the
      mouse there, movie 5 Down arrow, then a name (e.g. ball) Down arrow opens a movie window at the left. It runs at the real machine's speed (F11: full speed).
+
+     Pygmalion:
+       ruby altorb.rb pygmalion.dsk --cmd "RESUME PYGMALION.SV"      (or PYG620.SV)
+     Pygmalion initializes itself and draws its menu and windows (see docs/pygmalion.md).
 
      Smalltalk-76:
        ruby altorb.rb xmsmall.dsk44 --cmd "resume xmsmall.boot"
@@ -250,6 +262,10 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
                       shazammenus.txt  the menu pictures (edit the pixels and run setup again)
                       shazamfix.sm     fixes SHAZAM needs (init does not get through without it)
                       shazamtweak.sm   extensions that make SHAZAM easier to use (loaded by default; --no-tweak)
+                      pygmalion.rb     Pygmalion: the transcription -> Smalltalk-72 text, its changes (with
+                                       reasons), PALLDEFS and PYGFONT.AL
+                      pygenv.txt       Pygmalion's surroundings (turtle words, the start, nofiles)
+                      pygfactorial.txt the factorial example (the code printed in the dissertation)
                       BUILD.CM         the build steps of the plain SMALLTALK (not on animation.dsk)
                       ABUILD.CM        the build steps of the animation SMALLTALK (not on animation.dsk)
   docs/             manuals, in English and Japanese (pictures in docs/img/; readable with the pictures
@@ -258,6 +274,8 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
                       st76.md / st76_ja.md      Smalltalk-76
                       st80.md / st80_ja.md      Smalltalk-80
                       shazam.md / shazam_ja.md  SHAZAM
+                      pygmalion.md / pygmalion_ja.md  Pygmalion
+  pygmalion/source/ the transcription of the listing of Pygmalion (kept as received; see its README.md)
   st72samples/      examples from the Smalltalk-72 manual ("Examples from the Smalltalk-72 manual")
   st72text.rb       converts Smalltalk-72 programs written on your machine to Alto characters (and back)
   fetch.rb          fetches the ROMs and the disks (animation.dsk, xmsmall.dsk from Contralto2;

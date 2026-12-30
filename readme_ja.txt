@@ -112,6 +112,13 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
      SHA-256 で照合するので（非アニメーション版は元の実行ファイルと 1 バイトも違わない）、BUILD.CM・
      ABUILD.CM で作るものと同じです。BUILD.CM は st72.dsk に、ABUILD.CM は shazam.dsk に、ビルドし直す
      ときのために残します。
+       ・pygmalion.dsk を作る（Pygmalion。David Canfield Smith の博士論文（1975 年）のプログラミング環境）。
+         st72.dsk の写しと、論文のリストの転写（pygmalion/source/）から作ります。setup/pygmalion.rb が
+         転写を Smalltalk-72 のテキストにして、理由を添えた直しを加えます。PALLDEFS（ALLDEFS から
+         清書機能と小数を除いたもの）で組み立ててプログラムを読み込み、二通りに保存します。
+         pygmalion.sv はリストどおりの画面で、起動後はファイルなし。pyg620.sv は画面を 64 行短くして、
+         ファイルを残したもの。画面のフォント PYGFONT.AL は FONT.0 と st8.al から作ります。場所を空ける
+         ため、写しからは small.sv・マニュアルの例・.SR のソースを消します。docs/pygmalion_ja.md を参照
        ・xmsmall.dsk44 を作る（Smalltalk-76。xmsmall.dsk を容量が倍の Diablo 44 にした写しで、最初の画面を
          整えて xmsmall.boot に保存する。下の「setup の作り方と、その理由」）
        ・st80.dsk44 を作る（Smalltalk-80。asprstlk.dsk を Diablo 44 にした写しで、ほかは変えない。
@@ -133,7 +140,7 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
          ALLDEFS のままより約 2000 語空く。filout も showev を使うので、SHAZAM では使えない）
      拡張を使いたくないときは --no-tweak で外せます。
 
-     一部だけ作る: 名前を並べる（st72・shazam・st76・st80・st72rb）。取ってくるものもそれに合わせて減ります
+     一部だけ作る: 名前を並べる（st72・shazam・pygmalion・st76・st80・st72rb）。取ってくるものもそれに合わせて減ります
        ruby setup/setup.rb shazam          SHAZAM だけ
        ruby setup/setup.rb st72 st76       Smalltalk-72 と Smalltalk-76
      ネットワークに出られないときは、Contralto2 か ContrAlto の ROM フォルダをここにコピーし（構成は
@@ -150,6 +157,10 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
        ruby altorb.rb shazam.dsk --cmd "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V" --cmd "RESUME ASMALL.SV"
      init がひとりでに走り、下の文字の窓に「SHAZAM at your service」と出ます。マウスをそこに置いて
      movie 5 ↓、名前（例: ball）↓ で、左に movie 窓が出ます。実機の速さで動きます（F11 で全速）。
+
+     Pygmalion:
+       ruby altorb.rb pygmalion.dsk --cmd "RESUME PYGMALION.SV"      （または PYG620.SV）
+     Pygmalion 自身の初期化が走り、menu とウインドウが描かれます（docs/pygmalion_ja.md）。
 
      Smalltalk-76:
        ruby altorb.rb xmsmall.dsk44 --cmd "resume xmsmall.boot"
@@ -236,6 +247,10 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
                       shazammenus.txt  メニューの絵（点を直して setup を実行し直すと反映される）
                       shazamfix.sm     SHAZAM に必須の修正（これがないと init が通らない）
                       shazamtweak.sm   SHAZAM の使い勝手を良くする拡張（既定で読み込む。--no-tweak で外す）
+                      pygmalion.rb     Pygmalion: 転写から Smalltalk-72 のテキストへ、直し（理由つき）、
+                                       PALLDEFS と PYGFONT.AL
+                      pygenv.txt       Pygmalion のまわり（turtle の言葉、起動、nofiles）
+                      pygfactorial.txt 階乗の例（論文に印刷されたコード）
                       BUILD.CM         非アニメーション版 SMALLTALK のビルドの手順（animation.dsk にはない）
                       ABUILD.CM        アニメーション版 SMALLTALK のビルドの手順（同上）
   docs/             マニュアル（日本語版と英語版。図は docs/img/。GitHub やエディターのプレビューで図ごと読める）
@@ -243,6 +258,8 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
                       st76_ja.md / st76.md      Smalltalk-76
                       st80_ja.md / st80.md      Smalltalk-80
                       shazam_ja.md / shazam.md  SHAZAM
+                      pygmalion_ja.md / pygmalion.md  Pygmalion
+  pygmalion/source/ Pygmalion のリストの転写（受け取ったまま。中の README.md を参照）
   st72samples/      Smalltalk-72 のマニュアルの例（「Smalltalk-72 のマニュアルの例」）
   st72text.rb       PC で書いた Smalltalk-72 のプログラムを Alto の文字に変える（とその逆）
   fetch.rb          ROM とディスクを取ってくる（animation.dsk・xmsmall.dsk は Contralto2 から、
