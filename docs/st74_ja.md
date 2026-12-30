@@ -110,7 +110,15 @@ Ingalls の論文によれば、Smalltalk-76 は、動いている Smalltalk-74 
 - **vmemwriter.ft、zone.ft、oopspy.ft、newPM.ft**：オブジェクトの表やゾーンを扱い、新しい系のイメージをディスクに書き出すための道具のようです。
 - **simulate.ft**：bootstrap.st は「完全な模擬器が simulate.ft にある」と書いていますが、このディスクの simulate.ft は名前だけで、中身は空（0 バイト）です。
 
-ooze.sv の中にも、Smalltalk-76 の書き方のコンパイラーのメソッドの文（`code next_ popcode]` など）が残っています。st76boot.dsk という名前は、Smalltalk-76 を立ち上げる（bootstrap）ためのディスク、という意味だったのかもしれません。
+bootstrap.st の Context クラスは、Smalltalk-76 の起動記録の形をそのまま定義しています。送り手（sender）、受け手（receiver）、メソッドを見つけたクラス（mclass）、符号化したメソッド（method）、一時変数とスタックの入れ物（tempframe）、実行の位置（pc）、スタックの頂上（stackptr）です。メソッド thisop は、pc の位置の 1 バイトを読み、0320 以上ならリテラルのセレクター、0260 以上なら特別な演算（+ - < > = * / など）として名前を返します。compiler.ft の minopcode 176（0260）と opcode 208（0320）に合っています。ただし Context の実行（eval）は「primitive: 30」とあるだけで、実行するのは新しい系の側です。
+
+バイトコードを実行するインタープリターそのものは、見つかりませんでした。
+
+- Smalltalk-74 の書き方の模擬器は、上のとおり simulate.ft が空です。genclass.ft の genContext は、新しい系のイメージを書き出すときのオブジェクトの形を決めているだけです。
+- 機械語のインタープリター（ooze.sv の中。smalltalk.syms にその名前の一覧があります）は、Smalltalk-72 と同じ組み立てです。EVAL、READ、GTOK、FECH、AREC、FASTMESS などの部品に、OOZE（OOZMAN、LOK、ULOK など）と BitBlt（BBLT）が加わっています。バイトコードの読み出しや振り分けを思わせる名前はありません。
+- Smalltalk-74 は、RAM に置いたマイクロコードを使っていません（altorb で動かして確かめました）。Smalltalk-76 のようにバイトコードをマイクロコードで実行する仕組みもありません。
+
+ooze.sv の中にも、Smalltalk-76 の書き方のコンパイラーのメソッドの文（`code next_ popcode]` など）と、ldcontext、controlop、arithmess、othermess といったコンパイラーの名前が残っています。st76boot.dsk という名前は、Smalltalk-76 を立ち上げる（bootstrap）ためのディスク、という意味だったのかもしれません。
 
 ## 8. 出典と謝辞
 
