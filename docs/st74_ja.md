@@ -1,11 +1,12 @@
 # Smalltalk-74 の手引き
 
-Smalltalk-74 は、Xerox PARC で Smalltalk-72 の次に使われた Smalltalk です。ほどなく Smalltalk-76 に置き換えられました。Dan Ingalls によれば、救い出された 120 枚のディスクパックのうち、Smalltalk-74 が入っていたのは 1 枚だけでした。2026 年 12 月、Diego Gomez Deck さんたちが、Humberto Naves さんの alto_files にあるディスク st76boot.dsk の ooze.sv が Smalltalk-74 であることに気付き、エミュレーター Interim で動かして公開しました。Ingalls が書いているのと同じウインドウと同じ不具合があるので、その 1 枚と同じディスクだと考えています。altorb はこのディスクを、何も手を加えずにそのまま動かします。
+Smalltalk-74 は、Xerox PARC で Smalltalk-72 の次に使われた Smalltalk です。ほどなく Smalltalk-76 に置き換えられました。Dan Ingalls によれば、救い出された 120 枚のディスクパックのうち、Smalltalk-74 が入っていたのは 1 枚だけでした。2026 年 12 月、Diego Gomez Deck さんたちが、Humberto Naves さんの alto_files にあるディスク st76boot.dsk の ooze.sv が Smalltalk-74 であることに気付き、エミュレーター Interim で動かして公開しました。Diego さんたちは、Ingalls が論文に書いているのと同じウインドウと同じ不具合があることから、その 1 枚と同じディスクだと考えています。altorb はこのディスクを、何も手を加えずにそのまま動かします。
 
 ooze.sv を再開すると、1977 年 10 月 6 日に誰かが保存したままの画面が戻ります。command.central、買い物のメモ（notes）、時計（clock）のウインドウ、Alan Kay の小切手、Scientific American の記事の書き出しです。
 
 Smalltalk-74 の中身については、Dan Ingalls の論文 "The Evolution of Smalltalk: From Smalltalk-72 through Squeak"（HOPL IV、2020 年）の 4 章に詳しく書かれています。Smalltalk-72 から変わった主な点は次のとおりです。
 
+- メッセージを運ぶ messenger が、本物のオブジェクトになりました。Alan Kay は HOPL の論文（1993 年）で、Smalltalk-74 で加わったものとして、本物の messenger オブジェクトと、クラスごとのメッセージの辞書を挙げています。messenger は Smalltalk-72 では一般化した起動記録（activation record）のようなもので、送り手（SENDER）を結び付けることで、受け手が相手に応じて扱いを変えられる、と Kay は説明しています。Ingalls も、起動記録が本物のクラスのインスタンスになったと書いています。
 - クラスが本物のオブジェクトになりました（Smalltalk-72 のクラスはそうではありませんでした）。ファイルに置いたクラスのメソッドを一つずつ、数秒で書き換えて定義し直せるようになりました。
 - OOZE（Ted Kaehler と Dan Ingalls）が、オブジェクトをディスクに置いて必要な分だけ主記憶に呼び込みます。Alto の約 30K バイトで、1M バイトを超えるデータを扱えました。
 - BitBlt（Dan Ingalls）が、画面の点の塊を動かすさまざまな処理を一つにまとめました。
@@ -52,7 +53,16 @@ Smalltalk-74 は遅いので、spinel/altospin で動かすと快適です。CRu
 - menu は、前に選んだ項目がマウスの位置に来るように開きます（st74fix.state で最初に開いたときは undo）。続けて do it するときは、開いたその場で放せば済みます。
 - ボタンは少し長めに押してください。オブジェクトをディスクから呼び込む間、応えが遅れます。
 
-打つとき、`_` は ←、`"` は ☞、`?` は ⇒、`@` はタートル（笑顔の記号）になります。
+記号は次のキーで打ちます。
+
+| 記号 | キー |
+|---|---|
+| ← | ← キー（PC の左カーソルキーが、Alto の矢印キーになります。Shift+- では別の字になります） |
+| ☞ | `"`（Shift+'） |
+| ⇒ | `?`（Shift+/） |
+| タートル（笑顔の記号） | `@`（Shift+2） |
+
+Alt+V（Mac は Cmd+V、または Shift+Insert）で、クリップボードの文を打ち込めます。← や ☞ のような記号もそのまま貼り付けられ、改行は Return として打たれます。
 
 ## 4. 試せること
 
@@ -67,9 +77,9 @@ Smalltalk-74 は遅いので、spinel/altospin で動かすと快適です。CRu
 保存されたままの ooze.sv では、menu が壊れています。言葉を指しても、別の所が応えます。Ingalls の論文の付録 A.2 によれば、これは再開するたびに起きる不具合で、Ingalls はウインドウの中に menu を作り直す行を見つけ、壊れた menu から注意深く do it して直しました。st74fix.state は、同じ行を同じように実行して直したものです。
 
 1. command.central を RED でクリックし、`clearscreen` の語を RED でドラッグして選びます。
-2. 次の行を打ちます（command.central にもともとある行と同じで、userpeditor.ft の editmenu の定義と同じものです）。
+2. 次の行を打ちます（command.central にもともとある行と同じで、userpeditor.ft の editmenu の定義と同じものです）。この手引きからコピーして Alt+V で貼り付けても構いません。
    ```
-   peditor evals ("editmenu _ menu 'undo
+   peditor evals (☞editmenu ← menu 'undo
    copy
    paste
    cut
@@ -88,10 +98,23 @@ Smalltalk-74 は遅いので、spinel/altospin で動かすと快適です。CRu
 
 操作の順によっては、デバッガー Swat の画面に変わり、「Break at ULOK+11」と出ることがあります。OOZE がロックを外そうとしたオブジェクトが、ロックの表に見つからなかったときに止まる所です。ディスクに残っている 1977 年の Swat の記録にも同じ止まり方があり、元のシステムの弱いところのようです。
 
-altorb で試したところでは、直した直後に渦巻き、記事の順に進めると止まりませんでした。足し算をしてから記事を出すと止まりました。止まったら、st74fix.state から始め直してください。
+altorb で試したところでは、直した直後に、4 節のタートル（渦巻き）、4 節の「記事と小切手」（showsa showcheck）の順に進めると止まりませんでした。4 節の足し算をしてから「記事と小切手」を実行すると止まりました。止まったら、st74fix.state から始め直してください。
 
-## 7. 出典と謝辞
+## 7. ディスクに残る Smalltalk-76 への道
+
+Ingalls の論文によれば、Smalltalk-76 は、動いている Smalltalk-74 の中で丸ごと組み立てられ、コンパイラーも Smalltalk-74 で書かれました。論文は、このディスクに Smalltalk-76 の模擬の断片が入っているとも書いています。実際、ディスクには次のファイルがあります。
+
+- **bootstrap.st と bootstrap2.st**：「The New Improved SMALLTALK System Definition」、1977 年 6 月 12 日、<INGALLS>bootstrap.st。`Class new title: 'Object'; subclassof: nil` のように、Smalltalk-76 の書き方でクラスを定義しています。bootstrap2.st には、読み取り（Reader）とコンパイラー（Compiler）があります。
+- **compiler.ft**：Smalltalk-74 の書き方で書かれたコンパイラー。命令の種類ごとの番号の表を持っています（instcode 0、tempcode 16、litcode 32、liticode 64、areccode 112、selfcode 113、constcode 120、nilcode 125、popcode 130、returncode 131、shortjmp 144、jmpcode 160、minopcode 176、opcode 208 など）。バイトコードを作るコンパイラーです。
+- **comext.ft**：Ted Kaehler の拡張。「ugly print of bytecodes」と題した、バイトコードの逆コンパイラー（decompile）の下書きがあります。
+- **vmemwriter.ft、zone.ft、oopspy.ft、newPM.ft**：オブジェクトの表やゾーンを扱い、新しい系のイメージをディスクに書き出すための道具のようです。
+- **simulate.ft**：bootstrap.st は「完全な模擬器が simulate.ft にある」と書いていますが、このディスクの simulate.ft は名前だけで、中身は空（0 バイト）です。
+
+ooze.sv の中にも、Smalltalk-76 の書き方のコンパイラーのメソッドの文（`code next_ popcode]` など）が残っています。st76boot.dsk という名前は、Smalltalk-76 を立ち上げる（bootstrap）ためのディスク、という意味だったのかもしれません。
+
+## 8. 出典と謝辞
 
 - ディスク：Humberto Naves さんの [alto_files](https://github.com/hsnaves/alto_files)（disks/fixed/st76boot.dsk）。fetch.rb が、固定したコミットから SHA-256 を照合して取ってきます。
-- Smalltalk-74 をこのディスクに見つけ、動かしたのは、Diego Gomez Deck さんたちです。[Interim](https://github.com/DiegoGomezDeck/Interim) で動かせます。altorb は、どのディスクのどのファイルかと、menu の直し方の手がかりを、その公開された記録から得ました。コードは使っていません。
+- Smalltalk-74 をこのディスクに見つけ、動かしたのは、Diego Gomez Deck さんたちです。[Interim](https://github.com/DiegoGomezDeck/Interim) で動かせます。altorb は、どのディスクのどのファイルかと、menu の直し方の手がかりを、Interim のリポジトリにある説明（demo の手順など）から得ました。コードは使っていません。
+- Alan Kay, "The Early History of Smalltalk", HOPL-II (1993)。messenger については Smalltalk-74 の節。
 - Dan Ingalls, "The Evolution of Smalltalk: From Smalltalk-72 through Squeak", Proc. ACM Program. Lang. 4, HOPL, Article 85 (2020), [doi:10.1145/3386335](https://doi.org/10.1145/3386335)。Smalltalk-74 は 4 章、ディスクと menu の直しは付録 A.2。
