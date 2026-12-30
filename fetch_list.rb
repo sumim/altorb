@@ -69,4 +69,6 @@ DISKS = [
   ["xmsmall.dsk",   "1b7d31b72022427052401c55f76e01d0e1fe80e67292ac0c92cab16e7a0c5bbe", RAW + DISK_DIR],
   ["asprstlk.dsk",  "b6d4317c8e28b72451b609f97d0c67b151f3578cc2e20ac6cc45fb2a446f6320",
    "https://raw.githubusercontent.com/hsnaves/alto_files/04de73a891b9ff0d2f9b8d4824d3349e50c86ca5/disks/other/fixed/"],
+  ["st76boot.dsk",  "2de6e51c172020c1e5e6e8df1bc65870bd275a033b89015d5819f7b74005f549",
+   "https://raw.githubusercontent.com/hsnaves/alto_files/04de73a891b9ff0d2f9b8d4824d3349e50c86ca5/disks/fixed/"],
 ].freeze

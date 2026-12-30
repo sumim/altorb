@@ -96,7 +96,7 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
 
      次を一度に行います。すでにあるファイルは上書きしません。
        ・Contralto2 から ROM と animation.dsk・xmsmall.dsk を、Humberto Naves 氏の alto_files から
-         asprstlk.dsk（Smalltalk-80）を取ってくる（fetch.rb）
+         asprstlk.dsk（Smalltalk-80）と st76boot.dsk（Smalltalk-74）を取ってくる（fetch.rb）
        ・st72.dsk と shazam.dsk を作る（どちらも animation.dsk の写し。animation.dsk は書き換えない）:
            st72.dsk       Smalltalk-72。非アニメーション版の SMALLTALK を当時のソースから setup/BUILD.CM で
                           ビルドし、ALLDEFS から組み立てて small.sv に保存。Smalltalk-72 のマニュアルの例
@@ -119,6 +119,9 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
          pygmalion.sv はリストどおりの画面で、起動後はファイルなし。pyg620.sv は画面を 64 行短くして、
          ファイルを残したもの。画面のフォント PYGFONT.AL は FONT.0 と st8.al から作ります。場所を空ける
          ため、写しからは small.sv・マニュアルの例・.SR のソースを消します。docs/pygmalion_ja.md を参照
+       ・st74.dsk と st74fix.state を作る（Smalltalk-74。1977 年 10 月 6 日に保存されたまま）。st74.dsk は
+         st76boot.dsk の写し。st74fix.state は、resume ooze.sv の直後に、壊れた menu を Dan Ingalls と
+         同じやり方で直した Alto（Alto II XM）。docs/st74_ja.md を参照
        ・xmsmall.dsk44 を作る（Smalltalk-76。xmsmall.dsk を容量が倍の Diablo 44 にした写しで、最初の画面を
          整えて xmsmall.boot に保存する。下の「setup の作り方と、その理由」）
        ・st80.dsk44 を作る（Smalltalk-80。asprstlk.dsk を Diablo 44 にした写しで、ほかは変えない。
@@ -140,7 +143,7 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
          ALLDEFS のままより約 2000 語空く。filout も showev を使うので、SHAZAM では使えない）
      拡張を使いたくないときは --no-tweak で外せます。
 
-     一部だけ作る: 名前を並べる（st72・shazam・pygmalion・st76・st80・st72rb）。取ってくるものもそれに合わせて減ります
+     一部だけ作る: 名前を並べる（st72・shazam・pygmalion・st74・st76・st80・st72rb）。取ってくるものもそれに合わせて減ります
        ruby setup/setup.rb shazam          SHAZAM だけ
        ruby setup/setup.rb st72 st76       Smalltalk-72 と Smalltalk-76
      ネットワークに出られないときは、Contralto2 か ContrAlto の ROM フォルダをここにコピーし（構成は
@@ -161,6 +164,11 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
      Pygmalion:
        ruby altorb.rb pygmalion.dsk --cmd "RESUME PYGMALION.SV"      （または PYG620.SV）
      Pygmalion 自身の初期化が走り、menu とウインドウが描かれます（docs/pygmalion_ja.md）。
+
+     Smalltalk-74:
+       ruby altorb.rb --state st74fix.state
+     1977 年 10 月 6 日の画面が、menu を直した状態で戻ります（docs/st74_ja.md。保存されたままの、menu が
+     壊れた画面からなら ruby altorb.rb st74.dsk --xm --cmd "resume ooze.sv"）。
 
      Smalltalk-76:
        ruby altorb.rb xmsmall.dsk44 --cmd "resume xmsmall.boot"
@@ -259,6 +267,7 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
                       st80_ja.md / st80.md      Smalltalk-80
                       shazam_ja.md / shazam.md  SHAZAM
                       pygmalion_ja.md / pygmalion.md  Pygmalion
+                      st74_ja.md / st74.md  Smalltalk-74
   pygmalion/source/ Pygmalion のリストの転写（受け取ったまま。中の README.md を参照）
   st72samples/      Smalltalk-72 のマニュアルの例（「Smalltalk-72 のマニュアルの例」）
   st72text.rb       PC で書いた Smalltalk-72 のプログラムを Alto の文字に変える（とその逆）

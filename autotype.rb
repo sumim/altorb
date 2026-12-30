@@ -4,13 +4,15 @@
 #   spinel/autotype DISK OUT STEP...           (compiled with Spinel: sh spinel/build.sh)
 #
 #   STEP is one of
-#     TEXT@N    type TEXT (\r = Return, \n = LF = Down arrow, _ = Left arrow), then run at least N
+#     TEXT@N    type TEXT (\r = Return, \n = LF = Down arrow, \e = ESC, _ = Left arrow), then run at least N
 #               fields, then until the typing is done and the display has stayed on for 300 fields
 #     ?NAME@N   run until the file NAME exists on the disk (checked every 2000 fields), then N fields
 #     @N        just run N fields as above
 #     !mouse X Y@N     move the mouse to X Y (Alto screen coordinates), then as above
 #     !buttons B@N     set the mouse buttons to B (4 red, 1 yellow, 2 blue; added; 0 releases all)
-#   Boot and the first 300 fields come before the first step. OUT is never overwritten.
+#     !xm@0     (only as the first step) run as an Alto II XM even if the disk does not ask for it
+#   Boot and the first 300 fields come before the first step. OUT is never overwritten. When OUT ends in
+#   .state, the whole Alto is saved there (with its disk as OUT.dsk), as F12 of altorb.rb does.
 #
 #   Written in the subset of Ruby that Spinel compiles, so the same file runs under CRuby and, compiled,
 #   under Spinel. altorb is deterministic: the same steps give the same disk under both.

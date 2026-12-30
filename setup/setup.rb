@@ -1,6 +1,6 @@
 # setup.rb - prepares, in one run, what altorb can run from Contralto2's disks
 #
-#   ruby setup/setup.rb [st72] [shazam] [pygmalion] [st76] [st80] [st72rb] [--no-tweak] [--ruby]
+#   ruby setup/setup.rb [st72] [shazam] [pygmalion] [st74] [st76] [st80] [st72rb] [--no-tweak] [--ruby]
 #
 #   With no names it makes all five. Name the ones you want to make only those:
 #     st72     st72.dsk, Smalltalk-72: the plain SMALLTALK built from its sources with BUILD.CM, its image
@@ -17,6 +17,9 @@
 #              is not here) and the transcription of its listing in pygmalion/source/, with the changes in
 #              setup/pygmalion.rb: pygmalion.sv (the screen of the listing) and pyg620.sv (64 lines shorter,
 #              files kept). See docs/pygmalion.md
+#     st74     st74.dsk and st74fix.state, Smalltalk-74 (OOZE, as left on October 6, 1977; Alto II XM):
+#              st74.dsk is a copy of st76boot.dsk, from Humberto Naves's alto_files (fetch.rb); st74fix.state
+#              is the Alto just after resume ooze.sv with the broken menu repaired. See docs/st74.md
 #     st76     xmsmall.dsk44, Smalltalk-76: xmsmall.dsk made into a Diablo 44 (twice the space), with its
 #              first screen arranged and saved in xmsmall.boot (see "Smalltalk-76" below)
 #     st80     st80.dsk44, Smalltalk-80 (February 1981, for the Alto II XM with the 3K control RAM):
@@ -26,7 +29,7 @@
 #              whenever animation.dsk is used and st72rb/ lacks them
 #   Both disks are made from copies of animation.dsk, and xmsmall.dsk44 from a copy of xmsmall.dsk;
 #   animation.dsk and xmsmall.dsk are not changed. st80.dsk44 is made from a copy of asprstlk.dsk, which is not
-#   changed either.
+#   changed either. st74.dsk and st74fix.state are made from copies of st76boot.dsk, which is not changed.
 #
 #   --no-tweak        leave out shazamtweak.sm (usability extensions to SHAZAM, loaded by default)
 #   --ruby            type with CRuby even when spinel/autotype has been compiled
@@ -47,6 +50,7 @@ require_relative "make"
 
 ROOT = File.expand_path("..", __dir__)
 ST76_MIN = 5                                       # CRuby minutes for xmsmall.dsk44 (see ruby_min)
+ST74_MIN = 6                                       # CRuby minutes for st74fix.state
 PYG_MIN = 8                                        # CRuby minutes for pygmalion.dsk
 SETUP = __dir__
 RAMLOAD = SetupMaker::RAMLOAD
@@ -60,10 +64,10 @@ def fail!(s) = abort("setup: #{s}")
 # ---- options ----
 names = ARGV.reject { |a| a.start_with?("--") }
 flags = ARGV.select { |a| a.start_with?("--") }
-bad = names - %w[st72 shazam pygmalion st76 st80 st72rb] + (flags - %w[--no-tweak --ruby])
-fail!("unknown: #{bad.join(' ')}\nusage: ruby setup/setup.rb [st72] [shazam] [pygmalion] [st76] [st80] [st72rb] [--no-tweak] [--ruby]") unless bad.empty?
-want = names.empty? ? %w[st72 shazam pygmalion st76 st80] : names.uniq
-st72 = want.include?("st72"); shazam = want.include?("shazam"); st76 = want.include?("st76"); st80 = want.include?("st80")
+bad = names - %w[st72 shazam pygmalion st74 st76 st80 st72rb] + (flags - %w[--no-tweak --ruby])
+fail!("unknown: #{bad.join(' ')}\nusage: ruby setup/setup.rb [st72] [shazam] [pygmalion] [st74] [st76] [st80] [st72rb] [--no-tweak] [--ruby]") unless bad.empty?
+want = names.empty? ? %w[st72 shazam pygmalion st74 st76 st80] : names.uniq
+st72 = want.include?("st72"); shazam = want.include?("shazam"); st74 = want.include?("st74"); st76 = want.include?("st76"); st80 = want.include?("st80")
 pyg = want.include?("pygmalion")
 tweak = shazam && !flags.include?("--no-tweak")
 fail!("--no-tweak is for shazam") if flags.include?("--no-tweak") && !shazam
@@ -79,16 +83,20 @@ need72 = make_pyg && !st72 && !File.exist?(st72_out)  # pygmalion.dsk is made fr
 make72 ||= need72
 st76_out = File.join(ROOT, "xmsmall.dsk44")
 make_st76 = st76 && !File.exist?(st76_out)
+st74_out = File.join(ROOT, "st74fix.state")
+make_st74 = st74 && !File.exist?(st74_out) && !File.exist?(File.join(ROOT, "st74.dsk"))
 st80_out = File.join(ROOT, "st80.dsk44")
 make_st80 = st80 && !File.exist?(st80_out)
 make_disk = make72 || make_sz
-type_any = make_disk || make_pyg || make_st76                  # autotype is needed
+type_any = make_disk || make_pyg || make_st74 || make_st76                  # autotype is needed
 st72rb_files = { "OVMEM" => "VMEM", "ALLDEFS" => "ALLDEFS", "ST8.AL" => "st8.al" }
 make_st72rb = File.directory?(st72rb_dir) && st72rb_files.values.any? { |f| !File.exist?(File.join(st72rb_dir, f)) }
 fail!("there is no st72rb folder here") if want.include?("st72rb") && !File.directory?(st72rb_dir)
 
 spin = File.join(ROOT, "spinel", "autotype")
-use_spin = !flags.include?("--ruby") && File.file?(spin) && File.executable?(spin)
+# a spinel/autotype older than alto_autotype.rb lacks steps the disks now use: compile it again (or use CRuby)
+use_spin = !flags.include?("--ruby") && File.file?(spin) && File.executable?(spin) &&
+           File.mtime(spin) >= File.mtime(File.join(ROOT, "alto_autotype.rb"))
 # Spinel itself: SPINEL, next to altorb (where spinel/build.sh looks by default), or on the PATH
 spinel_compiler = lambda do
   cands = []
@@ -104,12 +112,13 @@ rom_here = ENV["ALTORB_ROM"] ? File.exist?(File.join(ENV["ALTORB_ROM"], "ACSOURC
                                 File.exist?(File.join(ROOT, "ROM", "ACSOURCE.NEW"))
 fetch = []
 fetch << "animation" if (make_disk || make_st72rb) && !File.exist?(File.join(ROOT, "animation.dsk"))
-fetch << "rom" if (make_sz || st76 || st80) && !rom_here
+fetch << "rom" if (make_sz || st74 || st76 || st80) && !rom_here
+fetch << "st76boot" if make_st74 && !File.exist?(File.join(ROOT, "st76boot.dsk"))
 fetch << "xmsmall" if make_st76 && !File.exist?(File.join(ROOT, "xmsmall.dsk"))
 fetch << "asprstlk" if make_st80 && !File.exist?(File.join(ROOT, "asprstlk.dsk"))
 
 # minutes autotype takes under CRuby (measured; Spinel: about 30 seconds in all)
-ruby_min = (make72 ? 8 : 0) + (make_sz ? (make72 ? 7 : 11) : 0) + (make_pyg ? PYG_MIN : 0) + (make_st76 ? ST76_MIN : 0)
+ruby_min = (make72 ? 8 : 0) + (make_sz ? (make72 ? 7 : 11) : 0) + (make_pyg ? PYG_MIN : 0) + (make_st74 ? ST74_MIN : 0) + (make_st76 ? ST76_MIN : 0)
 
 # ---- the plan ----
 say "altorb setup"
@@ -128,6 +137,10 @@ if pyg
                  "    pygmalion.dsk is already here; kept as it is (delete or rename it to make it again)"
 end
 say "    st72rb/      VMEM, ALLDEFS, st8.al from animation.dsk" if make_st72rb
+if st74
+  say make_st74 ? "    st74.dsk       Smalltalk-74 (st76boot.dsk as it is) and st74fix.state (the menu repaired)" :
+                  "    st74.dsk or st74fix.state is already here; kept as it is (delete or rename both to make them again)"
+end
 if st76
   say make_st76 ? "    xmsmall.dsk44  Smalltalk-76 (Diablo 44, the first screen arranged)" :
                   "    xmsmall.dsk44 is already here; kept as it is (delete or rename it to make it again)"
@@ -137,8 +150,8 @@ if st80
                   "    st80.dsk44 is already here; kept as it is (delete or rename it to make it again)"
 end
 from = []
-from << "Contralto2" if (fetch - ["asprstlk"]).any?
-from << "Humberto Naves's alto_files" if fetch.include?("asprstlk")
+from << "Contralto2" if (fetch - ["asprstlk", "st76boot"]).any?
+from << "Humberto Naves's alto_files" if fetch.include?("asprstlk") || fetch.include?("st76boot")
 say "  fetches:      " + (fetch.empty? ? "nothing (already here)" : fetch.join(", ") + " (from #{from.join(' and ')} on GitHub)")
 if type_any
   if use_spin
@@ -154,7 +167,7 @@ if type_any
     end
   end
 end
-skip = %w[st72 shazam pygmalion st76 st80] - want
+skip = %w[st72 shazam pygmalion st74 st76 st80] - want
 skip.delete("st72") if need72
 say "  skipped:      #{skip.join(', ')} (name what you want, e.g. ruby setup/setup.rb shazam)" unless skip.empty?
 say
@@ -219,6 +232,7 @@ if type_any
   ok &&= maker.st72 if make72
   ok &&= maker.shazam(tweak) if make_sz
   ok &&= maker.pygmalion if make_pyg
+  ok &&= maker.st74 if make_st74
   ok &&= maker.st76 if make_st76
   fail!(maker.error) unless ok
   FileUtils.rm_rf(work)
@@ -245,6 +259,9 @@ if File.exist?(shazam_out)
 end
 if File.exist?(pyg_out)
   say "  Pygmalion      #{run} pygmalion.dsk --cmd \"RESUME PYGMALION.SV\"   (or PYG620.SV)"
+end
+if File.exist?(st74_out)
+  say "  Smalltalk-74   #{run} --state st74fix.state   (or: st74.dsk --xm --cmd \"resume ooze.sv\", the menu broken)"
 end
 if File.exist?(st76_out)
   say "  Smalltalk-76   #{run} xmsmall.dsk44 --cmd \"resume xmsmall.boot\""

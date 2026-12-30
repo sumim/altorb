@@ -1,0 +1,97 @@
+# Smalltalk-74 の手引き
+
+Smalltalk-74 は、Xerox PARC で Smalltalk-72 の次に使われた Smalltalk です。ほどなく Smalltalk-76 に置き換えられました。Dan Ingalls によれば、救い出された 120 枚のディスクパックのうち、Smalltalk-74 が入っていたのは 1 枚だけでした。2026 年 12 月、Diego Gomez Deck さんたちが、Humberto Naves さんの alto_files にあるディスク st76boot.dsk の ooze.sv が Smalltalk-74 であることに気付き、エミュレーター Interim で動かして公開しました。Ingalls が書いているのと同じウインドウと同じ不具合があるので、その 1 枚と同じディスクだと考えています。altorb はこのディスクを、何も手を加えずにそのまま動かします。
+
+ooze.sv を再開すると、1977 年 10 月 6 日に誰かが保存したままの画面が戻ります。command.central、買い物のメモ（notes）、時計（clock）のウインドウ、Alan Kay の小切手、Scientific American の記事の書き出しです。
+
+Smalltalk-74 の中身については、Dan Ingalls の論文 "The Evolution of Smalltalk: From Smalltalk-72 through Squeak"（HOPL IV、2020 年）の 4 章に詳しく書かれています。Smalltalk-72 から変わった主な点は次のとおりです。
+
+- クラスが本物のオブジェクトになりました（Smalltalk-72 のクラスはそうではありませんでした）。ファイルに置いたクラスのメソッドを一つずつ、数秒で書き換えて定義し直せるようになりました。
+- OOZE（Ted Kaehler と Dan Ingalls）が、オブジェクトをディスクに置いて必要な分だけ主記憶に呼び込みます。Alto の約 30K バイトで、1M バイトを超えるデータを扱えました。
+- BitBlt（Dan Ingalls）が、画面の点の塊を動かすさまざまな処理を一つにまとめました。
+- テキストのウインドウで、マウスで範囲を選び、見たとおりに編集できるようになりました。
+
+Ingalls は Smalltalk-74 を「いちばん遅い Smalltalk」と呼んでいます。後継の Smalltalk-76 は Smalltalk-74 の上で模擬しながら作られ、それが Smalltalk-74 の役目を終わらせました。
+
+## 1. 用意
+
+`ruby setup/setup.rb st74` で、次の二つができます（st76boot.dsk がなければ先に取ってきます）。
+
+| ファイル | 中身 |
+|---|---|
+| st74.dsk | st76boot.dsk の写し。手を加えていません |
+| st74fix.state（と st74fix.state.dsk） | ooze.sv を再開して menu を直した直後の Alto |
+
+Smalltalk-74 は Alto II XM でしか動きません（素の Alto II では Swat に落ちます）。st74fix.state には XM であることも入っています。
+
+## 2. 起動
+
+ふつうは直した状態から始めます。
+
+```
+ruby altorb.rb --state st74fix.state
+```
+
+終えるとき、ディスクの変更は st74fix.dsk に書き出されます。st74fix.state から始め直せば、いつでも 1977 年の画面に戻れます。
+
+保存されたままの姿（menu が壊れている状態）から始めるときは、次のようにします。
+
+```
+ruby altorb.rb st74.dsk --xm --cmd "resume ooze.sv"
+```
+
+Smalltalk-74 は遅いので、spinel/altospin で動かすと快適です。CRuby では、ボタンを押してから応えるまでに数秒かかることがあります。
+
+## 3. 操作
+
+- マウスの左ボタンが RED、右ボタンが YELLOW、中ボタンが BLUE です（altorb の既定）。
+- **RED**：ウインドウを選んで前に出す。文字をクリックするとそこに挿入点が来て、ドラッグすると範囲を選びます。
+- **キーを打つ**：選んだ範囲が、打った文字に置き換わります。マウスはそのウインドウの中に置いておきます。
+- **ESC**：いま打った文字を選びます。
+- **YELLOW を押したまま**：menu（undo copy paste cut do it (...) open include）が出ます。言葉の上で放すと、それを実行します。do it は、選んだ範囲を Smalltalk の式として実行します。
+- menu は、前に選んだ項目がマウスの位置に来るように開きます（st74fix.state で最初に開いたときは undo）。続けて do it するときは、開いたその場で放せば済みます。
+- ボタンは少し長めに押してください。オブジェクトをディスクから呼び込む間、応えが遅れます。
+
+打つとき、`_` は ←、`"` は ☞、`?` は ⇒、`@` はタートル（笑顔の記号）になります。
+
+## 4. 試せること
+
+どれも、command.central の中で式を打ち、ESC で選び、YELLOW の menu から do it で実行します。
+
+- **足し算**：`disp clear. cr. (3+4) print.` 画面の上の方に 7 が出ます。
+- **タートル**：`@ wide 1. for i to 100 do (@ go i*3 turn 89)` ウインドウの上に渦巻きを描きます。
+- **記事と小切手**：`@ erase. showsa showcheck` command.central にもともとある行です。画面を消して、Scientific American の記事と Alan Kay の小切手を描き直します。
+
+## 5. 壊れた menu と、その直し方
+
+保存されたままの ooze.sv では、menu が壊れています。言葉を指しても、別の所が応えます。Ingalls の論文の付録 A.2 によれば、これは再開するたびに起きる不具合で、Ingalls はウインドウの中に menu を作り直す行を見つけ、壊れた menu から注意深く do it して直しました。st74fix.state は、同じ行を同じように実行して直したものです。
+
+1. command.central を RED でクリックし、`clearscreen` の語を RED でドラッグして選びます。
+2. 次の行を打ちます（command.central にもともとある行と同じで、userpeditor.ft の editmenu の定義と同じものです）。
+   ```
+   peditor evals ("editmenu _ menu 'undo
+   copy
+   paste
+   cut
+   do it
+   (...)
+   open
+   include' 1.)
+   ```
+3. ESC で、打った行を選びます。
+4. ウインドウの中で YELLOW を押したままにします。menu の右に黒い四角が出ます。壊れた menu では、マウスが menu の中にあると判断される範囲が、言葉の右にずれているためです。
+5. その黒い四角にマウスを入れ、上下に動かします。言葉が一つずつ反転します。**paste** が反転したところで放すと、二つ下の **do it** が実行されます。
+
+直したあとは、menu を開くと反転が正しく言葉の上に出ます。st74fix.state では、直しの行の上に `clearscreen` を打ち戻して選んであります（ウインドウがその行から下で描き直され、壊れた menu の絵もほぼ消えます）。そのまま打てば、選んだ `clearscreen` が打った式に置き換わります。直した menu を最初に開くと、先頭の undo がマウスの位置に来ます。do it はその四つ下です。
+
+## 6. Swat に落ちたとき
+
+操作の順によっては、デバッガー Swat の画面に変わり、「Break at ULOK+11」と出ることがあります。OOZE がロックを外そうとしたオブジェクトが、ロックの表に見つからなかったときに止まる所です。ディスクに残っている 1977 年の Swat の記録にも同じ止まり方があり、元のシステムの弱いところのようです。
+
+altorb で試したところでは、直した直後に渦巻き、記事の順に進めると止まりませんでした。足し算をしてから記事を出すと止まりました。止まったら、st74fix.state から始め直してください。
+
+## 7. 出典と謝辞
+
+- ディスク：Humberto Naves さんの [alto_files](https://github.com/hsnaves/alto_files)（disks/fixed/st76boot.dsk）。fetch.rb が、固定したコミットから SHA-256 を照合して取ってきます。
+- Smalltalk-74 をこのディスクに見つけ、動かしたのは、Diego Gomez Deck さんたちです。[Interim](https://github.com/DiegoGomezDeck/Interim) で動かせます。altorb は、どのディスクのどのファイルかと、menu の直し方の手がかりを、その公開された記録から得ました。コードは使っていません。
+- Dan Ingalls, "The Evolution of Smalltalk: From Smalltalk-72 through Squeak", Proc. ACM Program. Lang. 4, HOPL, Article 85 (2020), [doi:10.1145/3386335](https://doi.org/10.1145/3386335)。Smalltalk-74 は 4 章、ディスクと menu の直しは付録 A.2。

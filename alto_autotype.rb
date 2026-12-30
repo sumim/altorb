@@ -8,7 +8,7 @@ require_relative "core_state"
 require_relative "alto_typist"
 
 module AutoType
-  # "\r" and "\n" written as two characters in a step -> the characters themselves
+  # "\r", "\n" and "\e" (ESC) written as two characters in a step -> the characters themselves
   #: (String) -> String
   def self.unescape(s)
     out = String.new
@@ -21,6 +21,8 @@ module AutoType
           out << "\r"; i += 2; next
         elsif n == "n"
           out << "\n"; i += 2; next
+        elsif n == "e"
+          out << "\e"; i += 2; next
         end
       end
       out << c
@@ -59,13 +61,21 @@ module AutoType
     false
   end
 
-  # type STEPS into DISK and save the disk as OUT. "" when done, otherwise what went wrong
+  # type STEPS into DISK and save the disk as OUT (or, when OUT ends in .state, the whole Alto as a state file
+  # OUT with its disk OUT.dsk, as F12 of altorb.rb saves it). A first step "!xm@0" makes the Alto an
+  # Alto II XM even when the disk does not ask for it. "" when done, otherwise what went wrong
   #: (String, String, Array[String]) -> String
   def self.run(disk_path, out_path, steps)
     return "Disk image not found: #{disk_path}" unless File.exist?(disk_path)
     return "#{out_path} already exists (it is never overwritten)" if File.exist?(out_path)
+    state = out_path.end_with?(".state")
+    return "#{out_path}.dsk already exists (it is never overwritten)" if state && File.exist?(out_path + ".dsk")
     a = Alto.new(DiabloImage.new(disk_path))
-    a.enable_xm if a.disk.wants_xm?
+    if !steps.empty? && steps[0].to_s == "!xm@0"
+      a.enable_xm
+      steps = steps[1, steps.size - 1] || []
+    end
+    a.enable_xm if a.disk.wants_xm? && !a.xm?
     ty = Typist.new(a)
     a.boot
     t0 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -127,7 +137,11 @@ module AutoType
       end
       puts "   (display off for too long)" unless ok
     end
-    a.disk.save(out_path)
+    if state
+      a.save_core(out_path)
+    else
+      a.disk.save(out_path)
+    end
     puts "Wrote #{out_path}"
     ""
   end

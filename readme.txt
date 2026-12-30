@@ -102,7 +102,7 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
 
      It does all of the following. Files that are already here are never overwritten.
        - fetches the ROMs, animation.dsk and xmsmall.dsk from Contralto2, and asprstlk.dsk (Smalltalk-80)
-         from Humberto Naves's alto_files (fetch.rb)
+         and st76boot.dsk (Smalltalk-74) from Humberto Naves's alto_files (fetch.rb)
        - makes st72.dsk and shazam.dsk (both copies of animation.dsk; animation.dsk is not changed):
            st72.dsk       Smalltalk-72: builds the plain (non-animation) SMALLTALK from the sources of
                           the time with setup/BUILD.CM, builds it up from ALLDEFS and saves small.sv; also puts
@@ -127,6 +127,9 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
          and pyg620.sv (the screen 64 lines shorter; files kept). PYGFONT.AL, the screen font, is made from
          FONT.0 and st8.al. To make room, small.sv, the examples and the .SR sources are removed from the
          copy. See docs/pygmalion.md
+       - makes st74.dsk and st74fix.state (Smalltalk-74, as left on October 6, 1977): st74.dsk is a copy
+         of st76boot.dsk; st74fix.state is the Alto (an Alto II XM) just after resume ooze.sv, with the
+         broken menu repaired the way Dan Ingalls repaired it. See docs/st74.md
        - makes xmsmall.dsk44 (Smalltalk-76: xmsmall.dsk as a Diablo 44, with twice the space, and its
          first screen arranged and saved in xmsmall.boot; see "How setup makes the disks, and why")
        - makes st80.dsk44 (Smalltalk-80: asprstlk.dsk as a Diablo 44, nothing else changed; asprstlk.dsk
@@ -150,7 +153,7 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
          does not work in SHAZAM either
      To leave out the extensions, use --no-tweak.
 
-     To make only some: name them (st72, shazam, pygmalion, st76, st80, st72rb). What is fetched shrinks accordingly
+     To make only some: name them (st72, shazam, pygmalion, st74, st76, st80, st72rb). What is fetched shrinks accordingly
        ruby setup/setup.rb shazam          only SHAZAM
        ruby setup/setup.rb st72 st76       Smalltalk-72 and Smalltalk-76
      Without network access: copy the ROM folder of Contralto2 or ContrAlto here (same layout: AltoI/,
@@ -171,6 +174,11 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
      Pygmalion:
        ruby altorb.rb pygmalion.dsk --cmd "RESUME PYGMALION.SV"      (or PYG620.SV)
      Pygmalion initializes itself and draws its menu and windows (see docs/pygmalion.md).
+
+     Smalltalk-74:
+       ruby altorb.rb --state st74fix.state
+     The screen of October 6, 1977 comes back, with the menu repaired (see docs/st74.md; the screen as
+     it was saved, menu broken: ruby altorb.rb st74.dsk --xm --cmd "resume ooze.sv").
 
      Smalltalk-76:
        ruby altorb.rb xmsmall.dsk44 --cmd "resume xmsmall.boot"
@@ -275,6 +283,7 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
                       st80.md / st80_ja.md      Smalltalk-80
                       shazam.md / shazam_ja.md  SHAZAM
                       pygmalion.md / pygmalion_ja.md  Pygmalion
+                      st74.md / st74_ja.md  Smalltalk-74
   pygmalion/source/ the transcription of the listing of Pygmalion (kept as received; see its README.md)
   st72samples/      examples from the Smalltalk-72 manual ("Examples from the Smalltalk-72 manual")
   st72text.rb       converts Smalltalk-72 programs written on your machine to Alto characters (and back)

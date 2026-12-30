@@ -1,4 +1,4 @@
-# make.rb - the disks setup makes (st72.dsk, shazam.dsk, pygmalion.dsk, xmsmall.dsk44, st80.dsk44), step by step.
+# make.rb - the disks setup makes (st72.dsk, shazam.dsk, pygmalion.dsk, st74.dsk, xmsmall.dsk44, st80.dsk44), step by step.
 #   Shared by setup/setup.rb (CRuby) and spinel/setupspin.rb (compiled with Spinel; the setup of the
 #   Android version). Written in the subset of Ruby that Spinel compiles.
 #
@@ -18,6 +18,7 @@ class SetupMaker
   # animation SMALLTALK. on animation.dsk, byte for byte.)
   ANIM_SMALLTALK_SHA = "2d8db3a1f40ff360eefd336983bb4d498ea256c28c1bb53c5a6fc63796d4e81e"
   XMSMALL_SHA = "1b7d31b72022427052401c55f76e01d0e1fe80e67292ac0c92cab16e7a0c5bbe"           # xmsmall.dsk (fetch.rb)
+  ST76BOOT_SHA = "2de6e51c172020c1e5e6e8df1bc65870bd275a033b89015d5819f7b74005f549"         # st76boot.dsk (fetch.rb)
   ASPRSTLK_SHA = "b6d4317c8e28b72451b609f97d0c67b151f3578cc2e20ac6cc45fb2a446f6320"          # asprstlk.dsk (fetch.rb)
   RAMLOAD = "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V"
 
@@ -282,7 +283,44 @@ class SetupMaker
     names.each { |n| d.rm(n) if n == "pygenv." || n.match?(/\Apyg[0-9]+\.\z/) }
   end
 
-  # 7. Smalltalk-76: xmsmall.dsk as a Diablo 44, and its first screen arranged. On the Diablo 31 pack the
+  # 7. Smalltalk-74: st76boot.dsk (Humberto Naves's alto_files) holds ooze.sv, the Smalltalk-74 of October 6,
+  #    1977 (OOZE). st74.dsk is a copy of it as it is (resume ooze.sv there: the menu is broken, as it was
+  #    left). st74fix.state is the Alto a moment after that resume, with the menu repaired the way Dan Ingalls
+  #    repaired it: the repair is a line already in the command.central window (it remakes editmenu as
+  #    userpeditor.ft does). Smalltalk-74 runs only on the Alto II XM (as a plain Alto II it falls into Swat).
+  #: () -> bool
+  def st74
+    src = path("st76boot.dsk")
+    unless Digest::SHA256.hexdigest(File.binread(src)) == ST76BOOT_SHA
+      return fail("st76boot.dsk is not the one fetch.rb downloads (running a disk changes it). Rename it and run " \
+                  "setup again: it downloads st76boot.dsk again")
+    end
+    File.binwrite(path("st74.dsk"), File.binread(src))
+    say "Wrote st74.dsk (a copy of st76boot.dsk)"
+    inp = wpath("st74in.dsk")
+    File.binwrite(inp, File.binread(src))
+    say "Smalltalk-74: resume ooze.sv, repair the menu, save st74fix.state:"
+    # The broken menu: where it takes the mouse to be inside it lies right of its words. There, with the
+    # yellow button held, the marked word follows the mouse two lines above the one chosen: paste marked =
+    # do it. The repair line is typed over the word clearscreen (selected by dragging with red) and selected
+    # with ESC. Then clearscreen is typed back over it (the window is drawn again below that line, over most
+    # of the picture of the broken menu) and selected, ready to be typed over. _ is typed for ←, " for ☞.
+    steps = ["!xm@0", "resume ooze.sv\\r@1500",
+             "!mouse 200 300@30", "!buttons 4@150", "!buttons 0@150",                  # command.central to the front
+             "!mouse 31 104@30", "!buttons 4@150", "!mouse 60 104@30", "!mouse 96 104@60", "!buttons 0@150",
+             "peditor evals (\"editmenu _ menu 'undo\\rcopy\\rpaste\\rcut\\rdo it\\r(...)\\ropen\\rinclude' 1.)@300",
+             "\\e@600",
+             "!mouse 200 250@30", "!buttons 1@200", "!mouse 290 250@60", "!mouse 290 220@100", "!buttons 0@900",
+             "!mouse 200 300@30", "clearscreen@300", "\\e@600"]
+    out = path("st74fix.state")
+    ok = @runner.run("Smalltalk-74", inp, out, steps)
+    return fail("autotype stopped during: Smalltalk-74") unless ok && File.exist?(out)
+    say "Wrote st74fix.state (+ st74fix.state.dsk)"
+    say ""
+    true
+  end
+
+  # 8. Smalltalk-76: xmsmall.dsk as a Diablo 44, and its first screen arranged. On the Diablo 31 pack the
   #    free-page table claims 1 page free; to44 rebuilds it from the labels (AltoFS::Disk#to44).
   #: () -> bool
   def st76

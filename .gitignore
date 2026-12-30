@@ -7,6 +7,7 @@ st72rb/VMEM
 st72rb/ALLDEFS
 st72rb/st8.al
 st72rb/utf8/
+st74fix.state
 
 # Made by altorb while running
 alto.state
