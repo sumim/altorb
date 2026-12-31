@@ -6,7 +6,7 @@ ooze.sv を再開すると、1977 年 10 月 6 日に誰かが保存したまま
 
 Smalltalk-74 の中身については、Dan Ingalls の論文 "The Evolution of Smalltalk: From Smalltalk-72 through Squeak"（HOPL IV、2020 年）の 4 章に詳しく書かれています。Smalltalk-72 から変わった主な点は次のとおりです。
 
-- メッセージを運ぶ messenger が、本物のオブジェクトになりました。Alan Kay は HOPL の論文（1993 年）で、Smalltalk-74 で加わったものとして、本物の messenger オブジェクトと、クラスごとのメッセージの辞書を挙げています。messenger は Smalltalk-72 では一般化した起動記録（activation record）のようなもので、送り手（SENDER）を結び付けることで、受け手が相手に応じて扱いを変えられる、と Kay は説明しています。Ingalls も、起動記録が本物のクラスのインスタンスになったと書いています。altorb で確かめると、Smalltalk-72 と同じく `AREC` で今の起動記録が取り出せ、`(AREC is arec) print` は true、`(arec is class) print` も true になります。機械語のインタープリターの名前にも、arec のメッセージの辞書（ARDICT）と、その処理（AREV など）があります。
+- メッセージを運ぶ messenger が、本物のオブジェクトになりました。Alan Kay は HOPL の論文（1993 年）で、Smalltalk-74 で加わったものとして、本物の messenger オブジェクトと、クラスごとのメッセージの辞書を挙げています。messenger は Smalltalk-72 では一般化した起動記録（activation record）のようなもので、送り手（SENDER）を結び付けることで、受け手が相手に応じて扱いを変えられる、と Kay は説明しています。Ingalls も、起動記録が本物のクラスのインスタンスになったと書いています。altorb で確かめると、Smalltalk-72 と同じく `AREC` で今の起動記録が取り出せ、`(AREC is arec) print` は true、`(arec is class) print` も true になります。機械語のインタープリターの名前にも、arec のメッセージの辞書（ARDICT）と、その処理（AREV など）があります。動いている系でその辞書を読み出すと、arec が答えるのは Nextval・Nextok・Nextpeek・Peek・evaluate・Return（どれも機械語のプリミティブ）と、⒮・is・Sfordbug（Smalltalk で書かれたメソッド）でした。呼び出し側のメッセージから次の値や語を取り出す、評価する、値を返すといった、Smalltalk-72 ではインタープリターの中に隠れていた働きを、起動記録が自分のメッセージとして受け持っています。
 - クラスが本物のオブジェクトになりました（Smalltalk-72 のクラスはそうではありませんでした）。ファイルに置いたクラスのメソッドを一つずつ、数秒で書き換えて定義し直せるようになりました。
 - OOZE（Ted Kaehler と Dan Ingalls）が、オブジェクトをディスクに置いて必要な分だけ主記憶に呼び込みます。Alto の約 30K バイトで、1M バイトを超えるデータを扱えました。
 - BitBlt（Dan Ingalls）が、画面の点の塊を動かすさまざまな処理を一つにまとめました。
