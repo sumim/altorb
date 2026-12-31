@@ -40,10 +40,12 @@ public class SetupActivity extends Activity {
     static final String[][] ITEMS = {      // 名前, 見せる名前, 元のディスク
         { "st72", "Smalltalk-72  (st72.dsk)", "animation.dsk" },
         { "shazam", "SHAZAM, the Smalltalk-72 animation system  (shazam.dsk)", "animation.dsk" },
+        { "pygmalion", "Pygmalion, D. C. Smith's icon-based programming  (pygmalion.dsk)", "animation.dsk" },
+        { "st74", "Smalltalk-74, as left on October 6, 1977  (st74fix.state)", "st76boot.dsk" },
         { "st76", "Smalltalk-76  (xmsmall.dsk44)", "xmsmall.dsk" },
         { "st80", "Smalltalk-80  (st80.dsk44)", "asprstlk.dsk" },
     };
-    static final String[] MADE = { "st72.dsk", "shazam.dsk", "xmsmall.dsk44", "st80.dsk44" };
+    static final String[] MADE = { "st72.dsk", "shazam.dsk", "pygmalion.dsk", "st74fix.state", "xmsmall.dsk44", "st80.dsk44" };
 
     TextView log;
     ScrollView scroll;
@@ -217,7 +219,7 @@ public class SetupActivity extends Activity {
         say("Downloaded " + got + " files (" + kept + " already here).");
         // 2. altorb のファイル（setup/ と st72samples/）を写す
         File data = new File(getFilesDir(), "setupdata");
-        for (String sub : new String[] { "setup", "st72samples" }) {
+        for (String sub : new String[] { "setup", "st72samples", "pygmalion/source" }) {
             File to = new File(data, sub);
             to.mkdirs();
             String[] list = getAssets().list(sub);
@@ -256,7 +258,7 @@ public class SetupActivity extends Activity {
         File args = new File(d, "args.txt");
         if (!args.exists()) {
             for (String[] pr : AltoActivity.PRESETS) {
-                if (!new File(d, pr[1]).exists()) continue;
+                if (!new File(d, pr[1].startsWith("--") ? pr[2] : pr[1]).exists()) continue;
                 StringBuilder s = new StringBuilder();
                 for (int i = 1; i < pr.length; i++) s.append(pr[i]).append('\n');
                 try (OutputStream o = new FileOutputStream(args)) { o.write(s.toString().getBytes(StandardCharsets.UTF_8)); }

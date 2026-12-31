@@ -8,11 +8,11 @@ altorb の Android 版
   altorb を Android のアプリにしたものです。中で動くのは altospin（altorb を Spinel でコンパイルしたもの。
   spinel/ を参照）です。64 ビットの ARM の CPU を持つ
   スマートフォン向けです（arm64-v8a、Android 7 以降。エミュレーターや一部の Chromebook 向けに x86_64 も
-  入っています）。試作版で、デバッグ鍵で署名してあり、手で入れます（Google Play からではありません）。
+  入っています）。試作版で、手で入れます（Google Play からではありません）。
 
   アプリには Xerox のファイルを入れていません。初めて起動したときに、Alto の ROM と元のディスクを
   （fetch.rb と同じところから）ダウンロードし、PC の setup/setup.rb と同じ手順で、altorb で動かすディスク
-  （st72.dsk、shazam.dsk、xmsmall.dsk44、st80.dsk44）を作ります。
+  （st72.dsk、shazam.dsk、pygmalion.dsk、st74fix.state、xmsmall.dsk44、st80.dsk44）を作ります。
 
 
 ■ ファイル
@@ -29,7 +29,7 @@ altorb の Android 版
 
 ■ 初めての起動（setup）
 
-  setup の画面に四つのシステムが並びます。「Download and make the disks」で、要るものをダウンロードし
+  setup の画面に六つのシステムが並びます。「Download and make the disks」で、要るものをダウンロードし
   （約 8 MB）、それぞれ SHA-256 を照合してから、手順を進めます（スマートフォンで 1〜2 分）。
   終わったら「altorb を開く」で Alto を開きます。作らなかったものは、メニューの Set up disks ... から
   この画面に戻って作れます。すでにあるディスクはそのまま残します。

@@ -22,7 +22,7 @@
 #     lib/ABI/libSDL2.so, libc++_shared.so
 #     lib/ABI/libsetupspin.so  spinel/setupspin.rb as a program (not a library): SetupActivity runs it
 #     assets/fetch.txt         what to download: "rom|disk NAME SHA-256 URL", from fetch_list.rb
-#     assets/setup/, assets/st72samples/   altorb's own files the setup steps use
+#     assets/setup/, assets/st72samples/, assets/pygmalion/source/   altorb's own files the setup steps use
 #     assets/docs/, viewer.html, marked.min.js   the manuals and what shows them
 #     classes.dex              SDL's Java sources and java/jp/sumim/altorb/*.java
 #   No Xerox file goes in: the app downloads the ROMs and disks itself (SetupActivity).
@@ -85,11 +85,12 @@ for ABI in $ABIS; do
 done
 
 # assets: the download list and altorb's files for the setup steps
-rm -rf $B/assets && mkdir -p $B/assets/setup $B/assets/st72samples
+rm -rf $B/assets && mkdir -p $B/assets/setup $B/assets/st72samples $B/assets/pygmalion/source
 ruby -e 'require ARGV[0]
   ROM_FILES.each { |n, s| puts "rom ROM/#{n} #{s} #{RAW}#{ROM_DIR}#{n}" }
   DISKS.each { |n, s, base| puts "disk #{n} #{s} #{base}#{n}" }' $TOP/fetch_list.rb > $B/assets/fetch.txt
-for f in BUILD.CM ABUILD.CM adisp-fix.diff shazamfix.sm shazamtweak.sm shazammenus.txt; do cp $TOP/setup/$f $B/assets/setup/; done
+for f in BUILD.CM ABUILD.CM adisp-fix.diff shazamfix.sm shazamtweak.sm shazammenus.txt pygenv.txt pygfactorial.txt; do cp $TOP/setup/$f $B/assets/setup/; done
+cp $TOP/pygmalion/source/muse-transcription.md $B/assets/pygmalion/source/
 cp $TOP/st72samples/*.txt $B/assets/st72samples/
 # the manuals (the menu's Manuals): docs/*.md with their pictures, android/readme as android_readme.txt,
 #   the page that shows them and marked (third_party/marked, MIT licence), which turns Markdown into HTML

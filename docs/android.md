@@ -2,14 +2,14 @@
 
 (日本語版: [android_ja.md](android_ja.md))
 
-The manuals ([Smalltalk-72](st72.md), [SHAZAM](shazam.md), [Smalltalk-76](st76.md), [Smalltalk-80](st80.md))
+The manuals ([Smalltalk-72](st72.md), [SHAZAM](shazam.md), [Pygmalion](pygmalion.md), [Smalltalk-74](st74.md), [Smalltalk-76](st76.md), [Smalltalk-80](st80.md))
 are written for altorb on a PC: a mouse with three buttons, a keyboard, function keys and command lines.
 In altorb for Android, the app, read them as below. How to install and use the app is in
 [android/readme.txt](../android/readme.txt).
 
 ## Starting
 
-The setup of the app makes the disks (st72.dsk, shazam.dsk, xmsmall.dsk44, st80.dsk44) in Documents/altorb.
+The setup of the app makes the disks (st72.dsk, shazam.dsk, pygmalion.dsk, st74fix.state, xmsmall.dsk44, st80.dsk44) in Documents/altorb.
 Where a manual gives a command line, such as `spinel/altospin xmsmall.dsk44 --cmd "resume xmsmall.boot"`,
 choose that system in **Start with ...** in the menu (the button at the top right). Options such as `--cmd`,
 `--state` or `--full-speed` are written with **Edit ...** there, one per line.

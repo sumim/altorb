@@ -8,11 +8,11 @@ altorb for Android
   altorb as an Android app. What runs inside is altospin, altorb compiled with Spinel (spinel/),
   for phones with a 64-bit ARM CPU
   (arm64-v8a, Android 7 or later; the APK also has x86_64 for emulators and some Chromebooks).
-  It is a test build, signed with a debug key, installed by hand (not from Google Play).
+  It is a test build, installed by hand (not from Google Play).
 
   The app has no Xerox files in it. On the first start it downloads the Alto ROMs and the original disks
   (from the same places as fetch.rb) and makes the disks altorb runs (st72.dsk, shazam.dsk,
-  xmsmall.dsk44, st80.dsk44) with the same steps as setup/setup.rb on a PC.
+  pygmalion.dsk, st74fix.state, xmsmall.dsk44, st80.dsk44) with the same steps as setup/setup.rb on a PC.
 
 
 * Files
@@ -30,7 +30,7 @@ altorb for Android
 
 * First start (the setup)
 
-  The setup screen lists the four systems. "Download and make the disks" downloads what they need
+  The setup screen lists the six systems. "Download and make the disks" downloads what they need
   (about 8 MB), checks each file against its SHA-256, and runs the steps (a minute or two on a phone).
   Then "Start altorb" opens the Alto. The screen comes back from the menu (Set up disks ...) to make
   what was left out. Disks already there are kept.

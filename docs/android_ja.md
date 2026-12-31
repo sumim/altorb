@@ -2,14 +2,14 @@
 
 (English: [android.md](android.md))
 
-マニュアル（[Smalltalk-72](st72_ja.md)、[SHAZAM](shazam_ja.md)、[Smalltalk-76](st76_ja.md)、[Smalltalk-80](st80_ja.md)）は、
+マニュアル（[Smalltalk-72](st72_ja.md)、[SHAZAM](shazam_ja.md)、[Pygmalion](pygmalion_ja.md)、[Smalltalk-74](st74_ja.md)、[Smalltalk-76](st76_ja.md)、[Smalltalk-80](st80_ja.md)）は、
 PC の altorb 向けに書いています。三つボタンのマウス、キーボード、ファンクションキー、コマンドラインを使う前提です。
 altorb の Android 版（アプリ）では、次のように読み替えてください。アプリの入れ方と使い方は
 [android/readme_ja.txt](../android/readme_ja.txt) にあります。
 
 ## 起動
 
-ディスク（st72.dsk、shazam.dsk、xmsmall.dsk44、st80.dsk44）は、アプリの setup が Documents/altorb に作ります。
+ディスク（st72.dsk、shazam.dsk、pygmalion.dsk、st74fix.state、xmsmall.dsk44、st80.dsk44）は、アプリの setup が Documents/altorb に作ります。
 マニュアルに `spinel/altospin xmsmall.dsk44 --cmd "resume xmsmall.boot"` のようなコマンドラインがあるところでは、
 メニュー（右上のボタン）の **起動の設定 ...** でそのシステムを選びます。`--cmd`・`--state`・`--full-speed` などの
 オプションは、そこの **書き換える ...** で 1 行に 1 つずつ書きます。

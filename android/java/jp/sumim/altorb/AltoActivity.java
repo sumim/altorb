@@ -46,6 +46,9 @@ public class AltoActivity extends SDLActivity {
     static final String[][] PRESETS = {
         { "Smalltalk-72", "st72.dsk", "--cmd", "RESUME SMALL.SV" },
         { "SHAZAM", "shazam.dsk", "--cmd", "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V", "--cmd", "RESUME ASMALL.SV" },
+        { "Pygmalion", "pygmalion.dsk", "--cmd", "RESUME PYGMALION.SV" },
+        { "Pygmalion (620 lines)", "pygmalion.dsk", "--cmd", "RESUME PYG620.SV" },
+        { "Smalltalk-74", "--state", "st74fix.state" },
         { "Smalltalk-76", "xmsmall.dsk44", "--cmd", "resume xmsmall.boot" },
         { "Smalltalk-80", "st80.dsk44", "--cmd", "@load.cm@" },
     };
@@ -218,7 +221,7 @@ public class AltoActivity extends SDLActivity {
             choices.add(h); labels.add(show(h));
         }
         for (String[] p : PRESETS) {
-            if (!new File(dir(), p[1]).exists()) continue;
+            if (!new File(dir(), p[1].startsWith("--") ? p[2] : p[1]).exists()) continue;
             List<String> a = new ArrayList<>(Arrays.asList(p).subList(1, p.length));
             if (choices.contains(a)) continue;
             choices.add(a); labels.add(p[0] + ": " + show(a));
@@ -275,7 +278,7 @@ public class AltoActivity extends SDLActivity {
 
     static final String[][] MANUALS = {
         { "Reading them on Android / Android での読み替え", "android" },
-        { "Smalltalk-72", "st72" }, { "SHAZAM", "shazam" }, { "Smalltalk-76", "st76" }, { "Smalltalk-80", "st80" },
+        { "Smalltalk-72", "st72" }, { "SHAZAM", "shazam" }, { "Pygmalion", "pygmalion" }, { "Smalltalk-74", "st74" }, { "Smalltalk-76", "st76" }, { "Smalltalk-80", "st80" },
         { "altorb for Android", "android_readme" }, { "Licences / ライセンス", "notices" },
     };
     android.app.Dialog docDialog;
