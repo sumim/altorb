@@ -1,6 +1,6 @@
 # autotype.rb - types a list of steps into the Alto without a window and saves the disk
 #
-#   ruby autotype.rb DISK OUT STEP...          (CRuby)
+#   ruby autotype.rb DISK OUT STEP...          (CRuby; DISK may be a state file NAME.state: go on from it)
 #   spinel/autotype DISK OUT STEP...           (compiled with Spinel: sh spinel/build.sh)
 #
 #   STEP is one of

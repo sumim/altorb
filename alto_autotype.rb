@@ -61,7 +61,7 @@ module AutoType
     false
   end
 
-  # type STEPS into DISK and save the disk as OUT (or, when OUT ends in .state, the whole Alto as a state file
+  # type STEPS into DISK (or into the Alto of a state file DISK.state, from that moment) and save the disk as OUT (or, when OUT ends in .state, the whole Alto as a state file
   # OUT with its disk OUT.dsk, as F12 of altorb.rb saves it). A first step "!xm@0" makes the Alto an
   # Alto II XM even when the disk does not ask for it. "" when done, otherwise what went wrong
   #: (String, String, Array[String]) -> String
@@ -70,14 +70,16 @@ module AutoType
     return "#{out_path} already exists (it is never overwritten)" if File.exist?(out_path)
     state = out_path.end_with?(".state")
     return "#{out_path}.dsk already exists (it is never overwritten)" if state && File.exist?(out_path + ".dsk")
-    a = Alto.new(DiabloImage.new(disk_path))
+    from_state = disk_path.end_with?(".state")      # a state file (with its .state.dsk): go on from that moment
+    return "State file's disk not found: #{disk_path}.dsk" if from_state && !File.exist?(disk_path + ".dsk")
+    a = from_state ? Alto.from_core(disk_path) : Alto.new(DiabloImage.new(disk_path))
     if !steps.empty? && steps[0].to_s == "!xm@0"
       a.enable_xm
       steps = steps[1, steps.size - 1] || []
     end
     a.enable_xm if a.disk.wants_xm? && !a.xm?
     ty = Typist.new(a)
-    a.boot
+    a.boot unless from_state
     t0 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
     # run at least MIN fields, then until typing is done and the display (DASTART, 420) has been on 300 fields
