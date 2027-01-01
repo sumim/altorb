@@ -177,7 +177,7 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
      Pygmalion initializes itself and draws its menu and windows (see docs/pygmalion.md).
 
      Smalltalk-74:
-       ruby altorb.rb --state st74fix.state
+       ruby altorb.rb --state st74fix.state --clock-year 1977
      The screen of October 6, 1977 comes back, with the menu repaired (see docs/st74.md; the screen as
      it was saved, menu broken: ruby altorb.rb st74.dsk --xm --cmd "resume ooze.sv").
 
@@ -367,6 +367,9 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
                           (each later one about 30 million instructions after the previous, to wait for
                           the restart after RAMLOAD). Until the last one is typed, keys and the mouse are
                           ignored (the window title says "please wait")
+    --clock-year YEAR     with --state (or --snap): set the OS clock to now, in the year YEAR. The OS
+                          gets the time from the network, which altorb does not have; Smalltalk-74's
+                          clock knows only 1977 (--clock-year 1977)
     --date "mm/dd hhmm"   the date typed at boot (default: now). Only the 1975 OS (st72.dsk, shazam.dsk)
                           asks for the date, so other OSes get none (unless --date is given)
     --buttons alto        the Alto's button order (left = red, middle = yellow, right = blue)

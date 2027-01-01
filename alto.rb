@@ -424,6 +424,36 @@ class Alto
     end
   end
 
+  # ---------- OS の時計（--clock-year） ----------
+  # Alto の OS は、1901 年 1 月 1 日からの秒数を 0572（上位）と 0573（下位）に持ち、毎秒進める。本来は起動時に
+  # ネットワークの時刻サーバーから取る。now は "月 日 時 分 秒"（その地の時刻）。年は year に置き換える
+  # （Smalltalk-74 の時計 userclock.ft は 1977 年しか扱わず、ほかの年では Date not set と出す）。
+  # 置き換えた年に 2 月 29 日が無ければ 28 日にする
+  #: (Integer, String) -> void
+  def set_os_clock(year, now)
+    f = now.split(" ").map { |x| x.to_i }
+    mdays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+    mdays[1] = 29 if leap
+    mon = f[0]; day = f[1]
+    day = mdays[mon - 1] if day > mdays[mon - 1]
+    days = 0
+    y = 1901
+    while y < year
+      days += (y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)) ? 366 : 365
+      y += 1
+    end
+    i = 0
+    while i < mon - 1
+      days += mdays[i]
+      i += 1
+    end
+    days += day - 1
+    s = days * 86400 + f[2] * 3600 + f[3] * 60 + f[4]
+    wr(0o572, (s >> 16) & M)
+    wr(0o573, s & M)
+  end
+
   # ---------- 起動: ディスクの 0 番セクタを読み、PC=1 から（NOVEM の DiskBoot と同じ効果） ----------
   def boot
     h, l, d = @disk.read_sector(0)

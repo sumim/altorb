@@ -167,7 +167,7 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
      Pygmalion 自身の初期化が走り、menu とウインドウが描かれます（docs/pygmalion_ja.md）。
 
      Smalltalk-74:
-       ruby altorb.rb --state st74fix.state
+       ruby altorb.rb --state st74fix.state --clock-year 1977
      1977 年 10 月 6 日の画面が、menu を直した状態で戻ります（docs/st74_ja.md。保存されたままの、menu が
      壊れた画面からなら ruby altorb.rb st74.dsk --xm --cmd "resume ooze.sv"）。
 
@@ -350,6 +350,9 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
     --cmd "命令"          起動したあと Executive に打つ命令。何度でも書ける
                           （2 つ目からは前の命令の約 3000 万命令後に打つ。RAMLOAD の再起動を待つため）
                           打ち終わるまでは、キーとマウスを受け付けない（窓のタイトルに please wait と出る）
+    --clock-year YEAR     --state（または --snap）で始めるとき、OS の時計を今の時刻にする。年は YEAR に
+                          する。OS は時刻をネットワークから取るが、altorb にはネットワークが無いため。
+                          Smalltalk-74 の時計は 1977 年しか扱えない（--clock-year 1977）
     --date "mm/dd hhmm"   起動時に打つ日付（既定は今の時刻）。日付を聞くのは 1975 年の OS（st72.dsk・
                           shazam.dsk）だけなので、ほかの OS には打たない（--date を書けば打つ）
     --buttons alto        マウスのボタンを Alto の並び（左＝赤、中＝黄、右＝青）にする

@@ -7,6 +7,8 @@
 #     --cmd "COMMAND"   a command typed into the Executive after booting; may be repeated
 #                       (each later one about 30 million instructions after the previous one). Until the last
 #                       one is typed, the window ignores keys and the mouse, and its title asks you to wait
+#     --clock-year YEAR    with --state: set the OS clock to now, in the year YEAR (the OS gets the time from the
+#                       network, which altospin does not have; Smalltalk-74's clock knows only 1977)
 #     --date "mm/dd hhmm"  the date typed at boot (default: now). Only the 1975 OS (st72.dsk, shazam.dsk) asks for
 #                       the date, so it is typed only for that OS, unless --date is given
 #     --buttons alto    the Alto's button order: left = red, middle = yellow, right = blue
@@ -171,7 +173,7 @@ class Alto
 end
 
 # ---- 引数 ----
-disk_arg = nil; state = nil; cmds = []; date = nil; scale = 1
+disk_arg = nil; state = nil; cmds = []; date = nil; scale = 1; clock_year = 0
 alto_order = false
 save = true; realtime = true; stats = false; limit = 0; ppm = nil
 testkeys = []; testpaste = nil; xm = false; alto1 = false; three_k = false; gpu = 0
@@ -182,6 +184,7 @@ until args.empty?
   when "--state" then state = args.shift
   when "--cmd" then cmds << args.shift.to_s
   when "--date" then date = args.shift
+  when "--clock-year" then clock_year = args.shift.to_s.to_i
   when "--buttons"
     v = args.shift.to_s
     if v == "alto" then alto_order = true
@@ -234,6 +237,7 @@ end
 script_at = []; script_text = []
 if state
   a = Alto.from_core(state.to_s)
+  a.set_os_clock(clock_year, NV.nv_clock.to_s) if clock_year > 0
   cmds.each_with_index { |c, i| script_at << a.steps + 1_000_000 + i * 30_000_000; script_text << c + "\r" }
 else
   a = Alto.new(DiabloImage.new(disk_path))

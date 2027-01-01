@@ -262,7 +262,7 @@ if File.exist?(pyg_out)
   say "  Pygmalion      #{run} pygmalion.dsk --cmd \"RESUME PYGMALION.SV\"   (or PYG620.SV)"
 end
 if File.exist?(st74_out)
-  say "  Smalltalk-74   #{run} --state st74fix.state   (or: st74.dsk --xm --cmd \"resume ooze.sv\", the menu broken)"
+  say "  Smalltalk-74   #{run} --state st74fix.state --clock-year 1977   (or: st74.dsk --xm --cmd \"resume ooze.sv\", the menu broken)"
 end
 if File.exist?(st76_out)
   say "  Smalltalk-76   #{run} xmsmall.dsk44 --cmd \"resume xmsmall.boot\""

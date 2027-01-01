@@ -173,6 +173,7 @@ again:
       if (a[0] == '-' && a[1] == '-') {
         if (!strcmp(a, "--state") && i + 1 < g_ac) state = g_av[i + 1];
         if (!strcmp(a, "--cmd") || !strcmp(a, "--state") || !strcmp(a, "--date") || !strcmp(a, "--scale") ||
+            !strcmp(a, "--clock-year") ||
             !strcmp(a, "--buttons")) i++;
         continue;
       }

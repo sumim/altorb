@@ -48,7 +48,7 @@ public class AltoActivity extends SDLActivity {
         { "SHAZAM", "shazam.dsk", "--cmd", "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V", "--cmd", "RESUME ASMALL.SV" },
         { "Pygmalion", "pygmalion.dsk", "--cmd", "RESUME PYGMALION.SV" },
         { "Pygmalion (620 lines)", "pygmalion.dsk", "--cmd", "RESUME PYG620.SV" },
-        { "Smalltalk-74", "--state", "st74fix.state" },
+        { "Smalltalk-74", "--state", "st74fix.state", "--clock-year", "1977" },
         { "Smalltalk-76", "xmsmall.dsk44", "--cmd", "resume xmsmall.boot" },
         { "Smalltalk-80", "st80.dsk44", "--cmd", "@load.cm@" },
     };

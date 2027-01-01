@@ -34,7 +34,7 @@ spinel/altospin st72.dsk --cmd "RESUME SMALL.SV"                       # Smallta
 spinel/altospin shazam.dsk --cmd "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V" \
                            --cmd "RESUME ASMALL.SV"                    # SHAZAM
 spinel/altospin pygmalion.dsk --cmd "RESUME PYGMALION.SV"             # Pygmalion
-spinel/altospin --state st74fix.state                                 # Smalltalk-74
+spinel/altospin --state st74fix.state --clock-year 1977              # Smalltalk-74
 spinel/altospin xmsmall.dsk44 --cmd "resume xmsmall.boot"              # Smalltalk-76
 spinel/altospin st80.dsk44 --cmd @load.cm@                             # Smalltalk-80
 ```

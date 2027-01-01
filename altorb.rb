@@ -8,6 +8,8 @@
 #                     may be given more than once; each later one is typed about 30 million instructions after
 #                     the previous one (to wait for the restart after RAMLOAD). Until the last one is typed,
 #                     the window ignores keys and the mouse, and its title asks you to wait
+#     --clock-year YEAR  with --state or --snap: set the OS clock to now, in the year YEAR (the OS gets the time
+#                     from the network, which altorb does not have; Smalltalk-74's clock knows only 1977)
 #     --date "mm/dd hhmm"  the date typed at boot (default: now). Only the 1975 OS (st72.dsk, shazam.dsk) asks for
 #                     the date, so it is typed only for that OS, unless --date is given
 #     --buttons alto  the Alto's button order: left = red, middle = yellow, right = blue
@@ -51,6 +53,7 @@ until args.empty?
   when "--state" then opts[:state] = args.shift
   when "--cmd" then opts[:cmd] << args.shift
   when "--date" then opts[:date] = args.shift
+  when "--clock-year" then opts[:clock_year] = args.shift.to_i
   when "--buttons"
     v = args.shift
     abort "--buttons takes alto (the Alto's order) or std (the default)" unless %w[alto std].include?(v)
@@ -87,6 +90,7 @@ disk_path = opts[:disk] || (resume ? resume.sub(/\.(snap|state)\z/, "") + ".dsk"
 
 if resume
   a = opts[:snap] ? snap_load(opts[:snap], nil) : Alto.from_core(opts[:state])
+  a.set_os_clock(opts[:clock_year], Time.now.strftime("%m %d %H %M %S")) if opts[:clock_year]
   script = opts[:cmd].each_with_index.map { |c, i| [a.steps + 1_000_000 + i * 30_000_000, c + "\r"] }
 else
   need.(disk_path, "Disk image")

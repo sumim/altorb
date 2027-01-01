@@ -798,6 +798,12 @@ module NV
       strftime(nv_date_buf, sizeof nv_date_buf, "%m/%d %H%M", m);
       return nv_date_buf;
     }
+    static char nv_clock_buf[32];
+    const char *nv_clock(void) {               /* --clock-year: "月 日 時 分 秒"（その地の時刻） */
+      time_t t = time(0); struct tm *m = localtime(&t);
+      strftime(nv_clock_buf, sizeof nv_clock_buf, "%m %d %H %M %S", m);
+      return nv_clock_buf;
+    }
     static char nv_stamp_buf[32];
     const char *nv_stamp(void) {               /* 保存の名前に付ける日時 */
       time_t t = time(0); struct tm *m = localtime(&t);
@@ -854,6 +860,7 @@ module NV
   ffi_func :nv_title, [:str], :void
   ffi_func :nv_delay, [:long], :void
   ffi_func :nv_date, [], :str
+  ffi_func :nv_clock, [], :str
   ffi_func :nv_ppm, [:str], :void
   ffi_func :nv_push_key, [:long, :long], :void
   ffi_func :nv_ask, [:str, :str, :str, :long], :long
