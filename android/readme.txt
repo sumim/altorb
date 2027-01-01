@@ -21,7 +21,9 @@ altorb for Android
   (USB) can reach it:
     ROM/, the disks       downloaded and made by the setup (or copied there by hand)
     args.txt              the arguments the app starts with, one per line (those of altospin)
-                          (e.g. xmsmall.dsk44 / --cmd / resume xmsmall.boot)
+                          (e.g. xmsmall.dsk44 / --cmd / resume xmsmall.boot). If the disk or state file
+                          it names is not there, the app asks before starting: Start another (the first
+                          of the systems made whose files are all there), Set up disks ..., or Quit
     args_history.txt      the arguments used before (the menu's Start with ...)
     alto-DATE-TIME.state  saved with SAVE (and its .state.dsk)
     altorb.log            what the app printed the last time

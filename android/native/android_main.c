@@ -82,6 +82,19 @@ static void *run(void *arg) {
 static int exists(const char *p) { struct stat st; return stat(p, &st) == 0; }
 
 /* ボタン二つの問い。1 = 左（もう一度）, 0 = 右（やめる） */
+/* ボタン 3 つ: 押したボタンの番号（0, 1, 2）。閉じられたら 2 */
+static int ask3(const char *title, const char *msg, const char *b0, const char *b1, const char *b2) {
+  const SDL_MessageBoxButtonData b[3] = {
+    { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0, b0 },
+    { 0, 1, b1 },
+    { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 2, b2 },
+  };
+  const SDL_MessageBoxData d = { SDL_MESSAGEBOX_INFORMATION, NULL, title, msg, 3, b, NULL };
+  int id = 2;
+  if (SDL_ShowMessageBox(&d, &id) < 0) return 2;
+  return id < 0 ? 2 : id;
+}
+
 static int ask(const char *title, const char *msg, const char *again, const char *quit) {
   const SDL_MessageBoxButtonData b[2] = {
     { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, again },
@@ -141,8 +154,11 @@ again:
   g_ac = 0;
   g_av[g_ac++] = "altospin";
   const char *disk = "st72.dsk";
+  const char *state = NULL;
+  int has_args = 0;
   FILE *f = fopen("args.txt", "r");
   if (f) {
+    has_args = 1;
     while (g_ac < 63 && fgets(line, sizeof line, f)) {
       size_t l = strlen(line);
       while (l > 0 && (line[l - 1] == '\n' || line[l - 1] == '\r' || line[l - 1] == ' ')) line[--l] = 0;
@@ -155,6 +171,7 @@ again:
     for (int i = 1; i < g_ac; i++) {
       const char *a = g_av[i];
       if (a[0] == '-' && a[1] == '-') {
+        if (!strcmp(a, "--state") && i + 1 < g_ac) state = g_av[i + 1];
         if (!strcmp(a, "--cmd") || !strcmp(a, "--state") || !strcmp(a, "--date") || !strcmp(a, "--scale") ||
             !strcmp(a, "--buttons")) i++;
         continue;
@@ -165,6 +182,24 @@ again:
     g_av[g_ac++] = "st72.dsk";
   }
   g_av[g_ac] = NULL;
+
+  /* args.txt が指すファイルが無い（消した、名前を変えた）: 別の起動か、ディスクの準備か */
+  static char state_dsk[1100];
+  const char *gone = NULL;
+  if (state) {
+    snprintf(state_dsk, sizeof state_dsk, "%s.dsk", state);
+    gone = !exists(state) ? state : !exists(state_dsk) ? state_dsk : NULL;
+  } else if (has_args && disk && !exists(disk)) gone = disk;
+  if (exists(rom) && gone) {
+    snprintf(msg, sizeof msg,
+             "args.txt starts altorb with a file that is not in\n%s:\n\n  %s\n\n"
+             "Start another (the first of the prepared ones that is there),\n"
+             "or set up the disks.", g_dir, gone);
+    int r = ask3("altorb: file not found", msg, "Start another", "Set up disks ...", "Quit");
+    if (r == 0 && java_call("resetArgs", "()Z")) goto again;
+    if (r != 2) java_call("openSetupAfter", "()V");     /* 起動できるものが一つも無いときも、準備の画面へ */
+    return 0;
+  }
 
   if (!exists(rom) || (disk && !exists(disk))) {
     snprintf(msg, sizeof msg,
@@ -180,6 +215,7 @@ again:
   }
 
   atexit(at_exit);
+  g_ret = 1;      /* altospin が exit で終えたとき（ファイルが無いなど）も、at_exit で altorb.log を見せる */
   pthread_attr_t attr;
   pthread_attr_init(&attr);
   pthread_attr_setstacksize(&attr, 64u << 20);

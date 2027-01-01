@@ -211,6 +211,26 @@ public class AltoActivity extends SDLActivity {
         request = 1;
     }
 
+    /* args.txt の起動に要るファイルが無いとき（android_main.c から JNI で呼ぶ）: 用意した組み合わせのうち
+       ファイルがそろっている最初のものを args.txt に書く。一つも無ければ args.txt を消して false */
+    public boolean resetArgs() {
+        for (String[] p : PRESETS) {
+            String f = p[1].startsWith("--") ? p[2] : p[1];
+            if (!new File(dir(), f).exists()) continue;
+            if (p[1].equals("--state") && !new File(dir(), f + ".dsk").exists()) continue;
+            write(new File(dir(), "args.txt"), TextUtils.join("\n", Arrays.asList(p).subList(1, p.length)) + "\n");
+            return true;
+        }
+        new File(dir(), "args.txt").delete();
+        return false;
+    }
+
+    /* 終えたあと SetupActivity を開く（android_main.c から JNI で呼ぶ。そのあと SDL_main が終わる） */
+    public void openSetupAfter() {
+        toSetup = true;
+        restart = true;
+    }
+
     void startWithMenu() {
         final List<List<String>> choices = new ArrayList<>();
         final List<String> labels = new ArrayList<>();

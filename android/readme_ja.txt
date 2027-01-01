@@ -20,7 +20,9 @@ altorb の Android 版
   すべて内部ストレージの Documents/altorb に置きます。ファイルアプリからも PC（USB）からも見えます。
     ROM/、ディスク         setup がダウンロードして作る（手で置いてもよい）
     args.txt              アプリを起動するときの引数（altospin のもの）。1 行に 1 つ
-                          （例: xmsmall.dsk44 / --cmd / resume xmsmall.boot）
+                          （例: xmsmall.dsk44 / --cmd / resume xmsmall.boot）。ここに書いたディスクや状態の
+                          ファイルが無いときは、起動の前に尋ねます: Start another（作ったシステムのうち、
+                          ファイルがそろっている最初のもので起動）、Set up disks ...（ディスクの準備）、Quit
     args_history.txt      これまで使った引数（メニューの Start with ...）
     alto-日付-時刻.state   SAVE で保存したもの（と .state.dsk）
     altorb.log            前回アプリが出したもの
