@@ -120,6 +120,13 @@ module AutoType
         end
         ok = idle.call(min)
         report.call(n, text)
+      elsif text.start_with?("!poke ")            # !poke ADDR OLD NEW (octal): a word of memory, only if it holds OLD
+        w = text.split(" ")
+        addr = w[1].to_s.to_i(8)
+        old = w[2].to_s.to_i(8)
+        return "#{text}: the word is #{a.rd(addr).to_s(8)}, not #{w[2]}" unless a.rd(addr) == old
+        a.wr(addr, w[3].to_s.to_i(8))
+        report.call(n, text)
       elsif text.start_with?("?")
         name = text[1, text.size - 1].to_s
         cap = a.fields + 400_000

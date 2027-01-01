@@ -19,7 +19,8 @@
 #              files kept). See docs/pygmalion.md
 #     st74     st74.dsk and st74fix.state, Smalltalk-74 (OOZE, as left on October 6, 1977; Alto II XM):
 #              st74.dsk is a copy of st76boot.dsk, from Humberto Naves's alto_files (fetch.rb); st74fix.state
-#              is the Alto just after resume ooze.sv with the broken menu repaired. See docs/st74.md
+#              is the Alto just after resume ooze.sv with the broken menu repaired and one OOZE bug fixed in
+#              memory (make.rb, ST74_PATCH). See docs/st74.md
 #     st76     xmsmall.dsk44, Smalltalk-76: xmsmall.dsk made into a Diablo 44 (twice the space), with its
 #              first screen arranged and saved in xmsmall.boot (see "Smalltalk-76" below)
 #     st80     st80.dsk44, Smalltalk-80 (February 1981, for the Alto II XM with the 3K control RAM):

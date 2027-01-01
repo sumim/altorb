@@ -121,7 +121,8 @@ altorb - Ruby で書いた Xerox Alto エミュレーター（Smalltalk-72 / Sma
          ため、写しからは small.sv・マニュアルの例・.SR のソースを消します。docs/pygmalion_ja.md を参照
        ・st74.dsk と st74fix.state を作る（Smalltalk-74。1977 年 10 月 6 日に保存されたまま）。st74.dsk は
          st76boot.dsk の写し。st74fix.state は、resume ooze.sv の直後に、壊れた menu を Dan Ingalls と
-         同じやり方で直した Alto（Alto II XM）。docs/st74_ja.md を参照
+         同じやり方で直した Alto（Alto II XM）。Swat に落ちる OOZE の不具合も、メモリの上で一つ直す
+         （ooze.sv は変えない）。docs/st74_ja.md を参照
        ・xmsmall.dsk44 を作る（Smalltalk-76。xmsmall.dsk を容量が倍の Diablo 44 にした写しで、最初の画面を
          整えて xmsmall.boot に保存する。下の「setup の作り方と、その理由」）
        ・st80.dsk44 を作る（Smalltalk-80。asprstlk.dsk を Diablo 44 にした写しで、ほかは変えない。

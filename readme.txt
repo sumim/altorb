@@ -129,7 +129,8 @@ altorb - a Xerox Alto emulator in Ruby (Smalltalk-72 / Smalltalk-76 / Smalltalk-
          copy. See docs/pygmalion.md
        - makes st74.dsk and st74fix.state (Smalltalk-74, as left on October 6, 1977): st74.dsk is a copy
          of st76boot.dsk; st74fix.state is the Alto (an Alto II XM) just after resume ooze.sv, with the
-         broken menu repaired the way Dan Ingalls repaired it. See docs/st74.md
+         broken menu repaired the way Dan Ingalls repaired it, and one OOZE bug that leads to Swat fixed in
+         memory (ooze.sv is not changed). See docs/st74.md
        - makes xmsmall.dsk44 (Smalltalk-76: xmsmall.dsk as a Diablo 44, with twice the space, and its
          first screen arranged and saved in xmsmall.boot; see "How setup makes the disks, and why")
        - makes st80.dsk44 (Smalltalk-80: asprstlk.dsk as a Diablo 44, nothing else changed; asprstlk.dsk

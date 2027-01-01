@@ -10,6 +10,7 @@
 #     @N        just run N fields as above
 #     !mouse X Y@N     move the mouse to X Y (Alto screen coordinates), then as above
 #     !buttons B@N     set the mouse buttons to B (4 red, 1 yellow, 2 blue; added; 0 releases all)
+#     !poke A OLD NEW@0   set the memory word A to NEW (all octal), only if it holds OLD (otherwise stop)
 #     !xm@0     (only as the first step) run as an Alto II XM even if the disk does not ask for it
 #   Boot and the first 300 fields come before the first step. OUT is never overwritten. When OUT ends in
 #   .state, the whole Alto is saved there (with its disk as OUT.dsk), as F12 of altorb.rb does.

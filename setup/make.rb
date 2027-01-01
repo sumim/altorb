@@ -19,6 +19,17 @@ class SetupMaker
   ANIM_SMALLTALK_SHA = "2d8db3a1f40ff360eefd336983bb4d498ea256c28c1bb53c5a6fc63796d4e81e"
   XMSMALL_SHA = "1b7d31b72022427052401c55f76e01d0e1fe80e67292ac0c92cab16e7a0c5bbe"           # xmsmall.dsk (fetch.rb)
   ST76BOOT_SHA = "2de6e51c172020c1e5e6e8df1bc65870bd275a033b89015d5819f7b74005f549"         # st76boot.dsk (fetch.rb)
+  # Smalltalk-74 fix ("ADDR OLD NEW", octal), written into memory after resume ooze.sv. OOZE's compaction
+  # (Nova code in ooze.sv) walks the blocks in address order beside the sorted lock table (core addresses of
+  # locked objects) and leaves a block in place only when the next entry is the block's address or that +1;
+  # the pointer into the table moves only on such a match. ooze.sv is saved with an entry (105543) that is
+  # no block's address, so from there on every locked block may be moved, and unlocking one later stops in
+  # Swat ("Break at ULOK+11"). The new test leaves the block in place when the next entry is at most its
+  # address +1, so an entry that matches nothing holds one block in place and is passed. At 013022..013031:
+  #   was  LDA 2,013062 / LDA 3,013065 / LDA 0,0,3 / SUB# 2,0,SNR / JMP 013032 / INC 2,2 / SUB# 2,0,SZR / JMP 013073
+  #   now  LDA 2,013062 / LDA 3,013065 / LDA 0,0,3 / INC 2,2 / SUBZ# 0,2,SNC / JMP 013073 / MOV 0,2 / JMP 013032
+  ST74_PATCH = ["13025 142415 151400", "13026 000404 112433", "13027 151400 000444",
+                "13030 142414 111000", "13031 000442 000401"]
   ASPRSTLK_SHA = "b6d4317c8e28b72451b609f97d0c67b151f3578cc2e20ac6cc45fb2a446f6320"          # asprstlk.dsk (fetch.rb)
   RAMLOAD = "RAMLOAD/N NLRGCODE.MB/F 20/S 0/V"
 
@@ -288,6 +299,7 @@ class SetupMaker
   #    left). st74fix.state is the Alto a moment after that resume, with the menu repaired the way Dan Ingalls
   #    repaired it: the repair is a line already in the command.central window (it remakes editmenu as
   #    userpeditor.ft does). Smalltalk-74 runs only on the Alto II XM (as a plain Alto II it falls into Swat).
+  #    One fix goes into memory right after the resume (ooze.sv itself is not changed): see ST74_PATCH.
   #: () -> bool
   def st74
     src = path("st76boot.dsk")
@@ -305,7 +317,7 @@ class SetupMaker
     # do it. The repair line is typed over the word clearscreen (selected by dragging with red) and selected
     # with ESC. Then clearscreen is typed back over it (the window is drawn again below that line, over most
     # of the picture of the broken menu) and selected, ready to be typed over. _ is typed for ←, " for ☞.
-    steps = ["!xm@0", "resume ooze.sv\\r@1500",
+    steps = ["!xm@0", "resume ooze.sv\\r@1500"] + ST74_PATCH.map { |w| "!poke #{w}@0" } + [
              "!mouse 200 300@30", "!buttons 4@150", "!buttons 0@150",                  # command.central to the front
              "!mouse 31 104@30", "!buttons 4@150", "!mouse 60 104@30", "!mouse 96 104@60", "!buttons 0@150",
              "peditor evals (\"editmenu _ menu 'undo\\rcopy\\rpaste\\rcut\\rdo it\\r(...)\\ropen\\rinclude' 1.)@300",
