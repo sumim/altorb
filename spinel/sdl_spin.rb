@@ -450,6 +450,84 @@ module NV
       }
       return 0;
     }
+    /* ---- キーの字を、スマホに入っている Roboto（/system/fonts）で描く ---------------------------------
+       stb_truetype（public domain、android/native/stb_truetype.h）で輪郭から描く。フォントが読めなければ、上の 6x13 のドットの字。
+       キーごとに、その大きさの字の絵（アルファだけ）を一度作ってテクスチャーに取っておく（キーの大きさが変われば作り直す）。
+       字の大きさはキーの高さに対する大文字の高さ：一字 50%、二段の字 30%（字の形の上下の中心を 29% と 71% に置く）、名前 34%（幅に収まるまで縮める）。
+       Roboto に無い ← と ↑ は線で描く */
+    #define STB_TRUETYPE_IMPLEMENTATION
+    #define STBTT_STATIC
+    #include "stb_truetype.h"
+    static stbtt_fontinfo kb_tt; static int kb_tt_ok = -1; static float kb_tt_cap; static unsigned char *kb_tt_buf;
+    static void *kb_lab[KB_N]; static int kb_lab_w[KB_N], kb_lab_h[KB_N];
+    static int kb_tt_load(void) {
+      if (kb_tt_ok >= 0) return kb_tt_ok;
+      static const char *paths[] = { "/system/fonts/Roboto-Regular.ttf", "/system/fonts/DroidSans.ttf", 0 };
+      kb_tt_ok = 0;
+      for (int i = 0; paths[i] && !kb_tt_ok; i++) {
+        FILE *f = fopen(paths[i], "rb"); if (!f) continue;
+        fseek(f, 0, SEEK_END); long n = ftell(f); rewind(f);
+        unsigned char *b = (unsigned char *)malloc(n);
+        if (b && fread(b, 1, n, f) == (size_t)n && stbtt_InitFont(&kb_tt, b, stbtt_GetFontOffsetForIndex(b, 0))) {
+          int x0, y0, x1, y1;
+          if (stbtt_GetCodepointBox(&kb_tt, 'H', &x0, &y0, &x1, &y1) && y1 > 0) { kb_tt_cap = (float)y1; kb_tt_buf = b; kb_tt_ok = 1; }
+        }
+        if (!kb_tt_ok) free(b);
+        fclose(f);
+      }
+      return kb_tt_ok;
+    }
+    static unsigned char *kb_al; static int kb_alw, kb_alh;    /* 作り中の字の絵（アルファ） */
+    static void kb_al_dot(int x, int y, int a) { if (x >= 0 && x < kb_alw && y >= 0 && y < kb_alh && a > kb_al[y * kb_alw + x]) kb_al[y * kb_alw + x] = a; }
+    static void kb_al_line(float x0, float y0, float x1, float y1, float th) {
+      int n = (int)(fabsf(x1 - x0) + fabsf(y1 - y0)) + 1, t = (int)(th + 0.5f); if (t < 1) t = 1;
+      for (int i = 0; i <= n; i++) { float x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
+        for (int dy = 0; dy < t; dy++) for (int dx = 0; dx < t; dx++) kb_al_dot((int)(x - th / 2) + dx, (int)(y - th / 2) + dy, 255); }
+    }
+    static float kb_tt_width(const char *t, float sc) {
+      float w = 0; for (; *t; t++) { int adv, lsb; stbtt_GetCodepointHMetrics(&kb_tt, (unsigned char)*t, &adv, &lsb); w += adv * sc; } return w;
+    }
+    /* t を大文字の高さ h で、(cx, cy) を中心に描く。ink なら字の形の上下の中心を cy に合わせる */
+    static void kb_tt_text(const char *t, float cx, float cy, float h, int ink) {
+      if (t[0] == 1 || t[0] == 2) {          /* ← ↑ */
+        float th = h * 0.13f; if (th < 2) th = 2;
+        if (t[0] == 2) { kb_al_line(cx, cy - h / 2, cx, cy + h / 2, th); kb_al_line(cx, cy - h / 2, cx - h * 0.35f, cy - h * 0.1f, th); kb_al_line(cx, cy - h / 2, cx + h * 0.35f, cy - h * 0.1f, th); }
+        else { kb_al_line(cx - h / 2, cy, cx + h / 2, cy, th); kb_al_line(cx - h / 2, cy, cx - h * 0.1f, cy - h * 0.35f, th); kb_al_line(cx - h / 2, cy, cx - h * 0.1f, cy + h * 0.35f, th); }
+        return;
+      }
+      float sc = h / kb_tt_cap, x = cx - kb_tt_width(t, sc) / 2; int base = (int)(cy + h / 2);
+      if (ink) {
+        int top = 1 << 30, bot = -(1 << 30);
+        for (const char *q = t; *q; q++) { int a, b, c, d; stbtt_GetCodepointBitmapBox(&kb_tt, (unsigned char)*q, sc, sc, &a, &b, &c, &d); if (c > a) { if (b < top) top = b; if (d > bot) bot = d; } }
+        if (bot > top) base = (int)cy - (top + bot) / 2;
+      }
+      for (; *t; t++) {
+        int c = (unsigned char)*t, w, hh, xo, yo, adv, lsb;
+        unsigned char *g = stbtt_GetCodepointBitmap(&kb_tt, sc, sc, c, &w, &hh, &xo, &yo);
+        if (g) { for (int j = 0; j < hh; j++) for (int i = 0; i < w; i++) kb_al_dot((int)x + xo + i, base + yo + j, g[j * w + i]); stbtt_FreeBitmap(g, 0); }
+        stbtt_GetCodepointHMetrics(&kb_tt, c, &adv, &lsb); x += adv * sc;
+      }
+    }
+    /* キー k の字の絵を、大きさ w×h で作る（作れなければ 0） */
+    static void *kb_tt_label(int k, int w, int h) {
+      if (kb_lab[k] && kb_lab_w[k] == w && kb_lab_h[k] == h) return kb_lab[k];
+      if (kb_lab[k]) { SDL_DestroyTexture(kb_lab[k]); kb_lab[k] = 0; }
+      const kb_key *K = &kb_keys[k];
+      if (!K->bot[0] || w < 4 || h < 4) return 0;
+      kb_alw = w; kb_alh = h; kb_al = (unsigned char *)calloc(w * h, 1); if (!kb_al) return 0;
+      int two = K->top[0] != 0, n = (int)strlen(K->bot);
+      float ch = h * (two ? 0.30f : n <= 1 ? 0.50f : 0.34f);
+      if (n > 1) { float tw = kb_tt_width(K->bot, ch / kb_tt_cap); if (tw > w - 8) ch *= (w - 8) / tw; }
+      if (two) { kb_tt_text(K->top, w / 2.0f, h * 0.29f, ch, 1); kb_tt_text(K->bot, w / 2.0f, h * 0.71f, ch, 1); }
+      else kb_tt_text(K->bot, w / 2.0f, h / 2.0f, ch, 0);
+      uint32_t *px = (uint32_t *)malloc(w * h * 4);
+      if (px) for (int i = 0; i < w * h; i++) px[i] = ((uint32_t)kb_al[i] << 24) | 0x141414u;
+      void *tex = px ? SDL_CreateTexture(nv_ren, 0x16362004, 0, w, h) : 0;   /* ARGB8888、静的 */
+      if (tex) { SDL_UpdateTexture(tex, 0, px, w * 4); SDL_SetTextureBlendMode(tex, 1); }
+      free(px); free(kb_al); kb_al = 0;
+      kb_lab[k] = tex; kb_lab_w[k] = w; kb_lab_h[k] = h;
+      return tex;
+    }
     static void kb_draw(void) {
       if (!kb_on) return;
       int q[4] = { 0, vh - bar_h - kb_h, vw, kb_h }, r[4];
@@ -458,9 +536,12 @@ module NV
         kb_rect(k, r);
         int on = kb_down[k] > 0 || (!strcmp(kb_keys[k].name, "LOCK") && kb_lock);
         int blank = kb_keys[k].bot[0] == 0 && kb_keys[k].name[0] != ' ';
-        uint8_t c = on ? 200 : blank ? 70 : 225;
-        SDL_SetRenderDrawColor(nv_ren, c, c, on ? 140 : c, 255); SDL_RenderFillRect(nv_ren, r);
-        /* 字の高さ：二段の字は各段がキーの高さの 48%、一字だけは 72%、二字以上の名前は 56%（キーの幅に収まるまで縮める）。
+        uint8_t c = on ? 200 : 225;
+        if (blank && !on) SDL_SetRenderDrawColor(nv_ren, 196, 116, 60, 255);   /* 無刻印キーはくすんだオレンジ（黒い背景に沈まないように） */
+        else SDL_SetRenderDrawColor(nv_ren, c, c, on ? 140 : c, 255);
+        SDL_RenderFillRect(nv_ren, r);
+        if (kb_tt_load()) { void *t = kb_tt_label(k, r[2], r[3]); if (t) SDL_RenderCopy(nv_ren, t, 0, r); continue; }
+        /* （Roboto が無いとき）ドットの字の高さ：二段の字は各段がキーの高さの 48%、一字だけは 72%、二字以上の名前は 56%（キーの幅に収まるまで縮める）。
            倍率は切りのよい数にそろえない（ドットの不揃いより、字の大きさを取る） */
         int two = kb_keys[k].top[0] != 0, n = (int)strlen(kb_keys[k].bot);
         int h = r[3] * (two ? 48 : n <= 1 ? 72 : 56) / 100;

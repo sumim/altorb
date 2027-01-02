@@ -74,7 +74,7 @@ for ABI in $ABIS; do
   rm -f $O/librt.a && $NDKB/llvm-ar rcs $O/librt.a $O/rt/*.o
   # altospin: main is renamed spinel_main; android_main.c's SDL_main calls it
   $NCC -c -fPIC -O2 -ffp-contract=off -Wno-all -Wno-unknown-warning-option -DSP_INT_OVERFLOW_MODE_RAISE \
-    -Dmain=spinel_main -include native/bt_shim.h -I$SPN/lib -I$SPN/lib/regexp $B/altospin.c -o $O/altospin.o
+    -Dmain=spinel_main -include native/bt_shim.h -Inative -I$SPN/lib -I$SPN/lib/regexp $B/altospin.c -o $O/altospin.o
   $NCC -c -fPIC -O2 -I$SDL/include native/android_main.c -o $O/android_main.o
   $NCC -shared -o $O/libmain.so $O/android_main.o $O/altospin.o $O/librt.a -L$B/sdl/obj/local/$ABI -lSDL2 -lm -llog \
     -landroid -Wl,--no-undefined

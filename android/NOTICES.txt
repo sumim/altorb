@@ -12,6 +12,8 @@ The app contains the following software. Their licences are below, in full.
                                                             the LLVM project (no notice required for binaries)
   the 6x13B font of X11 misc-fixed (labels of the bar and keyboard)   public domain
                                                             ("Public domain font. Share and enjoy.")
+  stb_truetype.h 1.28 (draws the keyboard's labels)         public domain (or MIT), Sean Barrett
+                                                            (the font itself is the phone's own Roboto, not in the app)
 
 No Xerox software is in the app. The setup downloads the Alto ROMs and disks (Xerox's) from Contralto2
 (Josh Dersch) and alto_files (Humberto Naves) on GitHub, as altorb's fetch.rb does on a PC.
