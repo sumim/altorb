@@ -203,20 +203,26 @@ command.central などのテキストのウインドウ（textwindow）では、
 - **YELLOW を押したまま**：編集の menu（2.3 節）。
 - **BLUE を押したまま**：ウインドウの menu。move（枠を引き直す）、close（閉じる）、read（そのウインドウのファイルを読み込んで評価する）、backup（ファイルに保存する）、restore（保存した内容に戻す）。
 
-menu は、前に選んだ項目がマウスの位置に来るように開きます。言葉の上で放すと、それを実行します。項目は 14 ドットおきに並んでいます。
+menu は、前回実行した項目が選ばれた状態で開きます。そのままボタンを放せば、同じコマンドをもう一度実行できます。別の項目を実行するときは、その項目までマウスを動かしてからボタンを放します。
 
-ウインドウを全部出し直すには、command.central にもともとある次の行を使います。
+画面全体を描き直すコマンドはありません。元の画面に戻すには、command.central にもともとある次の行を do it して記事と小切手を描き、command.central、notes、時計はそれぞれの中を RED でクリックして描き直させます。
 
 ```
-sched map ☞(each is window ⇒ (each reveal))
+@ erase. showsa showcheck
 ```
+
+command.central には `sched map ☞(each is window ⇒ (each reveal))` という行もありますが、これはウインドウを全部出し直す式ではありません。sched にはテキストのウインドウ（textwindow）、時計、絵のウインドウ（picwindow）なども並んでいますが、reveal を受け取るのは window のインスタンス（記事の段や小切手の文字を入れた窓）だけなので、この行はそれらだけを描きます。showcheck も同じ式で小切手の文字を描いています。
 
 ## 2.2 テキストの編集
 
-- **RED でクリック**：そこに挿入点が来ます。**ドラッグ**で範囲を選びます。同じ所をもう一度クリックすると、その語を選びます。
+- **RED でクリック**：そこに挿入点が来ます。**ドラッグ**で範囲を選びます。挿入点の上をもう一度クリックすると、その語を選びます。
 - **キーを打つ**：選んだ範囲が、打った文字に置き換わります。マウスはそのウインドウの中に置いておきます。
 - **BS**：1 字消します。**DEL**：いま打った分を消します。**ESC**：打ち終えて、いま打った文字を選びます。
 - **字の見た目**：書式付きの段落では、選んだ範囲を Ctrl＋キーで太字や斜体、別のフォントにできます（ソースの注記では Ctrl+B が太字、Ctrl+I が斜体、Ctrl+0〜9 がフォント）。確かめてはいません。
+
+> **歴史のメモ：語の選択**　今のダブルクリックによる語の選択と同じ役目の操作です。ただし、2 回のクリックを時間の間隔で見分けるのではありません。1 回目のクリックで挿入点がそこに移っているので、「挿入点の上をもう一度クリックした」ことで見分けます（peditor の selecting）。Smalltalk-72 のマニュアルの例の編集プログラムには、語を選ぶ操作はありません。同じころ PARC では、Larry Tesler と Tim Mott の Gypsy（1975 年初めに完成）が、Mott の発案で「ダブルクリックで語を選ぶ」操作を入れていました。Smalltalk がダブルクリックを取り入れたのは Smalltalk-76 からといわれています。
+
+> **歴史のメモ：挿入点は長さ 0 の選択**　挿入点は、両端が同じ位置にある長さ 0 の選択です（peditor では loc1 と loc2 が等しい）。打った文字はいつも選んだ範囲を置き換えるので、挿入、追加、置き換えのモードを切り替える必要がありません。この作りは、Smalltalk-72 のマニュアルの例「A Sample Text Editor」にすでにあり、挿入の操作一つで挿入、追加、置き換え、削除ができると説明しています。Smalltalk-74 の peditor は、変数の名前（loc1、loc2、p1、p2、buf、pdisp）までこの例と同じです。Alan Kay は、自分が書いた 1 ページの段落エディターは完全にモードがなく（そういう考えが「in the air」だった、と添えています）、その後の Smalltalk の文字の扱いのもとになったと書いています。同じころ Tesler は、Mott とともにモードのない編集を Gypsy で形にしました。Tesler は 1981 年の記事で、挿入、追加、置き換えのモードが置き換えの一つのモードにまとまり、一つのモードはモードがないのと同じだ、と説明しています。
 
 ## 2.3 do it と、結果の見方
 
@@ -229,7 +235,7 @@ YELLOW の menu は、undo、copy、paste、cut、do it、(...)、open、include
 
 do it の結果は、文字にして Scrap に入ります。そのため、式を選んで do it し、続けて paste を選ぶと、選んだ式がその結果に置き換わります（`3+4` を選んで do it、paste で 7）。式を残したいときは、do it のあとで式の後ろをクリックしてから paste します。
 
-試すときは、command.central の中で式を打ち、ESC で選び、do it します。st74fix.state で最初に menu を開いたときは undo がマウスの位置に来るので、do it はその四つ下です。一度 do it したあとは、開いたその場で放せば do it になります。
+試すときは、command.central の中で式を打ち、ESC で選び、do it します。st74fix.state で最初に menu を開いたときは undo が選ばれているので、do it はその四つ下です。一度 do it したあとは、開いたその場で放せば do it になります。
 
 - **足し算**：`disp clear. cr. (3+4) print.` 画面の上の方に 7 が出ます。
 - **タートル**：`@ wide 1. for i to 100 do (@ go i*3 turn 89)` ウインドウの上に渦巻きを描きます。
@@ -448,7 +454,7 @@ bootstrap.st の Context クラスは、新しい系の起動記録の形を定�
 
 ## 付録 A 壊れた menu と、その直し方
 
-保存されたままの ooze.sv では、menu が壊れています。言葉を指しても、別の所が応えます。Ingalls の論文の付録 A.2 によれば、これは再開するたびに起きる不具合で、Ingalls はウインドウの中に menu を作り直す行を見つけ、壊れた menu から注意深く do it して直しました。st74fix.state は、同じ行を同じように実行して直したものです。
+保存されたままの ooze.sv では、menu が壊れています。項目を指しても、別の項目が反応します。Ingalls の論文の付録 A.2 によれば、これは再開するたびに起きる不具合で、Ingalls はウインドウの中に menu を作り直す行を見つけ、壊れた menu から注意深く do it して直しました。st74fix.state は、同じ行を同じように実行して直したものです。
 
 1. command.central を RED でクリックし、`clearscreen` の語を RED でドラッグして選びます。
 2. 次の行を打ちます（command.central にもともとある行と同じで、userpeditor.ft の editmenu の定義と同じものです）。この手引きからコピーして Alt+V で貼り付けても構いません。
@@ -463,10 +469,10 @@ bootstrap.st の Context クラスは、新しい系の起動記録の形を定�
    include' 1.)
    ```
 3. ESC で、打った行を選びます。
-4. ウインドウの中で YELLOW を押したままにします。menu の右に黒い四角が出ます。壊れた menu では、マウスが menu の中にあると判断される範囲が、言葉の右にずれているためです。
-5. その黒い四角にマウスを入れ、上下に動かします。言葉が一つずつ反転します。**paste** が反転したところで放すと、二つ下の **do it** が実行されます。
+4. ウインドウの中で YELLOW を押したままにします。menu の右に黒い四角が出ます。壊れた menu では、マウスが menu の中にあると判断される範囲が、項目の右にずれているためです。
+5. その黒い四角にマウスを入れ、上下に動かします。項目が一つずつ反転します。**paste** が反転したところでボタンを放すと、二つ下の **do it** が実行されます。
 
-直したあとは、menu を開くと反転が正しく言葉の上に出ます。st74fix.state では、直しの行の上に `clearscreen` を打ち戻して選んであります（ウインドウがその行から下で描き直され、壊れた menu の絵もほぼ消えます）。そのまま打てば、選んだ `clearscreen` が打った式に置き換わります。
+直したあとは、menu を開くとマウスの下の項目が正しく反転します。st74fix.state では、直しの行の上に `clearscreen` を打ち戻して選んであります（ウインドウがその行から下で描き直され、壊れた menu の絵もほぼ消えます）。そのまま打てば、選んだ `clearscreen` が打った式に置き換わります。
 
 ## 付録 B Swat と ULOK+11
 
@@ -490,6 +496,9 @@ altorb では、直す前は、足し算とタートルの後に「記事と小�
 
 - ディスク：Humberto Naves さんの [alto_files](https://github.com/hsnaves/alto_files)（disks/fixed/st76boot.dsk）。fetch.rb が、固定したコミットから SHA-256 を照合して取ってきます。
 - Smalltalk-74 をこのディスクに見つけ、動かしたのは、Diego Gomez Deck さんたちです。[Interim](https://github.com/DiegoGomezDeck/Interim) で動かせます。altorb は、どのディスクのどのファイルかと、menu の直し方の手がかりを、Interim のリポジトリにある説明（demo の手順など）から得ました。コードは使っていません。
-- Alan Kay, "The Early History of Smalltalk", HOPL-II (1993)。messenger については Smalltalk-74 の節。
+- Alan Kay, "The Early History of Smalltalk", HOPL-II (1993)。messenger については Smalltalk-74 の節、モードのない段落エディターは 1972〜76 年の節。
+- Larry Tesler, "A Personal History of Modeless Text Editing and Cut/Copy-Paste", interactions 19(4), 2012。Gypsy とダブルクリック。
+- Larry Tesler, "The Smalltalk Environment", BYTE, 1981 年 8 月。置き換えの一つのモード。
+- Wikipedia「Gypsy (software)」。Smalltalk-76 がダブルクリックを取り入れたこと。
 - Dan Ingalls, "The Evolution of Smalltalk: From Smalltalk-72 through Squeak", Proc. ACM Program. Lang. 4, HOPL, Article 85 (2020), [doi:10.1145/3386335](https://doi.org/10.1145/3386335)。Smalltalk-74 は 4 章、ディスクと menu の直しは付録 A.2。
 - Smalltalk-72 の意味論は、SMALLTALK-72 INSTRUCTION MANUAL（1976 年 3 月）によります。

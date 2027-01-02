@@ -158,11 +158,19 @@ Smalltalk-72 や Smalltalk-74 の意味を Smalltalk-80 風に読まないこと
 - ウインドウの順番の回り方：firsttime（偽を返すと次のウインドウへ）、eachtime（偽で抜ける）、lasttime [C]。
 - textwindow の左の縦の帯（filepart）でスクロールする [C]。試していない。
 - 青のメニューの move close read backup restore は画面で確かめた [X]。read は `apply filepart to ☞(filin) in GLOB` [C]。
-- メニューは最後に選んだ項目が真ん中（マウスの下）に来るように開く [X]。項目の間は 14 ドット [X]。
+- メニューは、最後に実行した項目がマウスの下に来て選ばれた状態で開く。そのまま放すと同じコマンドになる [X]。項目の間は 14 ドット [X]：実験でメニューを自動で操作するために測ったもので、手引きには入れない。
+- sched の中身（並び順、q5p の状態）：`TXWWTTPPTWWWTTXWTWPTTWWWWWWWWWTWWW`（T = textwindow、W = window、P = picwindow、X = そのほか。時計はそのほかに入る）[X]。
+- reveal を持つのは window（`reveal :: (contents reveal)`）と peditor（`reveal :: (pdisp show)`）だけで、textwindow は持たない [C]。command.central には `window understands ☞reveal ☞(contents reveal)`、`peditor understands ☞reveal ☞(pdisp show)`、`sched map ☞(each reveal)` の行も残っていて、1977 年にこの定義を足して使った跡と読める [S][?]。
+- そのため `sched map ☞(each is window ⇒ (each reveal))` は、window（記事の段、小切手の文字）だけを描く。showcheck も同じ式で、記事の sawin1〜3 を除いて描く [S]。`@ erase` のあとにこの行を do it しても、テキストのウインドウは戻らない [D]。
+- `@ erase. showsa showcheck` のあと、command.central、notes、時計の中を RED でクリックすると、それぞれ描き直される（textwindow の firsttime が wakeup を送る）[X]。マウスを動かすだけでは描き直されなかった [X]。
+- `sched map ☞((each is textwindow) ⇒ (each wakeup))` は、textwindow をすべて描き直すが、ふだん見えていない小さなウインドウ（line.ft、userfont.ft、window.ft など）も sched の順に描き、途中で「I may be in an infinite loop. Many instances of class point were created. Say done! to continue.」と出た [X]。画面を戻す方法としては勧めない。
 
 ### 2.2 編集
 
-- 同じ場所をもう一度クリックすると、英数字に加えて ⦂ や . を含む一続きを語として選ぶ（selecting の tokenish）[C]。
+- 語の選択：selecting は、今の選択が長さ 0（loc1 = loc2）で、クリックした位置がその挿入点と同じとき、前後に語の字（tokenish：英字、数字、0x15 の ¯、.）が続く範囲に広げる [C]。2 回のクリックを時間ではなく位置で見分けている。以前のメモでは語の字に ⦂ を含めていたが、0x15 は ¯ で、⦂（03）は含まれない。
+- 挿入点は長さ 0 の選択（loc1 = loc2）。selection は `buf [loc1 + 1 to loc2]`、replace は選択を置き換える [C]。
+- Smalltalk-72 のマニュアルの例「A Sample Text Editor」は、挿入だけで挿入・追加・置き換え・削除ができるとし、loc1、loc2、p1、p2、buf、pdisp という同じ名前の変数を使い、最初は `loc1 ← loc2 ← buf length`（長さ 0 の選択）にしている。語を選ぶ操作は無い [M]。peditor はこの例の子孫と判断した [?]：変数の名前と作りが一致するため。
+- 歴史との関係：Gypsy（Tesler と Mott、1975 年初め）は Mott の発案でダブルクリックによる語の選択を入れていた（Tesler 2012）。Smalltalk がダブルクリックを取り入れたのは Smalltalk-76 からとされる（Wikipedia の Gypsy の項。一次資料は確かめていない）[?]。Smalltalk-74 の位置で見分ける方法が Gypsy より前か後かは分からない。Kay は、自分の段落エディターが完全にモードのないもので、それが「in the air」だったと書いている（Kay 1993）。Tesler と Kay が独立にたどり着いたかどうかは、資料からは言えない [?]。
 - BS、DEL、ESC の働き：typing のコードから [C]。ESC で今打った分が選ばれることは確かめた [X]。
 - undo は Scrap と Deletion（消したもの）を入れ替える [C]。そのため do it のあと paste でも undo でも、選んだ式が結果に置き換わる [X]。
 - do it で選んだ範囲が 100 字を超えると、読む間は画面の表示を止める（dsoff / dson）[C]。
@@ -289,6 +297,8 @@ Smalltalk-72 や Smalltalk-74 の意味を Smalltalk-80 風に読まないこと
 - **`⇑AREC` で起動記録を返す実験**：`☞r ← m ar` として返った値を調べたが、⇑ の値は呼び手の残りのメッセージを読む [M] ので、r に起動記録が入ったことの証明にならない。取り下げた。
 - **`p is string`**：結果を確かめないまま手引きの草稿に書いていたので削った。
 - **ULOK+11 の原因の最初の読み**（6 節）。
+- **「`sched map ☞(each is window ⇒ (each reveal))` でウインドウを全部出し直せる」**：command.central にある行の見かけから手引きの初版に書いたが、reveal を受け取るのは window だけで、テキストのウインドウは描かれない（2.1）。確かめ直して手引きを直した。
+- **語の字に ⦂ を含めたこと**：tokenish の 21（0x15）は ¯ だった（2.2）。
 
 ## 9 手引きに入れなかったものと理由
 
@@ -301,7 +311,9 @@ Smalltalk-72 や Smalltalk-74 の意味を Smalltalk-80 風に読まないこと
 | 組み込みクラスのメッセージの全部 | 1.4 | 手引きは主なものだけ |
 | 機械語の受け手の名前（ARNV など） | 1.5 | 内部の話。手引きには対応の読みだけ載せた |
 | TOPLEVEL と GLOB | 1.7 | TOPLEVEL だけ載せた。GLOB は確かでない |
-| 選ぶ語の規則、dsoff、parenck、filepart | 2.1、2.2 | 細かい。parenck と filepart は試していない |
+| 語の字の規則、dsoff、parenck、filepart | 2.1、2.2 | 細かい。parenck と filepart は試していない |
+| sched の中身、reveal の定義、textwindow の wakeup | 2.1 | 内部の話。手引きには画面の戻し方だけ載せた |
+| メニューの項目の間隔（14 ドット） | 2.1 | 自動で操作するための値で、使う人には要らない |
 | `S caller noprint` などの未確認の結果 | 2.3 | 載せたが、試していないことはここに書いた |
 | 音 | 3.6 | 動かせるか分からない |
 | ディスクに無いソース | 3.7 | 背景の話 |
