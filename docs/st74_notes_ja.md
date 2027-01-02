@@ -173,7 +173,7 @@ Smalltalk-72 や Smalltalk-74 の意味を Smalltalk-80 風に読まないこと
 - 歴史との関係：Gypsy（Tesler と Mott、1975 年初め）は Mott の発案でダブルクリックによる語の選択を入れていた（Tesler 2012）。Smalltalk-74 の位置で見分ける方法が Gypsy より前か後か、Gypsy が 2 回のクリックを時間と位置のどちらで見分けていたかは分からない [?]。
 - Ingalls 2020 は、Smalltalk-74 のテキストのウインドウがマウスでの選択と WYSIWYG の編集を備えていたと書く（4.3 節）。ダブルクリックや Gypsy には、Smalltalk-76 の節も含めて触れていない。「Smalltalk はダブルクリックなどを Gypsy から Smalltalk-76 で取り入れた」という言い方は一次資料で確かめられず、根拠にしない [?]。
 - Smalltalk-76 からの逆移植ではないと考える間接的な根拠（sumim の観察）：スクロールの操作が違う。Smalltalk-74 の textwindow の左の縦の帯（fileseg）は、RED でマウスの高さに応じた行数だけ先へ（`textpart scrolln my`）、BLUE で同じだけ戻り、YELLOW で帯の中の位置に比例した所へ跳ぶ [C]。三つのボタンを使い分けるこのやり方は Bravo のスクロールに似る [?]。Smalltalk-76 のスクロールは RED の操作で完結している [?]。語の選択もスクロールも、Smalltalk-74 は Smalltalk-76 と別の流儀でできている、という見方になる。Smalltalk-76 が 2 回のクリックを時間と位置のどちらで見分けるかは確かめていない [?]。
-- Kay は、自分の段落エディターが完全にモードのないもので、それが「in the air」だったと書いている（Kay 1993）。Tesler と Kay が独立にたどり着いたかどうかは、資料からは言えない [?]。
+- Kay は、自分の段落エディターが完全にモードのないもので、それが「in the air」だったと書いている（Kay 1993）。Kay は "User Interface: A Personal View"（Laurel 編、1990）で、週末に Smalltalk で書いた段落エディター（幅 0 の選択が挿入、幅 0 の文字列での置き換えが削除）を Tesler に見せたところ、同じ考えがすでに Gypsy で動いていて逆に見せられた、Tesler は Peter Deutsch の示唆で作った、と回想している。二人が独立に同じ考えに至ったことの、当事者（Kay）による証言になる。この章は再掲（Medium）で読み、原本の頁は確かめていない [?]。段落エディターが Smalltalk-72 のマニュアルの例の元になったものかどうかも確かめていない [?]。
 - BS、DEL、ESC の働き：typing のコードから [C]。ESC で今打った分が選ばれることは確かめた [X]。
 - undo は Scrap と Deletion（消したもの）を入れ替える [C]。そのため do it のあと paste でも undo でも、選んだ式が結果に置き換わる [X]。
 - do it で選んだ範囲が 100 字を超えると、読む間は画面の表示を止める（dsoff / dson）[C]。

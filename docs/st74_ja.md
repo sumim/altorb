@@ -223,7 +223,7 @@ command.central には `sched map ☞(each is window ⇒ (each reveal))` とい�
 
 > **歴史のメモ：語の選択**　今のダブルクリックによる語の選択の、始祖的な挙動の一つです。ただし、2 回のクリックを時間の間隔で見分けるのではありません。1 回目のクリックで挿入点がそこに移っているので、「挿入点の上をもう一度クリックした」ことで見分けます（peditor の selecting）。Smalltalk-72 のマニュアルの例の編集プログラムには、語を選ぶ操作はありません。同じころ PARC では、Larry Tesler と Tim Mott の Gypsy（1975 年初めに完成）が、Mott の発案で「ダブルクリックで語を選ぶ」操作を入れていました。
 
-> **歴史のメモ：挿入点は長さ 0 の選択**　挿入点は、両端が同じ位置にある長さ 0 の選択です（peditor では loc1 と loc2 が等しい）。打った文字はいつも選んだ範囲を置き換えるので、挿入、追加、置き換えのモードを切り替える必要がありません。この作りは、Smalltalk-72 のマニュアルの例「A Sample Text Editor」にすでにあり、挿入の操作一つで挿入、追加、置き換え、削除ができると説明しています。Smalltalk-74 の peditor は、変数の名前（loc1、loc2、p1、p2、buf、pdisp）までこの例と同じです。Alan Kay は、自分が書いた 1 ページの段落エディターは完全にモードがなく（そういう考えが「in the air」だった、と添えています）、その後の Smalltalk の文字の扱いのもとになったと書いています。同じころ Tesler は、Mott とともにモードのない編集を Gypsy で形にしました。Tesler は 1981 年の記事で、挿入、追加、置き換えのモードが置き換えの一つのモードにまとまり、一つのモードはモードがないのと同じだ、と説明しています。
+> **歴史のメモ：挿入点は長さ 0 の選択**　挿入点は、両端が同じ位置にある長さ 0 の選択です（peditor では loc1 と loc2 が等しい）。打った文字はいつも選んだ範囲を置き換えるので、挿入、追加、置き換えのモードを切り替える必要がありません。この作りは、Smalltalk-72 のマニュアルの例「A Sample Text Editor」にすでにあり、挿入の操作一つで挿入、追加、置き換え、削除ができると説明しています。Smalltalk-74 の peditor は、変数の名前（loc1、loc2、p1、p2、buf、pdisp）までこの例と同じです。Alan Kay は、週末に Smalltalk で小さな段落エディターを書き、挿入、置き換え、削除のモードをなくしたと回想しています。選択が字と字の間にも置けるので、幅 0 の選択が挿入、選択を幅 0 の文字列で置き換えるのが削除になる、という作りです。得意になって見せたところ、Tesler は同じ考えをすでに新しい Gypsy で動かしていて、逆にそれを見せられました（Tesler は Peter Deutsch の示唆をもとに作った、と Kay は書いています）。Kay は、考えが「in the air」のときは発明などそんなものだ、と結んでいます。Tesler は 1981 年の記事で、挿入、追加、置き換えのモードが置き換えの一つのモードにまとまり、一つのモードはモードがないのと同じだ、と説明しています。
 
 ## 2.3 do it と、結果の見方
 
@@ -498,6 +498,7 @@ altorb では、直す前は、足し算とタートルの後に「記事と小�
 - ディスク：Humberto Naves さんの [alto_files](https://github.com/hsnaves/alto_files)（disks/fixed/st76boot.dsk）。fetch.rb が、固定したコミットから SHA-256 を照合して取ってきます。
 - Smalltalk-74 をこのディスクに見つけ、動かしたのは、Diego Gomez Deck さんたちです。[Interim](https://github.com/DiegoGomezDeck/Interim) で動かせます。altorb は、どのディスクのどのファイルかと、menu の直し方の手がかりを、Interim のリポジトリにある説明（demo の手順など）から得ました。コードは使っていません。
 - Alan Kay, "The Early History of Smalltalk", HOPL-II (1993)。messenger については Smalltalk-74 の節、モードのない段落エディターは 1972〜76 年の節。
+- Alan Kay, "User Interface: A Personal View", Brenda Laurel 編 *The Art of Human-Computer Interface Design*, Addison-Wesley, 1990。週末の段落エディターと Gypsy の話。
 - Larry Tesler, "A Personal History of Modeless Text Editing and Cut/Copy-Paste", interactions 19(4), 2012。Gypsy とダブルクリック。
 - Larry Tesler, "The Smalltalk Environment", BYTE, 1981 年 8 月。置き換えの一つのモード。
 - Dan Ingalls, "The Evolution of Smalltalk: From Smalltalk-72 through Squeak", Proc. ACM Program. Lang. 4, HOPL, Article 85 (2020), [doi:10.1145/3386335](https://doi.org/10.1145/3386335)。Smalltalk-74 は 4 章、ディスクと menu の直しは付録 A.2。
