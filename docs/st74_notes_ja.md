@@ -12,6 +12,7 @@
 | [X] | altorb で動かして確かめた結果 |
 | [D] | sumim が Android の実機で確かめた結果 |
 | [N] | Nova の機械語を逆アセンブルして読んだ結果 |
+| [P] | ほかのシステムの当時の一次資料（Bravo、Gypsy、NLS のマニュアルやソース、Smalltalk-76 のソース）、当事者の回想 |
 | [?] | 確かめていない。判断の理由を添える |
 
 確かめていない事項の一覧は最後（10 節）にまとめてあります。
@@ -170,9 +171,12 @@ Smalltalk-72 や Smalltalk-74 の意味を Smalltalk-80 風に読まないこと
 - 語の選択：selecting は、今の選択が長さ 0（loc1 = loc2）で、クリックした位置がその挿入点と同じとき、前後に語の字（tokenish：英字、数字、0x15 の ¯、.）が続く範囲に広げる [C]。2 回のクリックを時間ではなく位置で見分けている。以前のメモでは語の字に ⦂ を含めていたが、0x15 は ¯ で、⦂（03）は含まれない。
 - 挿入点は長さ 0 の選択（loc1 = loc2）。selection は `buf [loc1 + 1 to loc2]`、replace は選択を置き換える [C]。
 - Smalltalk-72 のマニュアルの例「A Sample Text Editor」は、挿入だけで挿入・追加・置き換え・削除ができるとし、loc1、loc2、p1、p2、buf、pdisp という同じ名前の変数を使い、最初は `loc1 ← loc2 ← buf length`（長さ 0 の選択）にしている。語を選ぶ操作は無い [M]。peditor はこの例の子孫と判断した [?]：変数の名前と作りが一致するため。
-- 歴史との関係：Gypsy（Tesler と Mott、1975 年初め）は Mott の発案でダブルクリックによる語の選択を入れていた（Tesler 2012）。Smalltalk-74 の位置で見分ける方法が Gypsy より前か後か、Gypsy が 2 回のクリックを時間と位置のどちらで見分けていたかは分からない [?]。
+- 歴史との関係：Gypsy（Tesler と Mott、1975 年初め）は Mott の発案でダブルクリックによる語の選択を入れていた（Tesler 2012）。Gypsy のソース（GYPSYSOURCES.DM、1975 年 10 月、GSELECT.SR の chardes）は、ボタンを放したあと `elapsed(250, …)` の間、同じボタンが押されるのを待ち、押されれば語の選択（worddes）に移る。時間で見分けていて、位置は見ていない [P]。1978 年の "Gypsy Operator's Handbook" は「半秒以内に 2 回」と書く。Alto の時計（430 番地）の刻みから実際の時間は確かめていない [?]。Smalltalk-74 の位置で見分ける方法は、これとは別のやり方。どちらが先かは分からない [?]。
+- Bravo（B. W. Lampson, "Bravo Manual", 1976 年 2 月 11 日）は、本文で RED が 1 字、YELLOW が 1 語を選び、下のボタン（この版では GREEN）で広げる。ダブルクリックは使わない。1974〜75 年の Bravo の資料は見つかっていない [?]。
 - Ingalls 2020 は、Smalltalk-74 のテキストのウインドウがマウスでの選択と WYSIWYG の編集を備えていたと書く（4.3 節）。ダブルクリックや Gypsy には、Smalltalk-76 の節も含めて触れていない。「Smalltalk はダブルクリックなどを Gypsy から Smalltalk-76 で取り入れた」という言い方は一次資料で確かめられず、根拠にしない [?]。
-- Smalltalk-76 からの逆移植ではないと考える間接的な根拠（sumim の観察）：スクロールの操作が違う。Smalltalk-74 の textwindow の左の縦の帯（fileseg）は、RED でマウスの高さに応じた行数だけ先へ（`textpart scrolln my`）、BLUE で同じだけ戻り、YELLOW で帯の中の位置に比例した所へ跳ぶ [C]。三つのボタンを使い分けるこのやり方は Bravo のスクロールに似る [?]。Smalltalk-76 のスクロールは RED の操作で完結している [?]。語の選択もスクロールも、Smalltalk-74 は Smalltalk-76 と別の流儀でできている、という見方になる。Smalltalk-76 が 2 回のクリックを時間と位置のどちらで見分けるかは確かめていない [?]。
+- Smalltalk-76 からの逆移植ではないと考える間接的な根拠（sumim の観察）：スクロールの操作が違う。Smalltalk-74 の textwindow の左の縦の帯（fileseg）は、RED でマウスの高さに応じた行数だけ先へ（`textpart scrolln my`）、BLUE で同じだけ戻り、YELLOW で帯の中の位置に比例した所へ跳ぶ [C]。Bravo のマニュアル（1976 年 2 月 11 日）のスクロールバーも、RED でカーソルの行を上端へ、下のボタンで上端の行をカーソルの位置へ、YELLOW で文書全体の中の位置へ（thumb）で、割り当てが同じ。1976 年 9 月の改訂版で下のボタンの名前が GREEN から BLUE に変わり、位置を示す矢印（bookmark）が加わる。Smalltalk-76 のスクロール（Smalltalk.Sources.5.5k の ScrollBar の eachtime）は、バーの左半分で RED を押すと戻り（scrollUp に負の量）、右半分で進み、位置の四角も RED でつかむ（slide:）。RED だけで完結している [P]。
+- NLS（SRI-ARC の資料、1970 年 7 月の最終報告、1972 年 6 月の DNLS Preliminary Reference Guide、1976 年 2 月の DNLS Course Outline、1977 年 4 月の NLS User Training Guide）には、スクロールバーもボタンでのスクロールもない。文書を長い巻物に見立て、Jump コマンドで右ボタンで指した文を画面の上端に移す。マウスのボタンは右が確定（CA）、中が取り消し（CD）、左が 1 字戻し。
+- Gypsy のソースでは、マウスでのスクロールが外され（`roll(cmdcode) = 0 // was mouse scroller`。外された版は、ウインドウの上半分か下半分かで上下を決めていた）、キーセットの和音で 1 行、速い送り（3 行または 6 行）をする。画面の上端の帯の横位置で文書全体の中の位置へ跳ぶ（flyto）。語の選択もスクロールも、Smalltalk-74 は Smalltalk-76 と別の流儀でできている、という見方になる。Smalltalk-76 が 2 回のクリックを時間と位置のどちらで見分けるかは確かめていない [?]。
 - Kay は、自分の段落エディターが完全にモードのないもので、それが「in the air」だったと書いている（Kay 1993）。Kay は "User Interface: A Personal View"（Laurel 編、1990）で、週末に Smalltalk で書いた段落エディター（幅 0 の選択が挿入、幅 0 の文字列での置き換えが削除）を Tesler に見せたところ、同じ考えがすでに Gypsy で動いていて逆に見せられた、Tesler は Peter Deutsch の示唆で作った、と回想している。二人が独立に同じ考えに至ったことの、当事者（Kay）による証言になる。この章は再掲（Medium）で読み、原本の頁は確かめていない [?]。段落エディターが Smalltalk-72 のマニュアルの例の元になったものかどうかも確かめていない [?]。
 - BS、DEL、ESC の働き：typing のコードから [C]。ESC で今打った分が選ばれることは確かめた [X]。
 - undo は Scrap と Deletion（消したもの）を入れ替える [C]。そのため do it のあと paste でも undo でも、選んだ式が結果に置き換わる [X]。
@@ -333,7 +337,8 @@ Smalltalk-72 や Smalltalk-74 の意味を Smalltalk-80 風に読まないこと
 | ⚿ と ∢ の、Nextpeek と Peek への対応 | 1.5 | ⚿ を打てれば、メソッドの中で使って比べる |
 | 06 = ≡ の意味 | 1.1 | compiler.ft の使い方をさらに読む |
 | 4 つ目の括弧と静的な鎖 | 1.3 | figure のクラスを一つ作り、figwindow の変数が見えるか試す |
-| Smalltalk-76 と Gypsy が 2 回のクリックをどう見分けたか、どちらが先か | 2.2 | Smalltalk-76 のイメージで語の選択を試し、コードを読む。Gypsy は一次資料を探す |
+| Smalltalk-76 が 2 回のクリックをどう見分けるか。Smalltalk-74 と Gypsy のどちらが先か | 2.2 | Smalltalk-76 のソースを読み、イメージで試す |
+| 1974〜75 年の Bravo のスクロールと語の選択 | 2.2 | 1976 年 2 月より前の資料を探す |
 | 最後の () | 1.3 | 中身を入れてみて振る舞いを見る |
 | クラスに括弧の式を送る働き | 1.3 | `c (☞k ← 1)` のあと k を見る |
 | class bind | 1.3 | クラス変数を足して使う |

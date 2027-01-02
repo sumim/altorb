@@ -202,6 +202,8 @@ command.central などのテキストのウインドウ（textwindow）では、
 - **RED**：文字を選ぶ（2.2 節）。
 - **YELLOW を押したまま**：編集の menu（2.3 節）。
 - **左端の灰色の縦の帯**：スクロール。白い棒が、全体の中で見えている位置と長さを示します。RED で先へ、BLUE で後ろへ進み（進む行数はマウスの高さで決まります）、YELLOW で帯の中の位置に比例した所へ跳びます。コードから書いたもので、確かめてはいません。
+
+> **歴史のメモ：スクロール**　三つのボタンの割り当ては Bravo と同じです。Bravo のマニュアル（1976 年 2 月）では、スクロールバーで RED を押すとカーソルの行が上端に来て、下のボタンで上端の行がカーソルの位置まで下がり、YELLOW で文書全体の中の位置へ跳びます（本の小口に親指を差し込んで開く、とたとえています）。Smalltalk-76 のスクロールバーは RED だけを使い、バーの右半分で押すと進み、左半分で押すと戻り、位置を示す四角も RED でつかんで動かします。Engelbart の NLS（1970〜77 年の資料）にはスクロールバーがなく、文書を一続きの巻物に見立て、Jump というコマンドでマウスで指した文を画面の上端に移して読み進めます。Gypsy は、ソースにマウスでのスクロールを外した跡があり、キーセット（5 つのキー）でスクロールします。
 - **BLUE を押したまま**：ウインドウの menu。move（枠を引き直す）、close（閉じる）、read（そのウインドウのファイルを読み込んで評価する）、backup（ファイルに保存する）、restore（保存した内容に戻す）。
 
 menu は、前回実行した項目が選ばれた状態で開きます。そのままボタンを放せば、同じコマンドをもう一度実行できます。別の項目を実行するときは、その項目までマウスを動かしてからボタンを放します。
@@ -221,7 +223,7 @@ command.central には `sched map ☞(each is window ⇒ (each reveal))` とい�
 - **BS**：1 字消します。**DEL**：いま打った分を消します。**ESC**：打ち終えて、いま打った文字を選びます。
 - **字の見た目**：書式付きの段落では、選んだ範囲を Ctrl＋キーで太字や斜体、別のフォントにできます（ソースの注記では Ctrl+B が太字、Ctrl+I が斜体、Ctrl+0〜9 がフォント）。確かめてはいません。
 
-> **歴史のメモ：語の選択**　今のダブルクリックによる語の選択の、始祖的な挙動の一つです。ただし、2 回のクリックを時間の間隔で見分けるのではありません。1 回目のクリックで挿入点がそこに移っているので、「挿入点の上をもう一度クリックした」ことで見分けます（peditor の selecting）。Smalltalk-72 のマニュアルの例の編集プログラムには、語を選ぶ操作はありません。同じころ PARC では、Larry Tesler と Tim Mott の Gypsy（1975 年初めに完成）が、Mott の発案で「ダブルクリックで語を選ぶ」操作を入れていました。
+> **歴史のメモ：語の選択**　今のダブルクリックによる語の選択の、始祖的な挙動の一つです。ただし、2 回のクリックを時間の間隔で見分けるのではありません。1 回目のクリックで挿入点がそこに移っているので、「挿入点の上をもう一度クリックした」ことで見分けます（peditor の selecting）。Smalltalk-72 のマニュアルの例の編集プログラムには、語を選ぶ操作はありません。同じころ PARC では、Larry Tesler と Tim Mott の Gypsy（1975 年初めに完成）が、Mott の発案で「ダブルクリックで語を選ぶ」操作を入れていました。Gypsy のソース（1975 年）は、ボタンを放したあと 250 ミリ秒待ち、その間に同じボタンがまた押されれば語を選ぶ、という時間で見分ける作りです。Bravo（1976 年のマニュアル）は、YELLOW の 1 回のクリックで語を選びます。
 
 > **歴史のメモ：挿入点は長さ 0 の選択**　挿入点は、両端が同じ位置にある長さ 0 の選択です（peditor では loc1 と loc2 が等しい）。打った文字はいつも選んだ範囲を置き換えるので、挿入、追加、置き換えのモードを切り替える必要がありません。この作りは、Smalltalk-72 のマニュアルの例「A Sample Text Editor」にすでにあり、挿入の操作一つで挿入、追加、置き換え、削除ができると説明しています。Smalltalk-74 の peditor は、変数の名前（loc1、loc2、p1、p2、buf、pdisp）までこの例と同じです。Alan Kay は、週末に Smalltalk で小さな段落エディターを書き、挿入、置き換え、削除のモードをなくしたと回想しています。選択が字と字の間にも置けるので、幅 0 の選択が挿入、選択を幅 0 の文字列で置き換えるのが削除になる、という作りです。得意になって見せたところ、Tesler は同じ考えをすでに新しい Gypsy で動かしていて、逆にそれを見せられました（Tesler は Peter Deutsch の示唆をもとに作った、と Kay は書いています）。Kay は、考えが「in the air」のときは発明などそんなものだ、と結んでいます。Tesler は 1981 年の記事で、挿入、追加、置き換えのモードが置き換えの一つのモードにまとまり、一つのモードはモードがないのと同じだ、と説明しています。
 
@@ -499,6 +501,9 @@ altorb では、直す前は、足し算とタートルの後に「記事と小�
 - Smalltalk-74 をこのディスクに見つけ、動かしたのは、Diego Gomez Deck さんたちです。[Interim](https://github.com/DiegoGomezDeck/Interim) で動かせます。altorb は、どのディスクのどのファイルかと、menu の直し方の手がかりを、Interim のリポジトリにある説明（demo の手順など）から得ました。コードは使っていません。
 - Alan Kay, "The Early History of Smalltalk", HOPL-II (1993)。messenger については Smalltalk-74 の節、モードのない段落エディターは 1972〜76 年の節。
 - Alan Kay, "User Interface: A Personal View", Brenda Laurel 編 *The Art of Human-Computer Interface Design*, Addison-Wesley, 1990。週末の段落エディターと Gypsy の話。
+- B. W. Lampson, "Bravo Manual", 1976 年 2 月 11 日（xeroxparcarchive.computerhistory.org の altodocs）。スクロールと語の選択。
+- Gypsy のソース（1975 年 10 月、GSELECT.SR）と "Gypsy Operator's Handbook"（1978 年 5 月 11 日）。ダブルクリックとスクロール。
+- SRI-ARC, "Advanced Intellect-Augmentation Techniques"（1970 年 7 月）、"Course Outline: Introduction to the Display On-Line System (DNLS)"（1976 年 2 月）。NLS の Jump。
 - Larry Tesler, "A Personal History of Modeless Text Editing and Cut/Copy-Paste", interactions 19(4), 2012。Gypsy とダブルクリック。
 - Larry Tesler, "The Smalltalk Environment", BYTE, 1981 年 8 月。置き換えの一つのモード。
 - Dan Ingalls, "The Evolution of Smalltalk: From Smalltalk-72 through Squeak", Proc. ACM Program. Lang. 4, HOPL, Article 85 (2020), [doi:10.1145/3386335](https://doi.org/10.1145/3386335)。Smalltalk-74 は 4 章、ディスクと menu の直しは付録 A.2。
