@@ -156,7 +156,7 @@ Smalltalk-72 や Smalltalk-74 の意味を Smalltalk-80 風に読まないこと
 
 - マウスのボタンはコードで button 4 が赤（左）、1 が黄、2 が青 [C]。
 - ウインドウの順番の回り方：firsttime（偽を返すと次のウインドウへ）、eachtime（偽で抜ける）、lasttime [C]。
-- textwindow の左の縦の帯（filepart）でスクロールする [C]。試していない。
+- textwindow の左の縦の帯（filepart、fileseg のインスタンス）でスクロールする。帯は灰色で、白い棒が全体の中の表示位置と長さを示す（fileseg の show）。RED で先へ、BLUE で戻り、YELLOW で位置に比例した所へ跳ぶ [C]。試していない。
 - 青のメニューの move close read backup restore は画面で確かめた [X]。read は `apply filepart to ☞(filin) in GLOB` [C]。
 - メニューは、最後に実行した項目がマウスの下に来て選ばれた状態で開く。そのまま放すと同じコマンドになる [X]。項目の間は 14 ドット [X]：実験でメニューを自動で操作するために測ったもので、手引きには入れない。
 - sched の中身（並び順、q5p の状態）：`TXWWTTPPTWWWTTXWTWPTTWWWWWWWWWTWWW`（T = textwindow、W = window、P = picwindow、X = そのほか。時計はそのほかに入る）[X]。
@@ -172,7 +172,7 @@ Smalltalk-72 や Smalltalk-74 の意味を Smalltalk-80 風に読まないこと
 - Smalltalk-72 のマニュアルの例「A Sample Text Editor」は、挿入だけで挿入・追加・置き換え・削除ができるとし、loc1、loc2、p1、p2、buf、pdisp という同じ名前の変数を使い、最初は `loc1 ← loc2 ← buf length`（長さ 0 の選択）にしている。語を選ぶ操作は無い [M]。peditor はこの例の子孫と判断した [?]：変数の名前と作りが一致するため。
 - 歴史との関係：Gypsy（Tesler と Mott、1975 年初め）は Mott の発案でダブルクリックによる語の選択を入れていた（Tesler 2012）。Smalltalk-74 の位置で見分ける方法が Gypsy より前か後か、Gypsy が 2 回のクリックを時間と位置のどちらで見分けていたかは分からない [?]。
 - Ingalls 2020 は、Smalltalk-74 のテキストのウインドウがマウスでの選択と WYSIWYG の編集を備えていたと書く（4.3 節）。ダブルクリックや Gypsy には、Smalltalk-76 の節も含めて触れていない。「Smalltalk はダブルクリックなどを Gypsy から Smalltalk-76 で取り入れた」という言い方は一次資料で確かめられず、根拠にしない [?]。
-- Smalltalk-76 からの逆移植ではないと考える間接的な根拠（sumim の観察）：Smalltalk-74 は選択を RED、編集の menu を YELLOW、ウインドウの menu を BLUE と三つのボタンを使い分ける [C]。Smalltalk-76 の文字の選択は RED の操作で完結している [?]。三つのボタンの使い分けは Bravo に似る [?]。Smalltalk-76 が 2 回のクリックを時間と位置のどちらで見分けるかは確かめていない [?]。
+- Smalltalk-76 からの逆移植ではないと考える間接的な根拠（sumim の観察）：スクロールの操作が違う。Smalltalk-74 の textwindow の左の縦の帯（fileseg）は、RED でマウスの高さに応じた行数だけ先へ（`textpart scrolln my`）、BLUE で同じだけ戻り、YELLOW で帯の中の位置に比例した所へ跳ぶ [C]。三つのボタンを使い分けるこのやり方は Bravo のスクロールに似る [?]。Smalltalk-76 のスクロールは RED の操作で完結している [?]。語の選択もスクロールも、Smalltalk-74 は Smalltalk-76 と別の流儀でできている、という見方になる。Smalltalk-76 が 2 回のクリックを時間と位置のどちらで見分けるかは確かめていない [?]。
 - Kay は、自分の段落エディターが完全にモードのないもので、それが「in the air」だったと書いている（Kay 1993）。Tesler と Kay が独立にたどり着いたかどうかは、資料からは言えない [?]。
 - BS、DEL、ESC の働き：typing のコードから [C]。ESC で今打った分が選ばれることは確かめた [X]。
 - undo は Scrap と Deletion（消したもの）を入れ替える [C]。そのため do it のあと paste でも undo でも、選んだ式が結果に置き換わる [X]。
