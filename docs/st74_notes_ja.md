@@ -170,7 +170,10 @@ Smalltalk-72 や Smalltalk-74 の意味を Smalltalk-80 風に読まないこと
 - 語の選択：selecting は、今の選択が長さ 0（loc1 = loc2）で、クリックした位置がその挿入点と同じとき、前後に語の字（tokenish：英字、数字、0x15 の ¯、.）が続く範囲に広げる [C]。2 回のクリックを時間ではなく位置で見分けている。以前のメモでは語の字に ⦂ を含めていたが、0x15 は ¯ で、⦂（03）は含まれない。
 - 挿入点は長さ 0 の選択（loc1 = loc2）。selection は `buf [loc1 + 1 to loc2]`、replace は選択を置き換える [C]。
 - Smalltalk-72 のマニュアルの例「A Sample Text Editor」は、挿入だけで挿入・追加・置き換え・削除ができるとし、loc1、loc2、p1、p2、buf、pdisp という同じ名前の変数を使い、最初は `loc1 ← loc2 ← buf length`（長さ 0 の選択）にしている。語を選ぶ操作は無い [M]。peditor はこの例の子孫と判断した [?]：変数の名前と作りが一致するため。
-- 歴史との関係：Gypsy（Tesler と Mott、1975 年初め）は Mott の発案でダブルクリックによる語の選択を入れていた（Tesler 2012）。Smalltalk がダブルクリックを取り入れたのは Smalltalk-76 からとされる（Wikipedia の Gypsy の項。一次資料は確かめていない）[?]。Smalltalk-74 の位置で見分ける方法が Gypsy より前か後かは分からない。Kay は、自分の段落エディターが完全にモードのないもので、それが「in the air」だったと書いている（Kay 1993）。Tesler と Kay が独立にたどり着いたかどうかは、資料からは言えない [?]。
+- 歴史との関係：Gypsy（Tesler と Mott、1975 年初め）は Mott の発案でダブルクリックによる語の選択を入れていた（Tesler 2012）。Smalltalk-74 の位置で見分ける方法が Gypsy より前か後か、Gypsy が 2 回のクリックを時間と位置のどちらで見分けていたかは分からない [?]。
+- Ingalls 2020 は、Smalltalk-74 のテキストのウインドウがマウスでの選択と WYSIWYG の編集を備えていたと書く（4.3 節）。ダブルクリックや Gypsy には、Smalltalk-76 の節も含めて触れていない。「Smalltalk はダブルクリックなどを Gypsy から Smalltalk-76 で取り入れた」という言い方は一次資料で確かめられず、根拠にしない [?]。
+- Smalltalk-76 からの逆移植ではないと考える間接的な根拠（sumim の観察）：Smalltalk-74 は選択を RED、編集の menu を YELLOW、ウインドウの menu を BLUE と三つのボタンを使い分ける [C]。Smalltalk-76 の文字の選択は RED の操作で完結している [?]。三つのボタンの使い分けは Bravo に似る [?]。Smalltalk-76 が 2 回のクリックを時間と位置のどちらで見分けるかは確かめていない [?]。
+- Kay は、自分の段落エディターが完全にモードのないもので、それが「in the air」だったと書いている（Kay 1993）。Tesler と Kay が独立にたどり着いたかどうかは、資料からは言えない [?]。
 - BS、DEL、ESC の働き：typing のコードから [C]。ESC で今打った分が選ばれることは確かめた [X]。
 - undo は Scrap と Deletion（消したもの）を入れ替える [C]。そのため do it のあと paste でも undo でも、選んだ式が結果に置き換わる [X]。
 - do it で選んだ範囲が 100 字を超えると、読む間は画面の表示を止める（dsoff / dson）[C]。
@@ -330,6 +333,7 @@ Smalltalk-72 や Smalltalk-74 の意味を Smalltalk-80 風に読まないこと
 | ⚿ と ∢ の、Nextpeek と Peek への対応 | 1.5 | ⚿ を打てれば、メソッドの中で使って比べる |
 | 06 = ≡ の意味 | 1.1 | compiler.ft の使い方をさらに読む |
 | 4 つ目の括弧と静的な鎖 | 1.3 | figure のクラスを一つ作り、figwindow の変数が見えるか試す |
+| Smalltalk-76 と Gypsy が 2 回のクリックをどう見分けたか、どちらが先か | 2.2 | Smalltalk-76 のイメージで語の選択を試し、コードを読む。Gypsy は一次資料を探す |
 | 最後の () | 1.3 | 中身を入れてみて振る舞いを見る |
 | クラスに括弧の式を送る働き | 1.3 | `c (☞k ← 1)` のあと k を見る |
 | class bind | 1.3 | クラス変数を足して使う |
