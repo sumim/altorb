@@ -398,6 +398,7 @@ module NV
     #define KB_N ((int)(sizeof kb_keys / sizeof kb_keys[0]))
     static int kb_down[KB_N];                /* 押している指の数（と、掛けたままの SHIFT・CTRL は 1） */
     static int kb_latch[KB_N];               /* 掛けたままの SHIFT・CTRL */
+    static int kb_skip[KB_N];                /* 掛けたままを解いた指：離しても何もしない */
     static int kb_used[KB_N];                /* 修飾キーを押している間に、ほかのキーが押された */
     static int kb_lock;
     static int kb_fid_on[10], kb_fidk[10]; static int64_t kb_fid[10];
@@ -410,13 +411,18 @@ module NV
     static void kb_send(int k, int down) { tp_push(8, k, down); view_changed = 1; }
     static void kb_press(int k) {
       if (!strcmp(kb_keys[k].name, "LOCK")) { kb_lock = !kb_lock; kb_send(k, kb_lock); return; }
-      if (kb_mod(k) && kb_latch[k]) { kb_latch[k] = 0; kb_down[k]--; kb_used[k] = 1; if (kb_down[k] == 0) kb_send(k, 0); }
+      if (kb_mod(k) && kb_latch[k]) {         /* 掛けたままの SHIFT・CTRL にもう一度触れた：離すだけ（字は打たない） */
+        kb_latch[k] = 0; kb_skip[k] = 1; view_changed = 1;
+        if (kb_down[k] > 0 && --kb_down[k] == 0) kb_send(k, 0);
+        return;
+      }
       if (kb_down[k]++ == 0) kb_send(k, 1);
       if (kb_mod(k)) kb_used[k] = 0;
       else for (int i = 0; i < KB_N; i++) if (kb_mod(i) && kb_down[i]) kb_used[i] = 1;
     }
     static void kb_release(int k) {
       if (!strcmp(kb_keys[k].name, "LOCK")) return;
+      if (kb_skip[k]) { kb_skip[k] = 0; return; }
       if (kb_mod(k) && !kb_used[k] && !kb_latch[k]) { kb_latch[k] = 1; view_changed = 1; return; }   /* 掛けたままにする */
       if (kb_down[k] > 0 && --kb_down[k] == 0) kb_send(k, 0);
       if (!kb_mod(k))                         /* 字のキーを離したら、掛けたままの修飾キーを離す */
