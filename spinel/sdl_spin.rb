@@ -528,6 +528,20 @@ module NV
       kb_lab[k] = tex; kb_lab_w[k] = w; kb_lab_h[k] = h;
       return tex;
     }
+    /* 名前一つ（帯のボタン）の字の絵：大文字の高さは h の capf 倍（幅 w に収まるまで縮める）、色は rgb */
+    static void *tt_name_tex(const char *t, int w, int h, float capf, uint32_t rgb) {
+      if (!t[0] || w < 4 || h < 4) return 0;
+      kb_alw = w; kb_alh = h; kb_al = (unsigned char *)calloc(w * h, 1); if (!kb_al) return 0;
+      float ch = h * capf, tw = kb_tt_width(t, ch / kb_tt_cap);
+      if (tw > w - 10) ch *= (w - 10) / tw;
+      kb_tt_text(t, w / 2.0f, h / 2.0f, ch, 0);
+      uint32_t *px = (uint32_t *)malloc(w * h * 4);
+      if (px) for (int i = 0; i < w * h; i++) px[i] = ((uint32_t)kb_al[i] << 24) | (rgb & 0xFFFFFFu);
+      void *tex = px ? SDL_CreateTexture(nv_ren, 0x16362004, 0, w, h) : 0;
+      if (tex) { SDL_UpdateTexture(tex, 0, px, w * 4); SDL_SetTextureBlendMode(tex, 1); }
+      free(px); free(kb_al); kb_al = 0;
+      return tex;
+    }
     static void kb_draw(void) {
       if (!kb_on) return;
       int q[4] = { 0, vh - bar_h - kb_h, vw, kb_h }, r[4];
@@ -628,6 +642,14 @@ module NV
           int t = bar_h / 40 + 2, e[4][4] = { { r[0], r[1], r[2], t }, { r[0], r[1] + r[3] - t, r[2], t }, { r[0], r[1], t, r[3] }, { r[0] + r[2] - t, r[1], t, r[3] } };
           SDL_SetRenderDrawColor(nv_ren, 255, 255, 255, 255);
           for (int i = 0; i < 4; i++) SDL_RenderFillRect(nv_ren, e[i]);
+        }
+        if (b > B_BLUE && kb_tt_load()) {        /* Roboto の白い字（キーの字と同じ。ボタンの大きさが変われば作り直す） */
+          static void *lab[B_N]; static int lw_[B_N], lh_[B_N];
+          if (!lab[b] || lw_[b] != r[2] || lh_[b] != r[3]) {
+            if (lab[b]) SDL_DestroyTexture(lab[b]);
+            lab[b] = tt_name_tex(bar_names[b], r[2], r[3], 0.40f, 0xFFFFFFu); lw_[b] = r[2]; lh_[b] = r[3];
+          }
+          if (lab[b]) { SDL_RenderCopy(nv_ren, lab[b], 0, r); continue; }
         }
         if (b > B_BLUE) {
           int h = r[3] * 6 / 10, lw = (int)strlen(bar_names[b]) * h * 6 / 13;
