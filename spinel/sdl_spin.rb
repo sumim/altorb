@@ -460,12 +460,15 @@ module NV
         int blank = kb_keys[k].bot[0] == 0 && kb_keys[k].name[0] != ' ';
         uint8_t c = on ? 200 : blank ? 70 : 225;
         SDL_SetRenderDrawColor(nv_ren, c, c, on ? 140 : c, 255); SDL_RenderFillRect(nv_ren, r);
-        int h = r[3] * 4 / 10; if (h < 7) h = 7;
-        int lw = (int)strlen(kb_keys[k].bot) * h * 6 / 13;
-        if (lw > r[2] - 4) h = h * (r[2] - 4) / lw;
-        if (kb_keys[k].top[0]) {
-          kb_text(kb_keys[k].top, r[0] + r[2] / 2, r[1] + r[3] * 3 / 10, h, 20, 20, 20);
-          kb_text(kb_keys[k].bot, r[0] + r[2] / 2, r[1] + r[3] * 7 / 10, h, 20, 20, 20);
+        /* 字の高さ：二段の字は各段がキーの高さの 48%、一字だけは 72%、二字以上の名前は 56%（キーの幅に収まるまで縮める）。
+           13 ドット以上なら 13 の倍数に切り下げて、フォント（6x13）の 1 ドットを同じ大きさの四角で描く */
+        int two = kb_keys[k].top[0] != 0, n = (int)strlen(kb_keys[k].bot);
+        int h = r[3] * (two ? 48 : n <= 1 ? 72 : 56) / 100;
+        if (n > 1 && n * h * 6 / 13 > r[2] - 6) h = (r[2] - 6) * 13 / (6 * n);
+        if (h >= 13) h -= h % 13; else if (h < 7) h = 7;
+        if (two) {
+          kb_text(kb_keys[k].top, r[0] + r[2] / 2, r[1] + r[3] * 27 / 100, h, 20, 20, 20);
+          kb_text(kb_keys[k].bot, r[0] + r[2] / 2, r[1] + r[3] * 73 / 100, h, 20, 20, 20);
         } else kb_text(kb_keys[k].bot, r[0] + r[2] / 2, r[1] + r[3] / 2, h, 20, 20, 20);
       }
       SDL_SetRenderDrawColor(nv_ren, 0, 0, 0, 255);
